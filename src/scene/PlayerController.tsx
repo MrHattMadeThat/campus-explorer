@@ -1,0 +1,367 @@
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { LOCATIONS } from '../data/campuses';
+import { useGameStore } from '../store/gameStore';
+
+export interface InteractableTarget {
+  id: string;
+  position: [number, number, number];
+  radius: number;
+  label: string;
+  sublabel?: string;
+  action: () => void;
+}
+
+export interface WorldBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+export interface ObstacleBox {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+export interface PlayerControllerProps {
+  bounds: WorldBounds;
+  obstacles?: ObstacleBox[];
+  targets: InteractableTarget[];
+  moveSpeed?: number;
+}
+
+const EYE_HEIGHT = 1.65;
+const TURN_SPEED = 1.9;
+const MOUSE_SENSITIVITY = 0.0045;
+const MAX_PITCH = 0.65;
+const PLAYER_RADIUS = 0.45;
+
+export function PlayerController({
+  bounds,
+  obstacles = [],
+  targets,
+  moveSpeed = 6.2,
+}: PlayerControllerProps) {
+  const { camera, gl } = useThree();
+
+  const currentScene = useGameStore((s) => s.currentScene);
+  const activeNpcId = useGameStore((s) => s.activeNpcId);
+  const activePosterId = useGameStore((s) => s.activePosterId);
+  const activeMinigameId = useGameStore((s) => s.activeMinigameId);
+  const isMapOpen = useGameStore((s) => s.isMapOpen);
+  const showWelcome = useGameStore((s) => s.showWelcome);
+  const isTransitioning = useGameStore((s) => s.isTransitioning);
+  const setInteractPrompt = useGameStore((s) => s.setInteractPrompt);
+
+  const isPaused = Boolean(
+    activeNpcId ||
+      activePosterId ||
+      activeMinigameId ||
+      isMapOpen ||
+      showWelcome ||
+      isTransitioning
+  );
+
+  // Refs for smooth 60fps updates without React re-renders
+  const keysRef = useRef<Set<string>>(new Set());
+  const posRef = useRef(new THREE.Vector3(0, EYE_HEIGHT, 14));
+  const yawRef = useRef(0);
+  const pitchRef = useRef(0);
+  const walkPhaseRef = useRef(0);
+
+  const isDraggingRef = useRef(false);
+  const lastPointerRef = useRef({ x: 0, y: 0 });
+
+  const targetsRef = useRef<InteractableTarget[]>(targets);
+  targetsRef.current = targets;
+
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+
+  const lastPromptKeyRef = useRef<string | null>(null);
+  const activeTargetRef = useRef<InteractableTarget | null>(null);
+
+  // Reusable math objects
+  const eulerRef = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
+  const forwardRef = useRef(new THREE.Vector3());
+  const rightRef = useRef(new THREE.Vector3());
+  const moveVecRef = useRef(new THREE.Vector3());
+
+  // Reset camera & player position whenever scene changes
+  useEffect(() => {
+    const loc = LOCATIONS[currentScene];
+    const [sx, sy, sz] = loc.spawnPos;
+    const spawnYaw = loc.spawnYaw ?? 0;
+
+    posRef.current.set(sx, sy + EYE_HEIGHT, sz);
+    yawRef.current = spawnYaw;
+    pitchRef.current = 0;
+    walkPhaseRef.current = 0;
+    keysRef.current.clear();
+    isDraggingRef.current = false;
+
+    camera.position.copy(posRef.current);
+    eulerRef.current.set(0, spawnYaw, 0, 'YXZ');
+    camera.quaternion.setFromEuler(eulerRef.current);
+
+    lastPromptKeyRef.current = null;
+    activeTargetRef.current = null;
+    setInteractPrompt(null);
+  }, [currentScene, camera, setInteractPrompt]);
+
+  // Clear keys & prompt when modal opens
+  useEffect(() => {
+    if (isPaused) {
+      keysRef.current.clear();
+      isDraggingRef.current = false;
+      if (lastPromptKeyRef.current !== null) {
+        lastPromptKeyRef.current = null;
+        activeTargetRef.current = null;
+        setInteractPrompt(null);
+      }
+    }
+  }, [isPaused, setInteractPrompt]);
+
+  // Clear prompt on unmount
+  useEffect(() => {
+    return () => {
+      setInteractPrompt(null);
+    };
+  }, [setInteractPrompt]);
+
+  // Keyboard listeners
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Ignore if typing in an input/textarea
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const code = e.code;
+
+      if (code === 'KeyE' && !e.repeat && !isPausedRef.current) {
+        const target = activeTargetRef.current;
+        if (target) {
+          e.preventDefault();
+          target.action();
+        }
+        return;
+      }
+
+      if (
+        code === 'KeyW' ||
+        code === 'KeyA' ||
+        code === 'KeyS' ||
+        code === 'KeyD' ||
+        code === 'KeyQ' ||
+        code === 'KeyR' ||
+        code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight'
+      ) {
+        if (!isPausedRef.current) {
+          if (code.startsWith('Arrow')) e.preventDefault();
+          keysRef.current.add(code);
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+    };
+
+    const onBlur = () => {
+      keysRef.current.clear();
+      isDraggingRef.current = false;
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+
+  // Mouse drag look on canvas (left OR right click — never traps pointer lock)
+  useEffect(() => {
+    const dom = gl.domElement;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (isPausedRef.current) return;
+      if (e.button === 0 || e.button === 2) {
+        isDraggingRef.current = true;
+        lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDraggingRef.current || isPausedRef.current) return;
+      const dx = e.clientX - lastPointerRef.current.x;
+      const dy = e.clientY - lastPointerRef.current.y;
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+
+      yawRef.current -= dx * MOUSE_SENSITIVITY;
+      pitchRef.current = THREE.MathUtils.clamp(
+        pitchRef.current - dy * MOUSE_SENSITIVITY,
+        -MAX_PITCH,
+        MAX_PITCH
+      );
+    };
+
+    const onPointerUp = () => {
+      isDraggingRef.current = false;
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+
+    dom.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    dom.addEventListener('contextmenu', onContextMenu);
+
+    return () => {
+      dom.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      dom.removeEventListener('contextmenu', onContextMenu);
+    };
+  }, [gl]);
+
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
+
+    if (isPausedRef.current) return;
+
+    const keys = keysRef.current;
+
+    // Keyboard turning (ArrowLeft/ArrowRight or Q/R)
+    if (keys.has('ArrowLeft') || keys.has('KeyQ')) {
+      yawRef.current += TURN_SPEED * delta;
+    }
+    if (keys.has('ArrowRight') || keys.has('KeyR')) {
+      yawRef.current -= TURN_SPEED * delta;
+    }
+
+    // Forward / strafe movement
+    let forwardInput = 0;
+    let strafeInput = 0;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) forwardInput += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) forwardInput -= 1;
+    if (keys.has('KeyD')) strafeInput += 1;
+    if (keys.has('KeyA')) strafeInput -= 1;
+
+    const move = moveVecRef.current.set(0, 0, 0);
+    if (forwardInput !== 0 || strafeInput !== 0) {
+      const yaw = yawRef.current;
+      forwardRef.current.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+      rightRef.current.set(Math.cos(yaw), 0, -Math.sin(yaw));
+
+      move
+        .addScaledVector(forwardRef.current, forwardInput)
+        .addScaledVector(rightRef.current, strafeInput)
+        .normalize()
+        .multiplyScalar(moveSpeed * delta);
+
+      posRef.current.x += move.x;
+      posRef.current.z += move.z;
+
+      // Clamp to outer world bounds
+      posRef.current.x = THREE.MathUtils.clamp(
+        posRef.current.x,
+        bounds.minX + PLAYER_RADIUS,
+        bounds.maxX - PLAYER_RADIUS
+      );
+      posRef.current.z = THREE.MathUtils.clamp(
+        posRef.current.z,
+        bounds.minZ + PLAYER_RADIUS,
+        bounds.maxZ - PLAYER_RADIUS
+      );
+
+      // Push out of AABB obstacles
+      for (let i = 0; i < obstacles.length; i++) {
+        const obs = obstacles[i];
+        const minX = obs.minX - PLAYER_RADIUS;
+        const maxX = obs.maxX + PLAYER_RADIUS;
+        const minZ = obs.minZ - PLAYER_RADIUS;
+        const maxZ = obs.maxZ + PLAYER_RADIUS;
+
+        const px = posRef.current.x;
+        const pz = posRef.current.z;
+
+        if (px > minX && px < maxX && pz > minZ && pz < maxZ) {
+          const dLeft = px - minX;
+          const dRight = maxX - px;
+          const dBack = pz - minZ;
+          const dFront = maxZ - pz;
+          const minOverlap = Math.min(dLeft, dRight, dBack, dFront);
+
+          if (minOverlap === dLeft) posRef.current.x = minX;
+          else if (minOverlap === dRight) posRef.current.x = maxX;
+          else if (minOverlap === dBack) posRef.current.z = minZ;
+          else posRef.current.z = maxZ;
+        }
+      }
+
+      walkPhaseRef.current += delta * 10.5;
+    } else {
+      // Smoothly settle head-bob back to 0
+      walkPhaseRef.current = THREE.MathUtils.lerp(walkPhaseRef.current, 0, delta * 8);
+    }
+
+    const headBob =
+      forwardInput !== 0 || strafeInput !== 0
+        ? Math.sin(walkPhaseRef.current) * 0.045
+        : 0;
+
+    camera.position.set(
+      posRef.current.x,
+      EYE_HEIGHT + headBob,
+      posRef.current.z
+    );
+    eulerRef.current.set(pitchRef.current, yawRef.current, 0, 'YXZ');
+    camera.quaternion.setFromEuler(eulerRef.current);
+
+    // Proximity interaction check
+    let nearest: InteractableTarget | null = null;
+    let nearestDistSq = Infinity;
+    const list = targetsRef.current;
+
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      const dx = posRef.current.x - t.position[0];
+      const dz = posRef.current.z - t.position[2];
+      const distSq = dx * dx + dz * dz;
+      if (distSq <= t.radius * t.radius && distSq < nearestDistSq) {
+        nearestDistSq = distSq;
+        nearest = t;
+      }
+    }
+
+    const nextKey = nearest ? `${nearest.id}|${nearest.label}|${nearest.sublabel ?? ''}` : null;
+    activeTargetRef.current = nearest;
+
+    if (nextKey !== lastPromptKeyRef.current) {
+      lastPromptKeyRef.current = nextKey;
+      if (nearest) {
+        setInteractPrompt({
+          label: nearest.label,
+          sublabel: nearest.sublabel,
+          action: nearest.action,
+        });
+      } else {
+        setInteractPrompt(null);
+      }
+    }
+  });
+
+  return null;
+}
