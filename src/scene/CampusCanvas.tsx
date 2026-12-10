@@ -1,6 +1,7 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { useProgress } from '@react-three/drei';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, events as createPointerEvents, useFrame, useThree } from '@react-three/fiber';
+import type { RootState } from '@react-three/fiber';
 import * as THREE from 'three';
 import { hudBus } from '../ui/hudBus';
 import { useGameStore } from '../store/gameStore';
@@ -63,13 +64,45 @@ function LoadingOverlay() {
   );
 }
 
+/**
+ * Pointer events that aim from the screen centre (the crosshair) while the
+ * mouse is captured, and from the cursor otherwise.
+ */
+function crosshairEvents(store: Parameters<typeof createPointerEvents>[0]) {
+  const base = createPointerEvents(store);
+  return {
+    ...base,
+    compute(event: { offsetX: number; offsetY: number }, state: RootState) {
+      if (document.pointerLockElement === state.gl.domElement) {
+        state.pointer.set(0, 0);
+      } else {
+        state.pointer.set(
+          (event.offsetX / state.size.width) * 2 - 1,
+          -(event.offsetY / state.size.height) * 2 + 1
+        );
+      }
+      state.raycaster.setFromCamera(state.pointer, state.camera);
+    },
+  };
+}
+
 /** Publishes the camera heading for the HUD compass. */
 function HudBridge() {
   const camera = useThree((s) => s.camera);
+  const events = useThree((s) => s.events);
+  const gl = useThree((s) => s.gl);
   const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-  useFrame(() => {
+  let sinceRaycast = 0;
+  useFrame((_, delta) => {
     euler.setFromQuaternion(camera.quaternion, 'YXZ');
     hudBus.yaw = euler.y;
+    // While the mouse is captured, re-aim hover ~10x a second so walking up to
+    // something lights the crosshair even if the mouse is still.
+    sinceRaycast += delta;
+    if (sinceRaycast > 0.1 && document.pointerLockElement === gl.domElement) {
+      sinceRaycast = 0;
+      events.update?.();
+    }
   });
   return null;
 }
@@ -95,6 +128,7 @@ export function CampusCanvas() {
           dpr={[1, 2]}
           camera={{ fov: 60, near: 0.1, far: 200 }}
           gl={{ antialias: true }}
+          events={crosshairEvents}
         >
           <HudBridge />
           <Suspense fallback={null}>

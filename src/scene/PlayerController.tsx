@@ -36,8 +36,10 @@ export interface PlayerControllerProps {
 
 const EYE_HEIGHT = 1.65;
 const TURN_SPEED = 1.9;
-const MOUSE_SENSITIVITY = 0.0045;
-const MAX_PITCH = 0.65;
+const MOUSE_SENSITIVITY = 0.0045; // drag fallback (no pointer lock)
+const LOOK_SENSITIVITY = 0.0022; // captured mouse, per pixel of movement
+const MAX_PITCH = 1.2;
+const SPRINT_MULT = 1.65;
 const PLAYER_RADIUS = 0.45;
 
 export function PlayerController({
@@ -64,6 +66,11 @@ export function PlayerController({
       isMapOpen ||
       showWelcome ||
       isTransitioning
+  );
+
+  // The mouse must be free (not captured) whenever a menu or conversation is up.
+  const needsMouse = Boolean(
+    activeNpcId || activePosterId || activeMinigameId || isMapOpen || showWelcome
   );
 
   // Refs for smooth 60fps updates without React re-renders
@@ -161,7 +168,9 @@ export function PlayerController({
         code === 'ArrowUp' ||
         code === 'ArrowDown' ||
         code === 'ArrowLeft' ||
-        code === 'ArrowRight'
+        code === 'ArrowRight' ||
+        code === 'ShiftLeft' ||
+        code === 'ShiftRight'
       ) {
         if (!isPausedRef.current) {
           if (code.startsWith('Arrow')) e.preventDefault();
@@ -189,24 +198,54 @@ export function PlayerController({
     };
   }, []);
 
-  // Mouse drag look on canvas (left OR right click — never traps pointer lock)
+  // Mouse look. Click the world once to capture the mouse (pointer lock);
+  // then moving the mouse looks around. Esc frees it. If the browser refuses
+  // (Chrome does for ~1 s after Esc, some embeds always do), click-and-drag
+  // still works, and the next click tries to capture again.
+
+  const requestLock = useRef(() => {
+    const dom = gl.domElement;
+    if (document.pointerLockElement === dom) return;
+    try {
+      const r = dom.requestPointerLock() as unknown as Promise<void> | undefined;
+      if (r && typeof r.catch === 'function') {
+        r.catch(() => {
+          // Usually the post-Esc cooldown; the next click will work.
+        });
+      }
+    } catch {
+      // Not supported here; drag-look covers it.
+    }
+  });
+
   useEffect(() => {
     const dom = gl.domElement;
 
     const onPointerDown = (e: PointerEvent) => {
       if (isPausedRef.current) return;
-      if (e.button === 0 || e.button === 2) {
-        isDraggingRef.current = true;
-        lastPointerRef.current = { x: e.clientX, y: e.clientY };
-      }
+      if (e.button !== 0 && e.button !== 2) return;
+      if ('requestPointerLock' in dom) requestLock.current();
+      isDraggingRef.current = true;
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isDraggingRef.current || isPausedRef.current) return;
+    const onMouseMove = (e: MouseEvent) => {
+      if (isPausedRef.current) return;
+      if (document.pointerLockElement === dom) {
+        // Ignore the occasional huge spike some browsers send on lock
+        if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
+        yawRef.current -= e.movementX * LOOK_SENSITIVITY;
+        pitchRef.current = THREE.MathUtils.clamp(
+          pitchRef.current - e.movementY * LOOK_SENSITIVITY,
+          -MAX_PITCH,
+          MAX_PITCH
+        );
+        return;
+      }
+      if (!isDraggingRef.current) return;
       const dx = e.clientX - lastPointerRef.current.x;
       const dy = e.clientY - lastPointerRef.current.y;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
-
       yawRef.current -= dx * MOUSE_SENSITIVITY;
       pitchRef.current = THREE.MathUtils.clamp(
         pitchRef.current - dy * MOUSE_SENSITIVITY,
@@ -224,17 +263,30 @@ export function PlayerController({
     };
 
     dom.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('pointerup', onPointerUp);
     dom.addEventListener('contextmenu', onContextMenu);
 
     return () => {
       dom.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointerup', onPointerUp);
-      dom.removeEventListener('contextmenu', onContextMenu);
+        dom.removeEventListener('contextmenu', onContextMenu);
     };
   }, [gl]);
+
+  // Free the mouse for menus; grab it back when they close (the click that
+  // closed the menu counts as the user gesture the browser needs).
+  const prevNeedsMouseRef = useRef(needsMouse);
+  useEffect(() => {
+    const was = prevNeedsMouseRef.current;
+    prevNeedsMouseRef.current = needsMouse;
+    if (needsMouse) {
+      if (document.pointerLockElement) document.exitPointerLock();
+    } else if (was) {
+      requestLock.current();
+    }
+  }, [needsMouse]);
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -269,7 +321,9 @@ export function PlayerController({
         .addScaledVector(forwardRef.current, forwardInput)
         .addScaledVector(rightRef.current, strafeInput)
         .normalize()
-        .multiplyScalar(moveSpeed * delta);
+        .multiplyScalar(
+          moveSpeed * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? SPRINT_MULT : 1) * delta
+        );
 
       posRef.current.x += move.x;
       posRef.current.z += move.z;

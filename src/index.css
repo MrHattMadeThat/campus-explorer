@@ -609,3 +609,34 @@
 
 .game-ui input[type='range'] { accent-color: var(--brass); }
 .game-ui ::selection { background: rgba(231, 181, 74, 0.45); }
+
+/* Crosshair */
+.xh {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55);
+  transition: width 90ms ease, height 90ms ease, margin 90ms ease, background 90ms ease;
+}
+.xh.xh-hot {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background: transparent;
+  border: 3px solid var(--brass-hi);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55), inset 0 0 0 1.5px rgba(0, 0, 0, 0.45);
+}
+.look-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem 0.5rem 0.5rem;
+  background: rgba(18, 12, 8, 0.6);
+  border-radius: 8px;
+  animation: prompt-in 160ms ease-out;
+}

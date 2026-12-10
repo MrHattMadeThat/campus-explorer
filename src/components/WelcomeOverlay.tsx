@@ -79,7 +79,8 @@ export function WelcomeOverlay() {
             <span className="g-key">W</span><span className="g-key">A</span><span className="g-key">S</span><span className="g-key">D</span>
             <span className="ml-1">walk</span>
           </span>
-          <span className="flex items-center gap-1.5"><span className="g-key">Drag</span> look</span>
+          <span className="flex items-center gap-1.5"><span className="g-key">Mouse</span> look</span>
+          <span className="flex items-center gap-1.5"><span className="g-key">Shift</span> run</span>
           <span className="flex items-center gap-1.5"><span className="g-key">E</span> talk / use</span>
           <span className="flex items-center gap-1.5"><span className="g-key">M</span> map</span>
           <span className="flex items-center gap-1.5"><span className="g-key">J</span> field notes</span>

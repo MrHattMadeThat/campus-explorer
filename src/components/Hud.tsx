@@ -4,6 +4,7 @@ import { LOCATIONS, LOCATION_LIST } from '../data/campuses';
 import { GLOSSARY_TERMS } from '../data/glossary';
 import { useGameStore } from '../store/gameStore';
 import { Compass } from '../ui/Compass';
+import { Crosshair, usePointerLocked } from '../ui/Crosshair';
 
 const ALL_TASKS = LOCATION_LIST.flatMap((loc) => loc.tasks);
 
@@ -29,6 +30,7 @@ export function Hud() {
   const travelTo = useGameStore((s) => s.travelTo);
 
   const location = LOCATIONS[currentScene];
+  const locked = usePointerLocked();
 
   // Arrival card: shown once per scene change, never on modal close.
   const [arrival, setArrival] = useState<{ scene: string; n: number } | null>(null);
@@ -226,6 +228,17 @@ export function Hud() {
         </div>
       )}
 
+      {/* Crosshair while looking; a nudge to click when the mouse is free */}
+      {!anyModalOpen && locked && <Crosshair />}
+      {!anyModalOpen && !locked && !interactPrompt && (
+        <div className="absolute inset-x-0 top-[58%] flex justify-center">
+          <div className="look-hint g-outline">
+            <span className="g-key g-key-lg">Click</span>
+            <span className="font-display text-xl">to look around</span>
+          </div>
+        </div>
+      )}
+
       {/* Interact prompt */}
       {interactPrompt && !anyModalOpen && (
         <div className="absolute inset-x-0 bottom-24 flex justify-center">
@@ -254,15 +267,23 @@ export function Hud() {
         <div className="flex items-center gap-1">
           <span className="g-key">W</span><span className="g-key">A</span><span className="g-key">S</span><span className="g-key">D</span>
           <span className="ml-1.5">Walk</span>
+          <span className="g-key ml-2">Shift</span>
+          <span className="ml-0.5">Run</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="g-key">Drag</span>
-          <span>Look around</span>
-        </div>
-        <div className="flex items-center gap-1.5">
+          <span className="g-key">Mouse</span>
+          <span>Look</span>
+          <span className="g-key ml-2">Click</span>
+          <span>/</span>
           <span className="g-key">E</span>
-          <span>Talk / use</span>
+          <span>Use</span>
         </div>
+        {locked && (
+          <div className="flex items-center gap-1.5">
+            <span className="g-key">Esc</span>
+            <span>Free the mouse</span>
+          </div>
+        )}
       </div>
     </div>
   );
