@@ -127,7 +127,11 @@ export function CampusCanvas() {
           shadows
           dpr={[1, 2]}
           camera={{ fov: 60, near: 0.1, far: 200 }}
-          gl={{ antialias: true }}
+          gl={{
+            antialias: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.02,
+          }}
           events={crosshairEvents}
         >
           <HudBridge />

@@ -3,6 +3,7 @@ export type CampusId = 'university' | 'community-college';
 export type SceneId =
   | 'uni-quad'
   | 'uni-student-center'
+  | 'uni-library'
   | 'uni-philosophy'
   | 'uni-biology'
   | 'uni-engineering'

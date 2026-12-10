@@ -1,5 +1,7 @@
 import { Boundary } from './Boundary';
 import { SceneryBuildings } from './Buildings';
+import { CampusProps } from './CampusProps';
+import { FrontRoad } from './FrontRoad';
 import { Garden } from './Garden';
 import { InstancedGlb, type GlbInstance } from './InstancedGlb';
 import { BENCHES, LAMPS } from './layout';
@@ -16,11 +18,12 @@ export { FollowSun } from './Sun';
 const LAMP_ITEMS: GlbInstance[] = LAMPS.map(([x, z]) => ({ position: [x, 0, z] }));
 const BENCH_ITEMS: GlbInstance[] = BENCHES.map(([x, z, r]) => ({ position: [x, 0, z], rotationY: r }));
 
-/** Everything around the quad: ground, hills, walks, water, gardens, trees, wall. */
+/** Everything around the quad: ground, hills, front road, walks, water, gardens, trees, wall. */
 export function UniGrounds() {
   return (
     <group>
       <Terrain />
+      <FrontRoad />
       <Paths />
       <Water />
       <SportsGrounds />
@@ -29,6 +32,7 @@ export function UniGrounds() {
       <Trees />
       <InstancedGlb model="lamp-post" items={LAMP_ITEMS} />
       <InstancedGlb model="bench" items={BENCH_ITEMS} />
+      <CampusProps />
       <Boundary />
       <FallingLeaves />
     </group>

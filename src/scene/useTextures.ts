@@ -8,7 +8,8 @@ import * as THREE from 'three';
  */
 export function useRepeatingTexture(
   url: string,
-  repeat: [number, number] = [1, 1]
+  repeat: [number, number] = [1, 1],
+  isData = false
 ): THREE.Texture {
   const baseTexture = useTexture(url);
   const [rx, ry] = repeat;
@@ -17,12 +18,12 @@ export function useRepeatingTexture(
     const tex = baseTexture.clone();
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.colorSpace = isData ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     tex.repeat.set(rx, ry);
     tex.anisotropy = 4;
     tex.needsUpdate = true;
     return tex;
-  }, [baseTexture, rx, ry]);
+  }, [baseTexture, rx, ry, isData]);
 
   useEffect(() => {
     return () => {

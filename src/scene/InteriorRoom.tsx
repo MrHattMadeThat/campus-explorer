@@ -37,6 +37,13 @@ const ROOM_THEMES: Record<string, RoomTheme> = {
     ceilingColor: '#fdfbf7',
     lightTint: '#fff5e4',
   },
+  'uni-library': {
+    floorTex: './textures/wood-floor.jpg',
+    wallColor: '#f5efe2',
+    wainscotColor: '#6b4c35',
+    ceilingColor: '#fbf7ee',
+    lightTint: '#fff4da',
+  },
   'uni-philosophy': {
     floorTex: './textures/wood-floor.jpg',
     wallColor: '#f3efe6',
@@ -580,6 +587,91 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
             <boxGeometry args={[2.8, 1.2, 0.06]} />
             <meshStandardMaterial color="#d97706" roughness={0.6} />
           </mesh>
+        </>
+      )}
+
+      {sceneId === 'uni-library' && (
+        <>
+          {/* Grand rows of bookshelves lining the reading hall */}
+          <GlbProp model="bookshelf" position={[-4.8, 0, -4.4]} />
+          <GlbProp model="bookshelf" position={[-2.2, 0, -4.4]} />
+          <GlbProp model="bookshelf" position={[2.2, 0, -4.4]} />
+          <GlbProp model="bookshelf" position={[4.8, 0, -4.4]} />
+          <GlbProp model="bookshelf" position={[-5.1, 0, 0.2]} rotation={[0, Math.PI / 2, 0]} />
+          <GlbProp model="bookshelf" position={[5.1, 0, 0.2]} rotation={[0, -Math.PI / 2, 0]} />
+
+          {/* Two classic wooden reading tables with emerald banker lamps */}
+          {[-2.4, 2.4].map((tx) => (
+            <group key={tx} position={[tx, 0, 0.4]}>
+              <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
+                <boxGeometry args={[2.3, 0.09, 1.25]} />
+                <meshStandardMaterial color="#6b3f22" roughness={0.62} />
+              </mesh>
+              {[
+                [-0.98, -0.48],
+                [0.98, -0.48],
+                [-0.98, 0.48],
+                [0.98, 0.48],
+              ].map(([lx, lz], i) => (
+                <mesh key={i} position={[lx, 0.39, lz]} castShadow>
+                  <boxGeometry args={[0.09, 0.78, 0.09]} />
+                  <meshStandardMaterial color="#4a2b17" roughness={0.72} />
+                </mesh>
+              ))}
+              {/* Brass & emerald banker lamp */}
+              <mesh position={[0, 0.86, 0]}>
+                <cylinderGeometry args={[0.1, 0.12, 0.06, 12]} />
+                <meshStandardMaterial color="#d4a338" metalness={0.7} roughness={0.35} />
+              </mesh>
+              <mesh position={[0, 1.04, 0]}>
+                <cylinderGeometry args={[0.025, 0.025, 0.32, 8]} />
+                <meshStandardMaterial color="#d4a338" metalness={0.7} roughness={0.35} />
+              </mesh>
+              <mesh position={[0, 1.2, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.11, 0.11, 0.34, 10, 1, false, 0, Math.PI]} />
+                <meshStandardMaterial
+                  color="#15803d"
+                  emissive="#22c55e"
+                  emissiveIntensity={0.45}
+                  roughness={0.25}
+                />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Sunlit central rotunda skylight oculus */}
+          <mesh position={[0, 4.42, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[2.1, 2.45, 32]} />
+            <meshStandardMaterial color="#d9cdb4" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 4.44, -0.5]} rotation={[Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[2.1, 32]} />
+            <meshStandardMaterial
+              color="#fff9db"
+              emissive="#fde68a"
+              emissiveIntensity={0.65}
+            />
+          </mesh>
+
+          {/* Center Archive & Glossary Podium (clickable) */}
+          <group
+            position={[0, 0, -2.5]}
+            onClick={(e) => {
+              e.stopPropagation();
+              useGameStore.getState().openMap('glossary');
+            }}
+          >
+            <GlbProp model="podium" position={[0, 0, 0]} scale={1.0} />
+            <Html position={[0, 1.85, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
+              <WorldSign
+                size="sm"
+                tone="uni"
+                icon="📖"
+                title="Campus Glossary Archive"
+                subtitle="Click to browse college terms"
+              />
+            </Html>
+          </group>
         </>
       )}
 

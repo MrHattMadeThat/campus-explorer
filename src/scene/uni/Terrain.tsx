@@ -14,6 +14,7 @@ const SEGMENTS = 150;
  */
 export function Terrain() {
   const grassTex = useRepeatingTexture('./textures/grass.jpg', [SIZE / 5.4, SIZE / 5.4]);
+  const grassNormal = useRepeatingTexture('./textures/grass-normal.jpg', [SIZE / 5.4, SIZE / 5.4], true);
 
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS);
@@ -47,7 +48,13 @@ export function Terrain() {
 
   return (
     <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial map={grassTex} vertexColors roughness={0.96} />
+      <meshStandardMaterial
+        map={grassTex}
+        normalMap={grassNormal}
+        normalScale={new THREE.Vector2(0.45, 0.45)}
+        vertexColors
+        roughness={0.96}
+      />
     </mesh>
   );
 }

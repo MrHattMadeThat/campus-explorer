@@ -8,6 +8,7 @@ import { ribbonGeometry } from './ribbon';
 /** All the winding walks beyond the quad: one textured mesh + one stone-edge mesh. */
 export function Paths() {
   const tex = useRepeatingTexture('./textures/path.jpg', [1, 1]);
+  const normalMap = useRepeatingTexture('./textures/path-normal.jpg', [1, 1], true);
 
   const { walk, edge } = useMemo(() => {
     const walks: THREE.BufferGeometry[] = [];
@@ -39,7 +40,13 @@ export function Paths() {
         <meshStandardMaterial color="#b9ab90" roughness={0.95} />
       </mesh>
       <mesh geometry={walk} receiveShadow>
-        <meshStandardMaterial map={tex} color="#fff6e6" roughness={0.9} />
+        <meshStandardMaterial
+          map={tex}
+          normalMap={normalMap}
+          normalScale={new THREE.Vector2(0.7, 0.7)}
+          color="#fff6e6"
+          roughness={0.9}
+        />
       </mesh>
     </group>
   );

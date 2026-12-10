@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Html, Sky } from '@react-three/drei';
+import { Environment, Lightformer, Sky } from '@react-three/drei';
 import * as THREE from 'three';
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
+import { WorldSign } from '../ui/WorldSign';
+import { NearHtml } from './cc/NearHtml';
 import { GlbProp } from './GlbProp';
 import {
   PlayerController,
@@ -11,7 +13,6 @@ import {
   type ObstacleBox,
 } from './PlayerController';
 import { useRepeatingTexture } from './useTextures';
-import { WorldSign } from '../ui/WorldSign';
 import {
   FollowSun,
   TRUNK_OBSTACLES,
@@ -19,6 +20,7 @@ import {
   UNI_EXTRA_OBSTACLES,
   UniGrounds,
 } from './uni/UniGrounds';
+import { LIBRARY, STUDENT_CENTER, WALL } from './uni/layout';
 
 interface BrickBuildingProps {
   sceneId: SceneId;
@@ -29,6 +31,59 @@ interface BrickBuildingProps {
   height?: number;
   accentColor: string;
   subtitle: string;
+  hasPatio?: boolean;
+}
+
+/** Framed multi-pane window with stone sill, lintel, and dark mullions. */
+function DetailedWindow({
+  position,
+  rotationY = 0,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Outer limestone surround */}
+      <mesh>
+        <boxGeometry args={[1.56, 1.76, 0.16]} />
+        <meshStandardMaterial color="#ece5d5" roughness={0.78} />
+      </mesh>
+      {/* Projecting stone sill & lintel */}
+      <mesh position={[0, -0.92, 0.06]} castShadow>
+        <boxGeometry args={[1.76, 0.12, 0.24]} />
+        <meshStandardMaterial color="#dfd6c3" roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 0.92, 0.05]} castShadow>
+        <boxGeometry args={[1.72, 0.16, 0.2]} />
+        <meshStandardMaterial color="#e5dcc8" roughness={0.8} />
+      </mesh>
+      {/* Warm reflective interior glass */}
+      <mesh position={[0, 0, 0.06]}>
+        <boxGeometry args={[1.28, 1.48, 0.08]} />
+        <meshStandardMaterial
+          color="#fef9c3"
+          emissive="#fbbf24"
+          emissiveIntensity={0.32}
+          roughness={0.14}
+          metalness={0.22}
+        />
+      </mesh>
+      {/* Dark window mullions (cross-bars) */}
+      <mesh position={[0, 0, 0.11]}>
+        <boxGeometry args={[0.06, 1.48, 0.04]} />
+        <meshStandardMaterial color="#334155" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.18, 0.11]}>
+        <boxGeometry args={[1.28, 0.06, 0.04]} />
+        <meshStandardMaterial color="#334155" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, -0.35, 0.11]}>
+        <boxGeometry args={[1.28, 0.05, 0.04]} />
+        <meshStandardMaterial color="#334155" roughness={0.6} />
+      </mesh>
+    </group>
+  );
 }
 
 function UniversityBuilding({
@@ -40,12 +95,14 @@ function UniversityBuilding({
   height = 6.2,
   accentColor,
   subtitle,
+  hasPatio = false,
 }: BrickBuildingProps) {
   const travelTo = useGameStore((s) => s.travelTo);
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
   const [hovered, setHovered] = useState(false);
 
   const brickTex = useRepeatingTexture('./textures/brick.jpg', [3.5, 2]);
+  const brickNormal = useRepeatingTexture('./textures/brick-normal.jpg', [3.5, 2], true);
   const loc = LOCATIONS[sceneId];
 
   const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
@@ -59,60 +116,125 @@ function UniversityBuilding({
   }, [hovered]);
 
   const frontZ = depth / 2;
+  const sideX = width / 2;
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {/* Stone foundation plinth */}
       <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
-        <boxGeometry args={[width + 0.5, 0.5, depth + 0.5]} />
-        <meshStandardMaterial color="#dfd8c8" roughness={0.85} />
+        <boxGeometry args={[width + 0.55, 0.5, depth + 0.55]} />
+        <meshStandardMaterial color="#d8d0be" roughness={0.86} />
       </mesh>
 
       {/* Main brick body */}
       <mesh position={[0, 0.5 + height / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[width, height, depth]} />
-        <meshStandardMaterial map={brickTex} roughness={0.82} />
+        <meshStandardMaterial
+          map={brickTex}
+          normalMap={brickNormal}
+          normalScale={new THREE.Vector2(0.85, 0.85)}
+          roughness={0.84}
+        />
       </mesh>
 
-      {/* Cream stone cornice band */}
+      {/* Limestone corner quoins (breaks up flat brick corners) */}
+      {[-sideX, sideX].map((qx) =>
+        [-frontZ, frontZ].map((qz) =>
+          [1.2, 2.4, 3.6, 4.8, 5.8].map((qy) => (
+            <mesh key={`${qx}-${qz}-${qy}`} position={[qx, qy, qz]} castShadow>
+              <boxGeometry args={[0.36, 0.45, 0.36]} />
+              <meshStandardMaterial color="#e5dcc8" roughness={0.8} />
+            </mesh>
+          ))
+        )
+      )}
+
+      {/* Mid-wall stone belt course */}
+      <mesh position={[0, 0.5 + height * 0.52, 0]}>
+        <boxGeometry args={[width + 0.22, 0.16, depth + 0.22]} />
+        <meshStandardMaterial color="#e6decb" roughness={0.78} />
+      </mesh>
+
+      {/* Cream stone cornice band + overhanging eaves */}
       <mesh position={[0, 0.5 + height + 0.18, 0]} castShadow>
-        <boxGeometry args={[width + 0.6, 0.36, depth + 0.6]} />
-        <meshStandardMaterial color="#ece5d5" roughness={0.75} />
+        <boxGeometry args={[width + 0.72, 0.36, depth + 0.72]} />
+        <meshStandardMaterial color="#ece5d5" roughness={0.74} />
       </mesh>
 
-      {/* Pitched slate hip/gable roof */}
+      {/* Pitched slate hip roof */}
       <mesh
-        position={[0, 0.5 + height + 1.45, 0]}
+        position={[0, 0.5 + height + 1.5, 0]}
         rotation={[0, Math.PI / 4, 0]}
         castShadow
       >
-        <coneGeometry args={[Math.max(width, depth) * 0.72, 2.3, 4]} />
-        <meshStandardMaterial color="#334155" roughness={0.7} />
+        <coneGeometry args={[Math.max(width, depth) * 0.73, 2.4, 4]} />
+        <meshStandardMaterial color="#334155" roughness={0.68} />
       </mesh>
 
-      {/* Classical entrance portico & columns */}
-      <mesh position={[0, 3.6, frontZ + 0.75]} castShadow>
-        <boxGeometry args={[4.4, 0.35, 1.7]} />
-        <meshStandardMaterial color="#ece5d5" roughness={0.7} />
+      {/* Roof dormers (front) & brick chimneys */}
+      {[-width * 0.24, width * 0.24].map((dx) => (
+        <group key={dx} position={[dx, 0.5 + height + 1.05, frontZ * 0.48]}>
+          <mesh castShadow>
+            <boxGeometry args={[1.15, 0.95, 1.1]} />
+            <meshStandardMaterial color="#ece5d5" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 0.05, 0.56]}>
+            <boxGeometry args={[0.72, 0.65, 0.06]} />
+            <meshStandardMaterial color="#fef9c3" emissive="#fbbf24" emissiveIntensity={0.28} />
+          </mesh>
+          <mesh position={[0, 0.68, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.92, 0.55, 4]} />
+            <meshStandardMaterial color="#334155" roughness={0.7} />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[width * 0.28, 0.5 + height + 2.0, -depth * 0.18]} castShadow>
+        <boxGeometry args={[0.82, 1.8, 0.82]} />
+        <meshStandardMaterial color="#8f4534" roughness={0.88} />
       </mesh>
-      <mesh position={[-1.85, 1.9, frontZ + 1.2]} castShadow>
-        <cylinderGeometry args={[0.18, 0.21, 3.2, 12]} />
-        <meshStandardMaterial color="#f5f0e6" roughness={0.6} />
-      </mesh>
-      <mesh position={[1.85, 1.9, frontZ + 1.2]} castShadow>
-        <cylinderGeometry args={[0.18, 0.21, 3.2, 12]} />
-        <meshStandardMaterial color="#f5f0e6" roughness={0.6} />
+      <mesh position={[width * 0.28, 0.5 + height + 2.94, -depth * 0.18]} castShadow>
+        <boxGeometry args={[0.98, 0.14, 0.98]} />
+        <meshStandardMaterial color="#dfd6c3" roughness={0.8} />
       </mesh>
 
-      {/* Entrance stone steps */}
-      <mesh position={[0, 0.14, frontZ + 0.9]} receiveShadow>
-        <boxGeometry args={[3.8, 0.28, 1.6]} />
+      {/* Wide stone portico landing + 2 tiered steps (ZERO column overhang!) */}
+      <mesh position={[0, 0.24, frontZ + 0.95]} castShadow receiveShadow>
+        <boxGeometry args={[4.9, 0.48, 1.9]} />
         <meshStandardMaterial color="#d6cfc0" roughness={0.85} />
       </mesh>
+      <mesh position={[0, 0.12, frontZ + 2.1]} receiveShadow>
+        <boxGeometry args={[4.9, 0.24, 0.48]} />
+        <meshStandardMaterial color="#ccc4b4" roughness={0.86} />
+      </mesh>
+
+      {/* Classical entrance portico entablature & properly seated columns */}
+      <mesh position={[0, 3.75, frontZ + 0.9]} castShadow>
+        <boxGeometry args={[4.9, 0.36, 1.95]} />
+        <meshStandardMaterial color="#ece5d5" roughness={0.72} />
+      </mesh>
+      {[-1.95, 1.95].map((cx) => (
+        <group key={cx} position={[cx, 0.48, frontZ + 1.4]}>
+          {/* Square stone plinth */}
+          <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.56, 0.24, 0.56]} />
+            <meshStandardMaterial color="#e5dcc8" roughness={0.78} />
+          </mesh>
+          {/* Tapered shaft */}
+          <mesh position={[0, 1.62, 0]} castShadow>
+            <cylinderGeometry args={[0.18, 0.22, 2.8, 14]} />
+            <meshStandardMaterial color="#f5f0e6" roughness={0.62} />
+          </mesh>
+          {/* Molded capital */}
+          <mesh position={[0, 3.05, 0]} castShadow>
+            <boxGeometry args={[0.54, 0.16, 0.54]} />
+            <meshStandardMaterial color="#ece5d5" roughness={0.74} />
+          </mesh>
+        </group>
+      ))}
 
       {/* Glowing arched entrance door (clickable!) */}
       <group
-        position={[0, 0.28, frontZ + 0.06]}
+        position={[0, 0.48, frontZ + 0.06]}
         onClick={(e) => {
           e.stopPropagation();
           travelTo(sceneId);
@@ -126,28 +248,24 @@ function UniversityBuilding({
           setHovered(false);
         }}
       >
-        {/* Outer stone arch frame */}
         <mesh position={[0, 1.45, 0]}>
-          <boxGeometry args={[2.35, 2.9, 0.2]} />
+          <boxGeometry args={[2.4, 2.9, 0.22]} />
           <meshStandardMaterial color="#e7dfd0" roughness={0.75} />
         </mesh>
-        {/* Inner glowing wood/glass doorway */}
         <mesh position={[0, 1.38, 0.08]}>
-          <boxGeometry args={[1.95, 2.68, 0.12]} />
+          <boxGeometry args={[1.98, 2.68, 0.12]} />
           <meshStandardMaterial
             color={hovered ? '#fde68a' : '#fef3c7'}
             emissive={hovered ? '#f59e0b' : accentColor}
             emissiveIntensity={hovered ? 0.85 : 0.4}
-            roughness={0.35}
+            roughness={0.32}
           />
         </mesh>
-        {/* Door center mullion */}
         <mesh position={[0, 1.38, 0.16]}>
           <boxGeometry args={[0.1, 2.68, 0.08]} />
           <meshStandardMaterial color="#451a03" roughness={0.6} />
         </mesh>
-        {/* Door welcome glow mat */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 1.55]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 1.35]}>
           <ringGeometry args={[0.75, 1.05, 28]} />
           <meshBasicMaterial
             color={hovered ? '#fde047' : accentColor}
@@ -159,42 +277,66 @@ function UniversityBuilding({
       </group>
 
       {/* Colored fascia sign board above portico */}
-      <mesh position={[0, 4.18, frontZ + 0.14]} castShadow>
-        <boxGeometry args={[5.2, 0.72, 0.18]} />
-        <meshStandardMaterial color={accentColor} roughness={0.5} />
+      <mesh position={[0, 4.32, frontZ + 0.14]} castShadow>
+        <boxGeometry args={[5.4, 0.72, 0.18]} />
+        <meshStandardMaterial color={accentColor} roughness={0.48} />
       </mesh>
 
-      {/* Warm lit front windows (2 rows on left & right of entrance) */}
+      {/* Windows on ALL FOUR SIDES (front, back, left, right) */}
       {[-3.6, 3.6].map((wx) =>
-        [2.2, 4.6].map((wy) => (
-          <group key={`${wx}-${wy}`} position={[wx, wy, frontZ + 0.05]}>
-            {/* Stone sill & frame */}
-            <mesh>
-              <boxGeometry args={[1.6, 1.75, 0.16]} />
-              <meshStandardMaterial color="#ece5d5" roughness={0.75} />
-            </mesh>
-            {/* Warm interior glass */}
-            <mesh position={[0, 0, 0.06]}>
-              <boxGeometry args={[1.32, 1.48, 0.08]} />
-              <meshStandardMaterial
-                color="#fef9c3"
-                emissive="#fbbf24"
-                emissiveIntensity={0.35}
-                roughness={0.2}
-                metalness={0.15}
-              />
-            </mesh>
-          </group>
+        [2.2, 4.65].map((wy) => (
+          <DetailedWindow key={`f-${wx}-${wy}`} position={[wx, wy, frontZ + 0.05]} />
         ))
       )}
+      {[-3.6, 0, 3.6].map((wx) =>
+        [2.2, 4.65].map((wy) => (
+          <DetailedWindow
+            key={`b-${wx}-${wy}`}
+            position={[wx, wy, -frontZ - 0.05]}
+            rotationY={Math.PI}
+          />
+        ))
+      )}
+      {[-1, 1].map((side) =>
+        [-2.0, 2.0].map((wz) =>
+          [2.2, 4.65].map((wy) => (
+            <DetailedWindow
+              key={`s-${side}-${wz}-${wy}`}
+              position={[side * (sideX + 0.05), wy, wz]}
+              rotationY={side * (Math.PI / 2)}
+            />
+          ))
+        )
+      )}
 
-      {/* Floating crisp building sign */}
-      <Html
-        position={[0, 5.2, frontZ + 1.0]}
-        center
-        distanceFactor={16}
-        zIndexRange={[10, 0]}
-      >
+      {/* Optional welcoming outdoor café umbrellas (Student Center patio) */}
+      {hasPatio && (
+        <group position={[0, 0, frontZ + 4.4]}>
+          {[-4.2, 4.2].map((tx) => (
+            <group key={tx} position={[tx, 0, 0]}>
+              <mesh position={[0, 0.42, 0]} castShadow>
+                <cylinderGeometry args={[0.06, 0.08, 0.84, 8]} />
+                <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.4} />
+              </mesh>
+              <mesh position={[0, 0.84, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.72, 0.72, 0.07, 16]} />
+                <meshStandardMaterial color="#f5efe3" roughness={0.55} />
+              </mesh>
+              <mesh position={[0, 1.55, 0]} castShadow>
+                <cylinderGeometry args={[0.035, 0.035, 1.6, 8]} />
+                <meshStandardMaterial color="#78350f" roughness={0.7} />
+              </mesh>
+              <mesh position={[0, 2.38, 0]} castShadow>
+                <coneGeometry args={[1.38, 0.55, 8]} />
+                <meshStandardMaterial color={accentColor} roughness={0.72} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* Distance-culled crisp building sign */}
+      <NearHtml position={[0, 5.4, frontZ + 1.0]} maxDistance={46} distanceFactor={16}>
         <WorldSign
           icon={loc.icon}
           title={loc.buildingName}
@@ -203,7 +345,7 @@ function UniversityBuilding({
           progress={totalCount > 0 ? { done: doneCount, total: totalCount } : undefined}
           hovered={hovered}
         />
-      </Html>
+      </NearHtml>
     </group>
   );
 }
@@ -227,11 +369,19 @@ export function UniversityQuad() {
     () => [
       {
         id: 'door-uni-student-center',
-        position: [0, 0, -14],
-        radius: 3.2,
+        position: [STUDENT_CENTER.x, 0, STUDENT_CENTER.z + STUDENT_CENTER.d / 2 + 1.8],
+        radius: 3.4,
         label: 'Enter Maplewood Student Center',
         sublabel: 'Meet Maya Chen & Campus Overview',
         action: () => travelTo('uni-student-center'),
+      },
+      {
+        id: 'door-uni-library',
+        position: [LIBRARY.x, 0, LIBRARY.z + LIBRARY.d / 2 + 1.4],
+        radius: 3.4,
+        label: 'Enter Maplewood Rotunda Library',
+        sublabel: 'Reading Hall & Campus Glossary Archive',
+        action: () => travelTo('uni-library'),
       },
       {
         id: 'door-uni-philosophy',
@@ -259,8 +409,8 @@ export function UniversityQuad() {
       },
       {
         id: 'shuttle-to-cc',
-        position: [-12.5, 0, 12.5],
-        radius: 4.0,
+        position: [-9.5, 0, WALL.maxZ + 3.6],
+        radius: 4.6,
         label: 'Board Campus Shuttle',
         sublabel: 'Travel to Harborview Community College',
         action: () => travelTo('cc-courtyard'),
@@ -273,17 +423,20 @@ export function UniversityQuad() {
     () => [
       // Central clock tower base
       { minX: -2.2, maxX: 2.2, minZ: -2.2, maxZ: 2.2 },
-      // Student Center building
-      { minX: -6.2, maxX: 6.2, minZ: -24, maxZ: -15.2 },
+      // Student Center building (just beyond entrance)
+      {
+        minX: STUDENT_CENTER.x - STUDENT_CENTER.w / 2 - 0.3,
+        maxX: STUDENT_CENTER.x + STUDENT_CENTER.w / 2 + 0.3,
+        minZ: STUDENT_CENTER.z - STUDENT_CENTER.d / 2 - 0.3,
+        maxZ: STUDENT_CENTER.z + STUDENT_CENTER.d / 2 + 0.4,
+      },
       // Humanities Hall (west)
       { minX: -26, maxX: -17.2, minZ: -8, maxZ: 4 },
       // Science Hall (east)
       { minX: 17.2, maxX: 26, minZ: -8, maxZ: 4 },
       // Engineering Hall (southeast)
       { minX: 15.2, maxX: 24, minZ: 6.2, maxZ: 17.8 },
-      // Shuttle bus
-      { minX: -16.8, maxX: -11.5, minZ: 10.5, maxZ: 15.8 },
-      // Everything on the wider grounds (library, pond, stream, hedges...)
+      // Everything on the wider grounds (library, pond, stream, hedges, south wall...)
       ...UNI_EXTRA_OBSTACLES,
       ...TRUNK_OBSTACLES,
     ],
@@ -292,7 +445,7 @@ export function UniversityQuad() {
 
   return (
     <>
-      {/* Golden-afternoon sky & warm atmospheric fog */}
+      {/* Golden-afternoon sky, subtle IBL reflections & warm atmospheric fog */}
       <Sky
         sunPosition={[60, 26, -40]}
         turbidity={5.5}
@@ -300,11 +453,36 @@ export function UniversityQuad() {
         mieCoefficient={0.004}
         mieDirectionalG={0.82}
       />
-      <fog attach="fog" args={['#f3e3c6', 55, 210]} />
+      <Environment resolution={128} environmentIntensity={0.42}>
+        <Lightformer
+          form="ring"
+          intensity={1.6}
+          color="#ffe6b5"
+          position={[18, 12, -16]}
+          scale={18}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.9}
+          color="#9ec5fe"
+          position={[-16, 14, 14]}
+          scale={[24, 12, 1]}
+          target={[0, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.5}
+          color="#6b8f5e"
+          position={[0, -8, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[30, 30, 1]}
+        />
+      </Environment>
+      <fog attach="fog" args={['#f3e3c6', 65, 225]} />
 
       {/* Warm golden-afternoon lighting */}
-      <hemisphereLight args={['#fff5e0', '#486b42', 0.85]} />
-      {/* Sun: its shadow box follows the player across the bigger grounds */}
+      <hemisphereLight args={['#fff5e0', '#486b42', 0.78]} />
       <FollowSun />
       <directionalLight position={[-20, 14, -22]} intensity={0.35} color="#dbeafe" />
 
@@ -315,8 +493,7 @@ export function UniversityQuad() {
         targets={targets}
       />
 
-      {/* The grounds beyond the quad: terrain & hills, walks, pond, track,
-          library/greenhouse/dorm, gardens, trees, wall & gate (src/scene/uni/) */}
+      {/* Grounds: terrain, front road, walks, pond, track, library/greenhouse/dorm, gardens, trees, wall & open gate */}
       <UniGrounds />
 
       {/* Central sandstone plaza around clock tower */}
@@ -324,15 +501,14 @@ export function UniversityQuad() {
         <circleGeometry args={[6.6, 32]} />
         <meshStandardMaterial map={pathTexPlaza} roughness={0.88} />
       </mesh>
-      {/* Decorative stone curb ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <ringGeometry args={[6.4, 6.75, 32]} />
         <meshStandardMaterial color="#d6cfc0" roughness={0.8} />
       </mesh>
 
-      {/* North-South sandstone walkway */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 1.5]} receiveShadow>
-        <planeGeometry args={[4.2, 34]} />
+      {/* North-South sandstone walkway (Quad -> Grand Library steps) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0.5]} receiveShadow>
+        <planeGeometry args={[4.4, 34]} />
         <meshStandardMaterial map={pathTexMain} roughness={0.88} />
       </mesh>
 
@@ -348,25 +524,26 @@ export function UniversityQuad() {
         <meshStandardMaterial map={pathTexCross} roughness={0.88} />
       </mesh>
 
-      {/* Walkway spur to Campus Shuttle Stop (SW) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.8, 0.015, 12.5]} receiveShadow>
-        <planeGeometry args={[13.5, 3.4]} />
-        <meshStandardMaterial map={pathTexCross} roughness={0.88} />
+      {/* Welcoming stone forecourt plaza in front of Student Center */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[STUDENT_CENTER.x, 0.022, STUDENT_CENTER.z + 6.5]} receiveShadow>
+        <planeGeometry args={[12.5, 5.2]} />
+        <meshStandardMaterial map={pathTexPlaza} roughness={0.88} />
       </mesh>
 
       {/* Iconic Central Clock Tower */}
       <GlbProp model="clock-tower" position={[0, 0, 0]} scale={1.15} />
 
-      {/* 4 Brick University Buildings */}
+      {/* 4 Enterable Brick University Buildings */}
       <UniversityBuilding
         sceneId="uni-student-center"
-        position={[0, 0, -19.5]}
+        position={[STUDENT_CENTER.x, 0, STUDENT_CENTER.z]}
         rotationY={0}
-        width={12}
-        depth={8}
-        height={6.4}
+        width={STUDENT_CENTER.w}
+        depth={STUDENT_CENTER.d}
+        height={STUDENT_CENTER.h}
         accentColor="#d97706"
         subtitle="Orientation & Student Life"
+        hasPatio
       />
       <UniversityBuilding
         sceneId="uni-philosophy"
@@ -399,10 +576,10 @@ export function UniversityQuad() {
         subtitle="Structural Engineering Lab"
       />
 
-      {/* Campus Shuttle Stop (Southwest) */}
+      {/* Campus Shuttle Stop — parked in the Front Road pull-out bay outside the Main Gate */}
       <group
-        position={[-14.2, 0, 13.2]}
-        rotation={[0, Math.PI * 0.25, 0]}
+        position={[-9.5, 0.02, WALL.maxZ + 6.2]}
+        rotation={[0, Math.PI / 2, 0]}
         onClick={(e) => {
           e.stopPropagation();
           travelTo('cc-courtyard');
@@ -418,33 +595,28 @@ export function UniversityQuad() {
       >
         <GlbProp model="shuttle-bus" position={[0, 0, 0]} scale={1.1} />
 
-        {/* Glowing boarding pad */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.2, 0.03, 0]}>
+        {/* Glowing boarding pad on the sidewalk right beside the shuttle */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.14, -2.5]}>
           <ringGeometry args={[0.9, 1.25, 32]} />
           <meshBasicMaterial
             color={shuttleHovered ? '#fde047' : '#38bdf8'}
             transparent
-            opacity={shuttleHovered ? 0.9 : 0.6}
+            opacity={shuttleHovered ? 0.92 : 0.65}
             side={THREE.DoubleSide}
           />
         </mesh>
 
-        {/* Shuttle stop pole & sign */}
-        <mesh position={[2.4, 1.4, -1.6]} castShadow>
+        {/* Shuttle stop pole & blue transit sign */}
+        <mesh position={[3.2, 1.45, -2.2]} castShadow>
           <cylinderGeometry args={[0.06, 0.06, 2.8, 8]} />
           <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.4} />
         </mesh>
-        <mesh position={[2.4, 2.6, -1.6]} castShadow>
+        <mesh position={[3.2, 2.65, -2.2]} castShadow>
           <boxGeometry args={[0.12, 0.8, 1.1]} />
           <meshStandardMaterial color="#0284c7" roughness={0.4} />
         </mesh>
 
-        <Html
-          position={[0.4, 3.6, 0]}
-          center
-          distanceFactor={15}
-          zIndexRange={[10, 0]}
-        >
+        <NearHtml position={[0, 3.8, 0]} maxDistance={46} distanceFactor={15}>
           <WorldSign
             icon="🚌"
             title="Campus Shuttle"
@@ -452,9 +624,8 @@ export function UniversityQuad() {
             tone="shuttle"
             hovered={shuttleHovered}
           />
-        </Html>
+        </NearHtml>
       </group>
-
     </>
   );
 }

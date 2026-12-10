@@ -46,6 +46,7 @@ function CommunityCollegeBuilding({
   const [hovered, setHovered] = useState(false);
 
   const wallTex = useRepeatingTexture('./textures/cc-wall.jpg', [3, 2]);
+  const wallNormal = useRepeatingTexture('./textures/cc-wall-normal.jpg', [3, 2], true);
   const loc = LOCATIONS[sceneId];
 
   const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
@@ -65,7 +66,12 @@ function CommunityCollegeBuilding({
       {/* Main modern stucco/concrete massing */}
       <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[width, height, depth]} />
-        <meshStandardMaterial map={wallTex} roughness={0.78} />
+        <meshStandardMaterial
+          map={wallTex}
+          normalMap={wallNormal}
+          normalScale={new THREE.Vector2(0.55, 0.55)}
+          roughness={0.78}
+        />
       </mesh>
 
       {/* Flat architectural cantilevered roof overhang */}

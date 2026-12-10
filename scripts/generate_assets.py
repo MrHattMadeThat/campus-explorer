@@ -511,105 +511,161 @@ def build_lamp_post():
 def build_clock_tower():
     clear_scene()
     brick = make_mat("TowerBrick", "#A94A3B", roughness=0.82)
+    brick_dark = make_mat("TowerBrickDark", "#8B392D", roughness=0.86)
     stone = make_mat("TowerStone", "#DDD3BE", roughness=0.78)
-    stone_dark = make_mat("TowerStoneDark", "#B8AC96", roughness=0.80)
-    roof = make_mat("TowerRoof", "#2F5E5B", roughness=0.60, metallic=0.18)
-    door_wood = make_mat("TowerDoor", "#5C3A21", roughness=0.72)
-    dial_face = make_mat("ClockFace", "#FFF8E7", roughness=0.45, emission_hex="#FFF2CC", emission_strength=0.35)
-    clock_rim = make_mat("ClockRim", "#2A2E35", roughness=0.45, metallic=0.65)
-    gold = make_mat("TowerGold", "#E0B24C", roughness=0.35, metallic=0.80)
+    stone_dark = make_mat("TowerStoneDark", "#B8AC96", roughness=0.82)
+    roof = make_mat("TowerRoof", "#3F7A6D", roughness=0.52, metallic=0.28)
+    roof_rib = make_mat("TowerRoofRib", "#2C594F", roughness=0.45, metallic=0.38)
+    door_wood = make_mat("TowerDoor", "#5C3A21", roughness=0.70)
+    dial_face = make_mat("ClockFace", "#FFF8E7", roughness=0.40, emission_hex="#FFF2CC", emission_strength=0.42)
+    clock_rim = make_mat("ClockRim", "#232830", roughness=0.42, metallic=0.68)
+    gold = make_mat("TowerGold", "#E0B24C", roughness=0.30, metallic=0.82)
+    bronze = make_mat("BellBronze", "#9C7A3C", roughness=0.38, metallic=0.75)
+    win_glow = make_mat("WinGlow", "#FEF3C7", roughness=0.22, emission_hex="#FBBF24", emission_strength=0.55)
 
-    # Stone foundation & steps
-    add_box("Plinth", (2.8, 2.8, 0.60), loc=(0, 0, 0.30), mat=stone_dark, bevel=0.03)
-    add_box("Step1", (1.4, 0.45, 0.20), loc=(0, -1.55, 0.10), mat=stone, bevel=0.02)
-    add_box("Step2", (1.2, 0.30, 0.20), loc=(0, -1.48, 0.30), mat=stone, bevel=0.02)
+    # Tiered stone foundation plinth & front steps
+    add_box("PlinthBase", (3.25, 3.25, 0.34), loc=(0, 0, 0.17), mat=stone_dark, bevel=0.03)
+    add_box("PlinthTop", (2.92, 2.92, 0.36), loc=(0, 0, 0.52), mat=stone, bevel=0.03)
+    add_box("Step1", (1.65, 0.52, 0.20), loc=(0, -1.78, 0.10), mat=stone, bevel=0.02)
+    add_box("Step2", (1.45, 0.36, 0.20), loc=(0, -1.62, 0.30), mat=stone, bevel=0.02)
+    add_box("Step3", (1.30, 0.28, 0.20), loc=(0, -1.48, 0.50), mat=stone, bevel=0.02)
 
-    # Lower brick base chamber
-    add_box("BaseShaft", (2.45, 2.45, 2.20), loc=(0, 0, 1.70), mat=brick, bevel=0.02)
-    # Entrance door on front (-Y)
-    add_box("DoorFrame", (1.05, 0.18, 1.75), loc=(0, -1.22, 1.48), mat=stone, bevel=0.02)
-    add_box("DoorPanel", (0.82, 0.12, 1.58), loc=(0, -1.24, 1.40), mat=door_wood, bevel=0.015)
+    # Lower brick base chamber + corner stone buttresses
+    add_box("BaseShaft", (2.52, 2.52, 2.25), loc=(0, 0, 1.82), mat=brick, bevel=0.02)
+    for sx in (-1.24, 1.24):
+        for sy in (-1.24, 1.24):
+            add_box(f"Buttress_{sx}_{sy}", (0.36, 0.36, 2.25), loc=(sx, sy, 1.82), mat=stone_dark, bevel=0.02)
 
-    # Cornice belt 1
-    add_box("Cornice1", (2.68, 2.68, 0.24), loc=(0, 0, 2.88), mat=stone, bevel=0.025)
+    # Entrance arched door on front (-Y)
+    add_box("DoorFrame", (1.18, 0.22, 1.88), loc=(0, -1.26, 1.64), mat=stone, bevel=0.02)
+    add_box("DoorPanel", (0.88, 0.14, 1.66), loc=(0, -1.29, 1.54), mat=door_wood, bevel=0.015)
+    add_box("DoorLintel", (1.34, 0.28, 0.18), loc=(0, -1.27, 2.60), mat=stone, bevel=0.02)
 
-    # Tall main brick shaft
-    add_box("MainShaft", (2.22, 2.22, 3.60), loc=(0, 0, 4.80), mat=brick, bevel=0.02)
+    # Cornice belt 1 + corbel brackets
+    add_box("Cornice1", (2.82, 2.82, 0.24), loc=(0, 0, 3.04), mat=stone, bevel=0.025)
+    for side in range(4):
+        ang = side * (math.pi / 2)
+        for off in (-0.85, -0.42, 0.0, 0.42, 0.85):
+            cx = math.sin(ang) * 1.32 + math.cos(ang) * off
+            cy = -math.cos(ang) * 1.32 + math.sin(ang) * off
+            add_box(f"Corbel1_{side}_{off:.2f}", (0.12, 0.16, 0.18), loc=(cx, cy, 2.84), rot=(0, 0, ang), mat=stone_dark, bevel=0.01)
 
-    # Corner limestone quoins on main shaft
-    for sx in (-1.10, 1.10):
-        for sy in (-1.10, 1.10):
-            for zq in (3.4, 4.1, 4.8, 5.5, 6.2):
-                add_box(f"Quoin_{sx}_{sy}_{zq}", (0.22, 0.22, 0.32), loc=(sx, sy, zq), mat=stone, bevel=0.015)
-
-    # Small recessed lancet windows on main shaft (4 sides)
+    # Tall main brick shaft + recessed vertical brick panels
+    add_box("MainShaft", (2.26, 2.26, 3.70), loc=(0, 0, 5.00), mat=brick, bevel=0.02)
     for ang in (0, math.pi / 2, math.pi, -math.pi / 2):
-        wx = math.sin(ang) * 1.12
-        wy = -math.cos(ang) * 1.12
-        add_box(f"ShaftWinFrame_{ang:.1f}", (0.48, 0.12, 1.05), loc=(wx, wy, 4.85), rot=(0, 0, ang), mat=stone, bevel=0.015)
-        add_box(f"ShaftWinGlass_{ang:.1f}", (0.32, 0.14, 0.88), loc=(wx, wy, 4.85), rot=(0, 0, ang), mat=clock_rim, bevel=0.01)
+        px = math.sin(ang) * 1.12
+        py = -math.cos(ang) * 1.12
+        add_box(f"Panel_{ang:.1f}", (1.32, 0.06, 3.10), loc=(px, py, 5.00), rot=(0, 0, ang), mat=brick_dark, bevel=0.01)
+
+    # Alternating corner limestone quoins on main shaft
+    for sx in (-1.12, 1.12):
+        for sy in (-1.12, 1.12):
+            for idx, zq in enumerate((3.55, 4.15, 4.75, 5.35, 5.95, 6.45)):
+                w_q = 0.28 if idx % 2 == 0 else 0.21
+                add_box(f"Quoin_{sx}_{sy}_{idx}", (w_q, w_q, 0.30), loc=(sx, sy, zq), mat=stone, bevel=0.015)
+
+    # Warm lit recessed lancet windows on main shaft (4 sides) with stone sills & mullions
+    for ang in (0, math.pi / 2, math.pi, -math.pi / 2):
+        wx = math.sin(ang) * 1.15
+        wy = -math.cos(ang) * 1.15
+        add_box(f"ShaftWinFrame_{ang:.1f}", (0.56, 0.14, 1.24), loc=(wx, wy, 5.05), rot=(0, 0, ang), mat=stone, bevel=0.015)
+        add_box(f"ShaftWinSill_{ang:.1f}", (0.68, 0.20, 0.10), loc=(wx, wy, 4.40), rot=(0, 0, ang), mat=stone_dark, bevel=0.015)
+        add_box(f"ShaftWinGlass_{ang:.1f}", (0.38, 0.16, 1.04), loc=(wx, wy, 5.05), rot=(0, 0, ang), mat=win_glow, bevel=0.01)
+        add_box(f"ShaftWinMulV_{ang:.1f}", (0.04, 0.18, 1.04), loc=(wx, wy, 5.05), rot=(0, 0, ang), mat=clock_rim)
+        add_box(f"ShaftWinMulH_{ang:.1f}", (0.38, 0.18, 0.04), loc=(wx, wy, 5.15), rot=(0, 0, ang), mat=clock_rim)
 
     # Cornice belt 2 (below clock chamber)
-    add_box("Cornice2", (2.56, 2.56, 0.26), loc=(0, 0, 6.70), mat=stone, bevel=0.025)
+    add_box("Cornice2", (2.68, 2.68, 0.26), loc=(0, 0, 6.96), mat=stone, bevel=0.025)
 
-    # Clock chamber (stone & brick)
-    add_box("ClockChamber", (2.30, 2.30, 1.85), loc=(0, 0, 7.75), mat=stone, bevel=0.02)
-    add_box("TopCornice", (2.70, 2.70, 0.28), loc=(0, 0, 8.76), mat=stone_dark, bevel=0.03)
+    # Clock chamber (carved limestone with corner pilasters)
+    add_box("ClockChamber", (2.34, 2.34, 1.92), loc=(0, 0, 8.05), mat=stone, bevel=0.02)
+    for sx in (-1.15, 1.15):
+        for sy in (-1.15, 1.15):
+            add_box(f"ClockPilaster_{sx}_{sy}", (0.24, 0.24, 1.92), loc=(sx, sy, 8.05), mat=stone_dark, bevel=0.015)
+    add_box("ClockTopCornice", (2.74, 2.74, 0.24), loc=(0, 0, 9.10), mat=stone_dark, bevel=0.03)
 
-    # 4 Clock faces (-Y, +Y, +X, -X)
-    clock_z = 7.76
+    # 4 Detailed Clock Faces (-Y, +Y, +X, -X) with full 12-hour tick marks
+    clock_z = 8.05
     sides = [
-        ("Front", (0, -1.18, clock_z), (math.pi / 2, 0, 0)),
-        ("Back", (0, 1.18, clock_z), (-math.pi / 2, 0, math.pi)),
-        ("Right", (1.18, 0, clock_z), (math.pi / 2, 0, math.pi / 2)),
-        ("Left", (-1.18, 0, clock_z), (math.pi / 2, 0, -math.pi / 2)),
+        ("Front", (0, -1.20, clock_z), (math.pi / 2, 0, 0)),
+        ("Back", (0, 1.20, clock_z), (-math.pi / 2, 0, math.pi)),
+        ("Right", (1.20, 0, clock_z), (math.pi / 2, 0, math.pi / 2)),
+        ("Left", (-1.20, 0, clock_z), (math.pi / 2, 0, -math.pi / 2)),
     ]
     for label, pos, rot in sides:
-        # Outer rim
-        add_cyl(f"ClockRim_{label}", 0.66, 0.66, 0.10, segments=20, loc=pos, rot=rot, mat=clock_rim, smooth=True)
-        # Bright dial face slightly proud of rim
-        normal = Vector((0, 0, 1))
-        normal.rotate(Euler(rot, "XYZ"))
-        # Cylinder local Z points along face normal; offset slightly outward along face direction
+        add_cyl(f"ClockRim_{label}", 0.72, 0.72, 0.12, segments=24, loc=pos, rot=rot, mat=clock_rim, smooth=True)
         out = Vector(pos)
         out_dir = Vector((out.x, out.y, 0)).normalized()
-        dial_pos = Vector(pos) + out_dir * 0.035
-        add_cyl(f"ClockDial_{label}", 0.56, 0.56, 0.06, segments=20, loc=dial_pos, rot=rot, mat=dial_face, smooth=True)
+        dial_pos = Vector(pos) + out_dir * 0.04
+        add_cyl(f"ClockDial_{label}", 0.62, 0.62, 0.06, segments=24, loc=dial_pos, rot=rot, mat=dial_face, smooth=True)
+        # Gold inner bezel ring
+        add_cyl(f"ClockInnerRing_{label}", 0.65, 0.65, 0.04, segments=24, loc=Vector(pos) + out_dir * 0.055, rot=rot, mat=gold, smooth=True)
 
-        # Center hub + hour & minute hands (10:10 iconic pose)
-        hand_base = Vector(pos) + out_dir * 0.075
-        add_cyl(f"ClockHub_{label}", 0.045, 0.045, 0.04, segments=10, loc=hand_base, rot=rot, mat=gold, smooth=True)
+        hand_base = Vector(pos) + out_dir * 0.085
+        add_cyl(f"ClockHub_{label}", 0.055, 0.055, 0.05, segments=12, loc=hand_base, rot=rot, mat=gold, smooth=True)
 
-        # Compute local right and up vectors on the clock face
         up_v = Vector((0, 0, 1))
         right_v = up_v.cross(out_dir).normalized()
-        # Minute hand (~2 o'clock)
-        min_tip = hand_base + (right_v * 0.36 + up_v * 0.22)
+        # Minute hand (~2 o'clock) & Hour hand (~10 o'clock)
+        min_tip = hand_base + (right_v * 0.42 + up_v * 0.25)
         add_tube_between(f"MinHand_{label}", hand_base, min_tip, 0.022, segments=6, mat=clock_rim, smooth=False)
-        # Hour hand (~10 o'clock)
-        hr_tip = hand_base + (-right_v * 0.24 + up_v * 0.16)
-        add_tube_between(f"HrHand_{label}", hand_base, hr_tip, 0.028, segments=6, mat=clock_rim, smooth=False)
+        hr_tip = hand_base + (-right_v * 0.28 + up_v * 0.18)
+        add_tube_between(f"HrHand_{label}", hand_base, hr_tip, 0.030, segments=6, mat=clock_rim, smooth=False)
 
-        # 4 cardinal tick marks
-        for t_idx, tv in enumerate((up_v, -up_v, right_v, -right_v)):
-            p1 = hand_base + tv * 0.42
-            p2 = hand_base + tv * 0.51
-            add_tube_between(f"Tick_{label}_{t_idx}", p1, p2, 0.018, segments=6, mat=clock_rim, smooth=False)
+        # Full 12-hour tick marks (heavier at 12/3/6/9)
+        for h_idx in range(12):
+            a = h_idx * (math.pi / 6.0)
+            tv = up_v * math.cos(a) + right_v * math.sin(a)
+            is_cardinal = (h_idx % 3 == 0)
+            r1 = 0.44 if is_cardinal else 0.49
+            r2 = 0.56
+            rad = 0.020 if is_cardinal else 0.012
+            add_tube_between(f"Tick_{label}_{h_idx}", hand_base + tv * r1, hand_base + tv * r2, rad, segments=6, mat=clock_rim, smooth=False)
 
-    # Steep pyramidal roof + gold spire (~11m total)
+    # Open Belfry Gallery (4 corner piers + railing + hanging bronze bell inside!)
+    belfry_z0 = 9.22
+    belfry_h = 1.25
+    for sx in (-0.95, 0.95):
+        for sy in (-0.95, 0.95):
+            add_box(f"BelfryPier_{sx}_{sy}", (0.34, 0.34, belfry_h), loc=(sx, sy, belfry_z0 + belfry_h / 2), mat=stone, bevel=0.015)
+    # Low stone balustrade around belfry
+    for ang in (0, math.pi / 2, math.pi, -math.pi / 2):
+        rx = math.sin(ang) * 0.95
+        ry = -math.cos(ang) * 0.95
+        add_box(f"BelfryRail_{ang:.1f}", (1.65, 0.14, 0.28), loc=(rx, ry, belfry_z0 + 0.14), rot=(0, 0, ang), mat=stone_dark, bevel=0.01)
+    # Hanging bronze bell
+    add_box("BellBeam", (1.85, 0.14, 0.14), loc=(0, 0, belfry_z0 + 1.05), mat=door_wood, bevel=0.01)
+    add_cyl("BellBody", 0.36, 0.18, 0.52, segments=16, loc=(0, 0, belfry_z0 + 0.68), mat=bronze, smooth=True)
+    add_cyl("BellLip", 0.40, 0.36, 0.08, segments=16, loc=(0, 0, belfry_z0 + 0.40), mat=bronze, smooth=True)
+    add_uv_sphere("BellClapper", 0.08, segments=10, ring_count=8, loc=(0, 0, belfry_z0 + 0.36), mat=gold)
+
+    # Top cornice above belfry
+    add_box("BelfryCornice", (2.68, 2.68, 0.24), loc=(0, 0, belfry_z0 + belfry_h + 0.12), mat=stone, bevel=0.025)
+
+    # Steep verdigris copper pyramidal roof + 4 corner standing-seam ribs + weathervane finial
+    roof_base_z = belfry_z0 + belfry_h + 0.24
     add_cyl(
         "PyramidalRoof",
-        r_bottom=1.88,
+        r_bottom=1.92,
         r_top=0.06,
-        depth=1.75,
+        depth=2.05,
         segments=4,
-        loc=(0, 0, 9.75),
+        loc=(0, 0, roof_base_z + 1.02),
         rot=(0, 0, math.pi / 4),
         mat=roof,
         smooth=False,
     )
-    add_uv_sphere("SpireOrb", 0.12, segments=12, ring_count=8, loc=(0, 0, 10.65), mat=gold)
-    add_cyl("SpireNeedle", 0.035, 0.006, 0.45, segments=8, loc=(0, 0, 10.92), mat=gold, smooth=True)
+    # 4 corner ribs along pyramid hips
+    apex = (0.0, 0.0, roof_base_z + 2.04)
+    for sx in (-1.34, 1.34):
+        for sy in (-1.34, 1.34):
+            add_tube_between(f"RoofRib_{sx}_{sy}", (sx, sy, roof_base_z), apex, 0.042, segments=6, mat=roof_rib, smooth=False)
+
+    # Gold orb + spire + classic arrow weathervane
+    add_uv_sphere("SpireOrb", 0.14, segments=12, ring_count=8, loc=(0, 0, roof_base_z + 2.12), mat=gold)
+    add_cyl("SpireNeedle", 0.032, 0.008, 0.72, segments=8, loc=(0, 0, roof_base_z + 2.52), mat=gold, smooth=True)
+    add_tube_between("WeathervaneBar", (-0.42, 0, roof_base_z + 2.58), (0.42, 0, roof_base_z + 2.58), 0.018, segments=6, mat=gold, smooth=False)
+    add_cyl("WeathervaneTip", 0.07, 0.005, 0.16, segments=4, loc=(0.46, 0, roof_base_z + 2.58), rot=(0, math.pi / 2, 0), mat=gold, smooth=False)
 
     return normalize_and_export("clock-tower.glb")
 
@@ -1240,6 +1296,52 @@ def build_npc_base():
 
 
 # ---------------------------------------------------------------------------
+# 15. shrub-bush.glb (~1.1m tall organic multi-lobe stylized bush)
+# ---------------------------------------------------------------------------
+
+def build_shrub_bush():
+    clear_scene()
+    wood = make_mat("BushWood", "#5A3D28", roughness=0.88)
+    leaf = make_mat("BushLeaf", "#FFFFFF", roughness=0.82)
+    leaf_hi = make_mat("BushLeafHi", "#E6F4E2", roughness=0.78)
+
+    # Woody branching stems tucked at base
+    for i, (tx, ty, tz) in enumerate([
+        (-0.22, -0.14, 0.34),
+        (0.24, -0.12, 0.32),
+        (0.05, 0.24, 0.36),
+        (-0.14, 0.18, 0.28),
+    ]):
+        add_tube_between(f"Stem_{i}", (0, 0, 0.02), (tx, ty, tz), 0.038, segments=6, mat=wood, smooth=True)
+
+    # Lush overlapping smooth-shaded organic foliage clusters (replaces flat dodecahedrons!)
+    clusters = [
+        (0.00, 0.00, 0.52, 0.50, (1.05, 1.00, 0.85), leaf, 101),
+        (-0.34, -0.18, 0.42, 0.36, (1.00, 0.95, 0.88), leaf, 102),
+        (0.36, -0.14, 0.40, 0.35, (0.98, 1.02, 0.85), leaf, 103),
+        (0.08, 0.34, 0.44, 0.37, (1.05, 0.95, 0.90), leaf, 104),
+        (-0.22, 0.28, 0.46, 0.34, (0.95, 1.00, 0.88), leaf_hi, 105),
+        (0.22, 0.20, 0.58, 0.32, (0.96, 0.96, 0.86), leaf_hi, 106),
+        (-0.08, -0.26, 0.56, 0.31, (1.02, 0.94, 0.86), leaf_hi, 107),
+        (0.02, 0.04, 0.78, 0.30, (0.95, 0.95, 0.82), leaf_hi, 108),
+    ]
+    for idx, (cx, cy, cz, rad, sc, mat, seed) in enumerate(clusters):
+        add_ico(
+            f"Foliage_{idx}",
+            radius=rad,
+            subdivisions=2,
+            scale=sc,
+            loc=(cx, cy, cz),
+            mat=mat,
+            smooth=True,
+            jitter=0.14,
+            seed=seed,
+        )
+
+    return normalize_and_export("shrub-bush.glb")
+
+
+# ---------------------------------------------------------------------------
 # Main Runner
 # ---------------------------------------------------------------------------
 
@@ -1258,6 +1360,7 @@ BUILDERS = [
     ("workbench.glb", build_workbench),
     ("bookshelf.glb", build_bookshelf),
     ("npc-base.glb", build_npc_base),
+    ("shrub-bush.glb", build_shrub_bush),
 ]
 
 

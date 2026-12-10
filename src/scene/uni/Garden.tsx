@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { InstancedGlb, type GlbInstance } from './InstancedGlb';
 import {
   FLOWER_BEDS,
   HEDGES,
@@ -64,50 +65,79 @@ function FlowerBeds() {
         <meshStandardMaterial color="#4a3324" roughness={1} />
       </instancedMesh>
       <instancedMesh ref={leafRef} args={[undefined, undefined, data.leaves.length]} receiveShadow>
-        <icosahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#3f7d34" roughness={0.9} flatShading />
+        <sphereGeometry args={[1, 9, 7]} />
+        <meshStandardMaterial color="#3f7d34" roughness={0.86} />
       </instancedMesh>
       <instancedMesh ref={bloomRef} args={[undefined, undefined, data.blooms.length]}>
-        <icosahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.7} flatShading />
+        <sphereGeometry args={[1, 8, 6]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.62} />
       </instancedMesh>
     </group>
   );
 }
 
-/** Hedges and loose shrubs as overlapping leafy blobs (reads softer than boxes). */
+const BUSH_TINT = ['BushLeaf'];
+
+/** Hedges and loose shrubs using our smooth multi-lobe organic GLB bush (replaces flat polyhedra). */
 function Shrubs() {
-  const data = useMemo(() => {
+  const { items, curbs } = useMemo(() => {
     const rnd = mulberry32(512);
-    const m: THREE.Matrix4[] = [];
-    const c: THREE.Color[] = [];
-    const greens = ['#3b6e33', '#46803a', '#335f2e', '#4f8a3f'];
+    const items: GlbInstance[] = [];
+    const curbs: THREE.Matrix4[] = [];
+    const greens = ['#3b7532', '#47863a', '#31632b', '#528f40', '#407d36'];
+    const autumn = ['#b85428', '#c86b28', '#9e4322'];
+
+    // Sculpted overlapping hedge rows + low stone edging
     for (const [x0, z0, x1, z1] of HEDGES) {
       const len = Math.hypot(x1 - x0, z1 - z0);
-      const n = Math.max(2, Math.round(len / 0.55));
+      curbs.push(
+        compose(
+          (x0 + x1) / 2,
+          0.09,
+          (z0 + z1) / 2,
+          0,
+          Math.atan2(-(z1 - z0), x1 - x0),
+          0,
+          len + 0.5,
+          0.18,
+          HEDGE_W + 0.25
+        )
+      );
+      const n = Math.max(2, Math.round(len / 0.72));
       for (let i = 0; i <= n; i++) {
         const t = i / n;
-        const s = HEDGE_W * (0.62 + rnd() * 0.12);
-        m.push(compose(x0 + (x1 - x0) * t, 0.62 + rnd() * 0.08, z0 + (z1 - z0) * t, rnd(), rnd() * 6, 0, s, s * 1.05, s));
-        c.push(new THREE.Color(greens[Math.floor(rnd() * greens.length)]));
+        items.push({
+          position: [x0 + (x1 - x0) * t, 0, z0 + (z1 - z0) * t],
+          rotationY: rnd() * Math.PI * 2,
+          scale: 0.85 + rnd() * 0.2,
+          tint: greens[Math.floor(rnd() * greens.length)],
+        });
       }
     }
-    // loose shrubs dotted around the grounds
+
+    // Loose ornamental shrub clusters dotted around the grounds
     let placed = 0;
-    for (let i = 0; i < 1200 && placed < 70; i++) {
+    for (let i = 0; i < 1200 && placed < 75; i++) {
       const x = UNI_BOUNDS.minX + 1.5 + rnd() * (UNI_BOUNDS.maxX - UNI_BOUNDS.minX - 3);
-      const z = UNI_BOUNDS.minZ + 1.5 + rnd() * (UNI_BOUNDS.maxZ - UNI_BOUNDS.minZ - 3);
+      const z = UNI_BOUNDS.minZ + 1.5 + rnd() * (WALL.maxZ - 2 - (UNI_BOUNDS.minZ + 1.5));
       if (!isClear(x, z, 0.8)) continue;
       const cluster = 1 + Math.floor(rnd() * 3);
       for (let k = 0; k < cluster; k++) {
-        const s = 0.45 + rnd() * 0.4;
-        m.push(compose(x + (rnd() - 0.5) * 1.2, s * 0.6, z + (rnd() - 0.5) * 1.2, rnd(), rnd() * 6, 0, s, s * 0.85, s));
-        c.push(new THREE.Color(rnd() < 0.15 ? '#a0522d' : greens[Math.floor(rnd() * greens.length)]));
+        items.push({
+          position: [x + (rnd() - 0.5) * 1.15, 0, z + (rnd() - 0.5) * 1.15],
+          rotationY: rnd() * Math.PI * 2,
+          scale: 0.65 + rnd() * 0.55,
+          tint:
+            rnd() < 0.16
+              ? autumn[Math.floor(rnd() * autumn.length)]
+              : greens[Math.floor(rnd() * greens.length)],
+        });
       }
       placed++;
     }
-    // shrubs along the inside of the wall soften the edge
-    for (let i = 0; i < 90; i++) {
+
+    // Soften the inside of the stone boundary wall with shrubs
+    for (let i = 0; i < 95; i++) {
       const side = Math.floor(rnd() * 4);
       const t = rnd();
       let x = 0;
@@ -117,36 +147,74 @@ function Shrubs() {
       if (side === 2) { z = WALL.minZ + 1.1; x = WALL.minX + t * (WALL.maxX - WALL.minX); }
       if (side === 3) { z = WALL.maxZ - 1.1; x = WALL.minX + t * (WALL.maxX - WALL.minX); }
       if (!isClear(x, z, 0.3) || Math.abs(x) < 8) continue;
-      const s = 0.55 + rnd() * 0.45;
-      m.push(compose(x, s * 0.6, z, rnd(), rnd() * 6, 0, s, s * 0.9, s));
+      items.push({
+        position: [x, 0, z],
+        rotationY: rnd() * Math.PI * 2,
+        scale: 0.78 + rnd() * 0.5,
+        tint: greens[Math.floor(rnd() * greens.length)],
+      });
+    }
+    return { items, curbs };
+  }, []);
+
+  const curbRef = useRef<THREE.InstancedMesh>(null);
+  useInstanceMatrices(curbRef, curbs);
+
+  return (
+    <group>
+      <instancedMesh ref={curbRef} args={[undefined, undefined, curbs.length]} receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color="#cfc3a9" roughness={0.92} />
+      </instancedMesh>
+      <InstancedGlb
+        model="shrub-bush"
+        items={items}
+        tintMaterials={BUSH_TINT}
+        castShadow
+        receiveShadow
+      />
+    </group>
+  );
+}
+
+/** Soft instanced grass tufts around pond banks, trees, and lawn edges. */
+function GrassTufts() {
+  const data = useMemo(() => {
+    const rnd = mulberry32(8080);
+    const m: THREE.Matrix4[] = [];
+    const c: THREE.Color[] = [];
+    const greens = ['#4c8a36', '#5c9c3d', '#3e782f', '#6ca644'];
+    const addTuft = (x: number, z: number, scale = 1) => {
+      const rot = rnd() * Math.PI * 2;
+      const s = (0.16 + rnd() * 0.14) * scale;
+      m.push(compose(x, s * 0.45, z, 0, rot, 0, s, s * 1.4, s));
       c.push(new THREE.Color(greens[Math.floor(rnd() * greens.length)]));
+    };
+    // Around pond rim
+    for (let i = 0; i < 65; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = 1.03 + rnd() * 0.16;
+      addTuft(POND.cx + Math.cos(a) * POND.rx * r, POND.cz + Math.sin(a) * POND.rz * r, 1.3);
+    }
+    // Around near tree bases
+    for (const t of TREES.near) {
+      for (let k = 0; k < 3; k++) {
+        const a = rnd() * Math.PI * 2;
+        const r = 0.55 + rnd() * 0.9;
+        addTuft(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r, 1.0);
+      }
     }
     return { m, c };
   }, []);
 
-  const cores = useMemo(
-    () =>
-      HEDGES.map(([x0, z0, x1, z1]) =>
-        compose((x0 + x1) / 2, 0.42, (z0 + z1) / 2, 0, Math.atan2(-(z1 - z0), x1 - x0), 0, Math.hypot(x1 - x0, z1 - z0) + 0.3, 0.84, HEDGE_W * 0.9)
-      ),
-    []
-  );
-
   const ref = useRef<THREE.InstancedMesh>(null);
-  const coreRef = useRef<THREE.InstancedMesh>(null);
   useInstanceMatrices(ref, data.m, data.c);
-  useInstanceMatrices(coreRef, cores);
+
   return (
-    <group>
-      <instancedMesh ref={coreRef} args={[undefined, undefined, cores.length]} castShadow receiveShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#3a6a32" roughness={0.95} />
-      </instancedMesh>
-      <instancedMesh ref={ref} args={[undefined, undefined, data.m.length]} castShadow receiveShadow>
-        <dodecahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.9} flatShading />
-      </instancedMesh>
-    </group>
+    <instancedMesh ref={ref} args={[undefined, undefined, data.m.length]} receiveShadow>
+      <coneGeometry args={[0.85, 1.4, 5]} />
+      <meshStandardMaterial color="#ffffff" roughness={0.92} />
+    </instancedMesh>
   );
 }
 
@@ -275,6 +343,7 @@ export function Garden() {
     <group>
       <FlowerBeds />
       <Shrubs />
+      <GrassTufts />
       <Rocks />
       <LeafLitter />
       <Pumpkins />

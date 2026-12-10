@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
-import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { WorldSign } from '../../ui/WorldSign';
+import { NearHtml } from '../cc/NearHtml';
 import { GATE_HALF, GATE_X, WALL } from './layout';
 import { mulberry32 } from './rng';
 import { compose, useInstanceMatrices } from './instancing';
@@ -140,75 +140,91 @@ function Wall() {
   );
 }
 
-/** The main gate on the south wall, closed, with lanterns and an iron arch. */
+/** The main gate on the south wall, swung welcomingly open with lanterns and an iron arch. */
 function Gate() {
   const z = WALL.maxZ;
-  const bars = useMemo(() => {
-    const out: THREE.Matrix4[] = [];
-    const step = 0.22;
-    const n = Math.floor((GATE_HALF * 2) / step);
+  const leafW = GATE_HALF;
+  const pillarX = GATE_HALF + 0.6;
+  const archGeo = useMemo(() => new THREE.TorusGeometry(GATE_HALF + 0.6, 0.08, 8, 32, Math.PI), []);
+
+  const leafBars = useMemo(() => {
+    const out: { x: number; h: number }[] = [];
+    const step = 0.28;
+    const n = Math.floor(leafW / step);
     for (let i = 1; i < n; i++) {
-      const x = GATE_X - GATE_HALF + i * step;
-      // each leaf rises toward the middle in a gentle arch
-      const t = Math.abs(x - GATE_X) / GATE_HALF;
-      const h = 2.5 + (1 - t * t) * 0.7;
-      out.push(compose(x, h / 2, z, 0, 0, 0, 1, h, 1));
+      const localX = i * step;
+      const t = 1 - localX / leafW; // rises toward the free edge
+      const h = 2.4 + (1 - t * t) * 0.65;
+      out.push({ x: localX, h });
     }
     return out;
-  }, [z]);
-  const barRef = useRef<THREE.InstancedMesh>(null);
-  useInstanceMatrices(barRef, bars);
-
-  const pillarX = GATE_HALF + 0.6;
-  // the iron arch over the gate
-  const archGeo = useMemo(() => new THREE.TorusGeometry(GATE_HALF + 0.6, 0.07, 6, 28, Math.PI), []);
+  }, [leafW]);
 
   return (
     <group>
       {[-1, 1].map((s) => (
         <group key={s} position={[GATE_X + s * pillarX, 0, z]}>
           <mesh position={[0, 1.8, 0]} castShadow receiveShadow>
-            <boxGeometry args={[1.2, 3.6, 1.2]} />
-            <meshStandardMaterial color="#a8977a" roughness={0.95} />
+            <boxGeometry args={[1.25, 3.6, 1.25]} />
+            <meshStandardMaterial color="#a8977a" roughness={0.92} />
           </mesh>
           <mesh position={[0, 3.7, 0]} castShadow>
-            <boxGeometry args={[1.5, 0.22, 1.5]} />
-            <meshStandardMaterial color="#ddd2b8" roughness={0.85} />
+            <boxGeometry args={[1.55, 0.24, 1.55]} />
+            <meshStandardMaterial color="#ddd2b8" roughness={0.82} />
           </mesh>
           {/* lantern */}
-          <mesh position={[0, 4.1, 0]}>
-            <boxGeometry args={[0.42, 0.55, 0.42]} />
-            <meshStandardMaterial color="#fff3c4" emissive="#fbbf24" emissiveIntensity={0.9} />
+          <mesh position={[0, 4.12, 0]}>
+            <boxGeometry args={[0.42, 0.56, 0.42]} />
+            <meshStandardMaterial color="#fff3c4" emissive="#fbbf24" emissiveIntensity={0.95} />
           </mesh>
-          <mesh position={[0, 4.48, 0]} castShadow>
-            <coneGeometry args={[0.38, 0.32, 4]} />
-            <meshStandardMaterial color={IRON} roughness={0.5} metalness={0.4} />
+          <mesh position={[0, 4.5, 0]} castShadow>
+            <coneGeometry args={[0.38, 0.34, 4]} />
+            <meshStandardMaterial color={IRON} roughness={0.45} metalness={0.5} />
           </mesh>
         </group>
       ))}
-      <instancedMesh ref={barRef} args={[undefined, undefined, bars.length]} castShadow>
-        <boxGeometry args={[0.06, 1, 0.06]} />
-        <meshStandardMaterial color={IRON} roughness={0.5} metalness={0.4} />
-      </instancedMesh>
-      {[0.35, 1.4].map((y) => (
-        <mesh key={y} position={[GATE_X, y, z]}>
-          <boxGeometry args={[GATE_HALF * 2, 0.08, 0.1]} />
-          <meshStandardMaterial color={IRON} roughness={0.5} metalness={0.4} />
-        </mesh>
-      ))}
+
+      {/* Swung-open wrought-iron gate leaves (angled inward into campus) */}
+      {([-1, 1] as const).map((side) => {
+        const hingeX = GATE_X + side * GATE_HALF;
+        // Left leaf swings inward (+angle around Y), right leaf mirrors (-angle)
+        const swing = side === -1 ? Math.PI * 0.42 : -Math.PI * 0.42;
+        return (
+          <group key={side} position={[hingeX, 0, z]} rotation={[0, swing, 0]}>
+            {leafBars.map((b, idx) => (
+              <mesh key={idx} position={[-side * b.x, b.h / 2, 0]} castShadow>
+                <boxGeometry args={[0.055, b.h, 0.055]} />
+                <meshStandardMaterial color={IRON} roughness={0.45} metalness={0.5} />
+              </mesh>
+            ))}
+            {[0.38, 1.45, 2.35].map((y) => (
+              <mesh key={y} position={[-side * (leafW / 2), y, 0]}>
+                <boxGeometry args={[leafW, 0.075, 0.09]} />
+                <meshStandardMaterial color={IRON} roughness={0.45} metalness={0.5} />
+              </mesh>
+            ))}
+            {/* Gold crest medallion on each leaf */}
+            <mesh position={[-side * (leafW * 0.55), 1.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.26, 0.26, 0.09, 14]} />
+              <meshStandardMaterial color="#e0b23a" metalness={0.45} roughness={0.35} emissive="#7a5600" emissiveIntensity={0.25} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Grand overhead iron arch + crest */}
       <mesh geometry={archGeo} position={[GATE_X, 3.6, z]}>
-        <meshStandardMaterial color={IRON} roughness={0.5} metalness={0.4} />
+        <meshStandardMaterial color={IRON} roughness={0.45} metalness={0.55} />
       </mesh>
-      {/* gold crest plaque in the middle of the gate */}
-      <group position={[GATE_X, 2.1, z]} rotation={[Math.PI / 2, 0, 0]}>
+      <group position={[GATE_X, 3.6 + GATE_HALF + 0.55, z]} rotation={[Math.PI / 2, 0, 0]}>
         <mesh>
-          <cylinderGeometry args={[0.42, 0.42, 0.1, 16]} />
-          <meshStandardMaterial color="#e0b23a" metalness={0.15} roughness={0.45} emissive="#7a5600" emissiveIntensity={0.35} />
+          <cylinderGeometry args={[0.42, 0.42, 0.12, 16]} />
+          <meshStandardMaterial color="#e0b23a" metalness={0.55} roughness={0.35} emissive="#7a5600" emissiveIntensity={0.3} />
         </mesh>
       </group>
-      <Html position={[GATE_X, 5.6, z]} center distanceFactor={16} zIndexRange={[10, 0]}>
+      <NearHtml position={[GATE_X, 6.2, z]} maxDistance={48} distanceFactor={16}>
         <WorldSign icon="🍁" title="Maplewood University" subtitle="Main Gate · Est. 1887" tone="uni" />
-      </Html>
+      </NearHtml>
     </group>
   );
 }
