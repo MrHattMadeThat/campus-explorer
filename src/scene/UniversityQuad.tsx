@@ -11,6 +11,14 @@ import {
   type ObstacleBox,
 } from './PlayerController';
 import { useRepeatingTexture } from './useTextures';
+import { WorldSign } from '../ui/WorldSign';
+import {
+  FollowSun,
+  TRUNK_OBSTACLES,
+  UNI_BOUNDS,
+  UNI_EXTRA_OBSTACLES,
+  UniGrounds,
+} from './uni/UniGrounds';
 
 interface BrickBuildingProps {
   sceneId: SceneId;
@@ -42,7 +50,6 @@ function UniversityBuilding({
 
   const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
   const totalCount = loc.tasks.length;
-  const allDone = totalCount > 0 && doneCount === totalCount;
 
   useEffect(() => {
     if (hovered) document.body.style.cursor = 'pointer';
@@ -188,32 +195,14 @@ function UniversityBuilding({
         distanceFactor={16}
         zIndexRange={[10, 0]}
       >
-        <div
-          className={`pointer-events-none select-none flex flex-col items-center gap-1 whitespace-nowrap transition-transform duration-150 ${
-            hovered ? 'scale-105' : 'scale-100'
-          }`}
-        >
-          <div className="flex items-center gap-2 rounded-xl bg-slate-900/90 px-3.5 py-1.5 text-white shadow-xl ring-1 ring-white/25 backdrop-blur-sm">
-            <span className="text-base">{loc.icon}</span>
-            <div className="flex flex-col leading-tight">
-              <span className="text-xs font-bold tracking-tight">
-                {loc.buildingName}
-              </span>
-              <span className="text-[10px] text-amber-200/90">{subtitle}</span>
-            </div>
-            {totalCount > 0 && (
-              <span
-                className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  allDone
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-white/15 text-amber-200'
-                }`}
-              >
-                {doneCount}/{totalCount} {allDone ? '✓' : ''}
-              </span>
-            )}
-          </div>
-        </div>
+        <WorldSign
+          icon={loc.icon}
+          title={loc.buildingName}
+          subtitle={subtitle}
+          tone="uni"
+          progress={totalCount > 0 ? { done: doneCount, total: totalCount } : undefined}
+          hovered={hovered}
+        />
       </Html>
     </group>
   );
@@ -223,7 +212,6 @@ export function UniversityQuad() {
   const travelTo = useGameStore((s) => s.travelTo);
   const [shuttleHovered, setShuttleHovered] = useState(false);
 
-  const grassTex = useRepeatingTexture('./textures/grass.jpg', [22, 22]);
   const pathTexMain = useRepeatingTexture('./textures/path.jpg', [2, 14]);
   const pathTexCross = useRepeatingTexture('./textures/path.jpg', [14, 2]);
   const pathTexPlaza = useRepeatingTexture('./textures/path.jpg', [4, 4]);
@@ -295,6 +283,9 @@ export function UniversityQuad() {
       { minX: 15.2, maxX: 24, minZ: 6.2, maxZ: 17.8 },
       // Shuttle bus
       { minX: -16.8, maxX: -11.5, minZ: 10.5, maxZ: 15.8 },
+      // Everything on the wider grounds (library, pond, stream, hedges...)
+      ...UNI_EXTRA_OBSTACLES,
+      ...TRUNK_OBSTACLES,
     ],
     []
   );
@@ -309,38 +300,24 @@ export function UniversityQuad() {
         mieCoefficient={0.004}
         mieDirectionalG={0.82}
       />
-      <fog attach="fog" args={['#f5ead6', 40, 105]} />
+      <fog attach="fog" args={['#f3e3c6', 55, 210]} />
 
       {/* Warm golden-afternoon lighting */}
       <hemisphereLight args={['#fff5e0', '#486b42', 0.85]} />
-      <directionalLight
-        position={[26, 32, 18]}
-        intensity={1.95}
-        color="#fff1d0"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-34}
-        shadow-camera-right={34}
-        shadow-camera-top={34}
-        shadow-camera-bottom={-34}
-        shadow-camera-near={5}
-        shadow-camera-far={95}
-        shadow-bias={-0.0004}
-      />
+      {/* Sun: its shadow box follows the player across the bigger grounds */}
+      <FollowSun />
       <directionalLight position={[-20, 14, -22]} intensity={0.35} color="#dbeafe" />
 
       {/* Player first-person controller */}
       <PlayerController
-        bounds={{ minX: -24, maxX: 24, minZ: -18, maxZ: 22 }}
+        bounds={UNI_BOUNDS}
         obstacles={obstacles}
         targets={targets}
       />
 
-      {/* Expansive lush grass ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[120, 120]} />
-        <meshStandardMaterial map={grassTex} roughness={0.95} />
-      </mesh>
+      {/* The grounds beyond the quad: terrain & hills, walks, pond, track,
+          library/greenhouse/dorm, gardens, trees, wall & gate (src/scene/uni/) */}
+      <UniGrounds />
 
       {/* Central sandstone plaza around clock tower */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
@@ -468,50 +445,16 @@ export function UniversityQuad() {
           distanceFactor={15}
           zIndexRange={[10, 0]}
         >
-          <div
-            className={`pointer-events-none select-none whitespace-nowrap rounded-xl bg-sky-900/92 px-3.5 py-1.5 text-white shadow-xl ring-1 ring-sky-300/50 backdrop-blur-sm transition-transform ${
-              shuttleHovered ? 'scale-105' : 'scale-100'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base">🚌</span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold">Campus Shuttle</span>
-                <span className="text-[10px] text-sky-200">
-                  Shuttle to Harborview Community College
-                </span>
-              </div>
-            </div>
-          </div>
+          <WorldSign
+            icon="🚌"
+            title="Campus Shuttle"
+            subtitle="Shuttle to Harborview Community College"
+            tone="shuttle"
+            hovered={shuttleHovered}
+          />
         </Html>
       </group>
 
-      {/* Benches around central plaza and walkways */}
-      <GlbProp model="bench" position={[-4.5, 0, 4.5]} rotation={[0, Math.PI * 0.75, 0]} />
-      <GlbProp model="bench" position={[4.5, 0, 4.5]} rotation={[0, -Math.PI * 0.75, 0]} />
-      <GlbProp model="bench" position={[-4.5, 0, -5.8]} rotation={[0, Math.PI * 0.25, 0]} />
-      <GlbProp model="bench" position={[4.5, 0, -5.8]} rotation={[0, -Math.PI * 0.25, 0]} />
-
-      {/* Lamp posts lining the quad walkways */}
-      <GlbProp model="lamp-post" position={[-2.8, 0, 9.5]} />
-      <GlbProp model="lamp-post" position={[2.8, 0, 9.5]} />
-      <GlbProp model="lamp-post" position={[-2.8, 0, -9.5]} />
-      <GlbProp model="lamp-post" position={[2.8, 0, -9.5]} />
-      <GlbProp model="lamp-post" position={[-10.5, 0, -4.5]} />
-      <GlbProp model="lamp-post" position={[10.5, 0, -4.5]} />
-
-      {/* Oak & Pine trees framing the quad */}
-      <GlbProp model="tree-oak" position={[-10, 0, -12]} scale={1.15} />
-      <GlbProp model="tree-oak" position={[10, 0, -12]} scale={1.1} />
-      <GlbProp model="tree-oak" position={[-10.5, 0, 5.5]} scale={1.05} />
-      <GlbProp model="tree-oak" position={[10.5, 0, 5.5]} scale={1.0} />
-      <GlbProp model="tree-pine" position={[-16, 0, -14]} scale={1.2} />
-      <GlbProp model="tree-pine" position={[16, 0, -14]} scale={1.15} />
-      <GlbProp model="tree-pine" position={[-22, 0, 10]} scale={1.2} />
-      <GlbProp model="tree-pine" position={[-8, 0, 20]} scale={1.15} />
-      <GlbProp model="tree-oak" position={[9, 0, 20]} scale={1.15} />
-      <GlbProp model="tree-pine" position={[22, 0, -12]} scale={1.25} />
-      <GlbProp model="tree-pine" position={[-22, 0, -12]} scale={1.2} />
     </>
   );
 }

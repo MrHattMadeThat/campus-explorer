@@ -1,6 +1,8 @@
 import { Component, Suspense, type ReactNode } from 'react';
-import { Html } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
+import { useProgress } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import * as THREE from 'three';
+import { hudBus } from '../ui/hudBus';
 import { useGameStore } from '../store/gameStore';
 import { CommunityCollegeCourtyard } from './CommunityCollegeCourtyard';
 import { InteriorRoom } from './InteriorRoom';
@@ -27,18 +29,16 @@ class CanvasErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full w-full items-center justify-center bg-slate-900 p-6 text-center text-white">
-          <div className="max-w-md rounded-2xl bg-slate-800/90 p-6 shadow-xl ring-1 ring-white/15">
-            <h2 className="text-lg font-bold text-amber-300">
-              3D Scene Unavailable
-            </h2>
+        <div className="flex h-full w-full items-center justify-center p-6 text-center">
+          <div className="g-panel max-w-md p-6">
+            <h2 className="text-2xl text-[var(--brass-hi)]">The world didn't load</h2>
             <p className="mt-2 text-sm text-slate-300">{this.state.message}</p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: '' })}
-              className="mt-4 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400"
+              className="g-btn g-btn-primary mt-5"
             >
-              Retry Scene
+              Try again
             </button>
           </div>
         </div>
@@ -48,15 +48,30 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
-function SceneLoadingFallback() {
+/** Loading bar as a plain DOM overlay (an <Html> fallback inside the
+ * Canvas unmounts mid-render and throws a React warning). */
+function LoadingOverlay() {
+  const active = useProgress((p) => p.active);
+  if (!active) return null;
   return (
-    <Html center>
-      <div className="pointer-events-none select-none flex items-center gap-2.5 rounded-full bg-slate-900/90 px-4 py-2 text-sm font-semibold text-white shadow-xl ring-1 ring-white/20">
-        <span className="inline-block h-3 w-3 animate-ping rounded-full bg-amber-400" />
-        Loading campus...
-      </div>
-    </Html>
+    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2">
+      <span className="font-display g-outline text-2xl">Loading…</span>
+      <span className="block h-1.5 w-40 overflow-hidden rounded-full bg-black/40">
+        <span className="block h-full w-1/3 animate-[loadbar_1s_ease-in-out_infinite] bg-[var(--brass)]" />
+      </span>
+    </div>
   );
+}
+
+/** Publishes the camera heading for the HUD compass. */
+function HudBridge() {
+  const camera = useThree((s) => s.camera);
+  const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  useFrame(() => {
+    euler.setFromQuaternion(camera.quaternion, 'YXZ');
+    hudBus.yaw = euler.y;
+  });
+  return null;
 }
 
 function ActiveScene() {
@@ -81,10 +96,12 @@ export function CampusCanvas() {
           camera={{ fov: 60, near: 0.1, far: 200 }}
           gl={{ antialias: true }}
         >
-          <Suspense fallback={<SceneLoadingFallback />}>
+          <HudBridge />
+          <Suspense fallback={null}>
             <ActiveScene />
           </Suspense>
         </Canvas>
+        <LoadingOverlay />
       </div>
     </CanvasErrorBoundary>
   );

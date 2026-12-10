@@ -307,7 +307,7 @@ export function MapAndProgressModal() {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 backdrop-blur-md"
+      className="fixed inset-0 z-40 flex items-center justify-center g-dim p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setConfirmReset(false);
@@ -315,16 +315,16 @@ export function MapAndProgressModal() {
         }
       }}
     >
-      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-indigo-400/35 bg-gradient-to-b from-slate-900/98 to-slate-950/98 shadow-2xl shadow-black/75 text-white">
+      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden g-panel text-white">
         {/* Top Bar with Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80 bg-slate-900/90 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 g-header px-5 py-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => openMap('map')}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[15px] font-extrabold transition-all cursor-pointer ${
                 mapTab === 'map'
-                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg'
+                  ? 'bg-[var(--brass)] text-[#2a1a08] shadow-[0_3px_0_#6b4510] font-display'
                   : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
               }`}
             >
@@ -335,9 +335,9 @@ export function MapAndProgressModal() {
             <button
               type="button"
               onClick={() => openMap('glossary')}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[15px] font-extrabold transition-all cursor-pointer ${
                 mapTab === 'glossary'
-                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg'
+                  ? 'bg-[var(--brass)] text-[#2a1a08] shadow-[0_3px_0_#6b4510] font-display'
                   : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
               }`}
             >
@@ -356,7 +356,7 @@ export function MapAndProgressModal() {
               closeAllModals();
             }}
             aria-label="Close Map"
-            className="rounded-xl border border-slate-700 bg-slate-800/80 p-2 text-slate-300 transition-colors hover:border-slate-500 hover:bg-slate-700 hover:text-white cursor-pointer"
+            className="g-btn g-btn-sm !p-2"
           >
             <X className="h-5 w-5" />
           </button>
@@ -417,7 +417,7 @@ export function MapAndProgressModal() {
                   <button
                     type="button"
                     onClick={() => travelTo(nextRecommendation.id)}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 shadow-lg transition-all hover:bg-amber-300 hover:scale-[1.02] active:scale-95 cursor-pointer"
+                    className="g-btn g-btn-primary inline-flex items-center gap-2"
                   >
                     <Navigation className="h-4 w-4" />
                     Fast Travel There
@@ -595,7 +595,7 @@ export function MapAndProgressModal() {
               setConfirmReset(false);
               closeAllModals();
             }}
-            className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-extrabold text-white shadow-lg transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 cursor-pointer"
+            className="g-btn g-btn-primary"
           >
             Back to Exploring (Esc)
           </button>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { WorldSign } from '../ui/WorldSign';
 import { LOCATIONS } from '../data/campuses';
 import { NPCS } from '../data/npcs';
 import { POSTERS } from '../data/posters';
@@ -464,21 +465,13 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
           </mesh>
 
           <Html position={[0, 1.25, 0.2]} center distanceFactor={9} zIndexRange={[10, 0]}>
-            <div
-              className={`pointer-events-none select-none flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-900/90 px-3 py-1 text-white shadow-lg ring-1 ring-white/25 transition-transform ${
-                posterHovered ? 'scale-105' : 'scale-100'
-              }`}
-            >
-              <span className="text-xs">🗺️</span>
-              <span className="text-[11px] font-bold">
-                Click or Press E: Discipline Poster
-              </span>
-              {posterDone && (
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold">
-                  ✓
-                </span>
-              )}
-            </div>
+            <WorldSign
+              size="sm"
+              icon={posterDone ? '✓' : '🗺️'}
+              title="Discipline Poster"
+              subtitle="Click or press E"
+              hovered={posterHovered}
+            />
           </Html>
         </group>
       )}
@@ -554,26 +547,14 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
           </mesh>
 
           <Html position={[0, 2.25, 0]} center distanceFactor={9} zIndexRange={[10, 0]}>
-            <div
-              className={`pointer-events-none select-none flex flex-col items-center gap-0.5 whitespace-nowrap transition-transform ${
-                activityHovered ? 'scale-105' : 'scale-100'
-              }`}
-            >
-              <div className="flex items-center gap-1.5 rounded-full bg-slate-900/92 px-3 py-1 text-white shadow-lg ring-1 ring-amber-300/40">
-                <span className="text-xs">{ACTIVITY_LABELS[minigameId].icon}</span>
-                <span className="text-[11px] font-bold">
-                  Click or Press E: {ACTIVITY_LABELS[minigameId].title}
-                </span>
-                {activityDone && (
-                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold">
-                    ✓
-                  </span>
-                )}
-              </div>
-              <span className="rounded-full bg-indigo-500/95 px-2 py-0.5 text-[10px] font-semibold text-white shadow">
-                Hands-On Activity
-              </span>
-            </div>
+            <WorldSign
+              size="sm"
+              tone="shuttle"
+              icon={activityDone ? '✓' : ACTIVITY_LABELS[minigameId].icon}
+              title={ACTIVITY_LABELS[minigameId].title}
+              subtitle="Hands-on activity · click or press E"
+              hovered={activityHovered}
+            />
           </Html>
         </group>
       )}
@@ -658,12 +639,7 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
               <meshStandardMaterial color="#0e7490" roughness={0.45} />
             </mesh>
             <Html position={[0, 0, 0.1]} center distanceFactor={9} zIndexRange={[10, 0]}>
-              <div className="pointer-events-none select-none whitespace-nowrap rounded-lg bg-cyan-950/90 px-3 py-1.5 text-center text-white shadow ring-1 ring-cyan-300/40">
-                <div className="text-xs font-extrabold">2+2 TRANSFER PATH</div>
-                <div className="text-[10px] text-cyan-200">
-                  2 Yrs Harborview → 2 Yrs University
-                </div>
-              </div>
+              <WorldSign size="sm" tone="cc" title="2+2 Transfer Path" subtitle="2 yrs Harborview → 2 yrs university" />
             </Html>
           </group>
         </>
@@ -748,13 +724,7 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
         </mesh>
 
         <Html position={[0, 3.0, -0.25]} center distanceFactor={9} zIndexRange={[10, 0]}>
-          <div
-            className={`pointer-events-none select-none whitespace-nowrap rounded-full bg-emerald-700/95 px-3 py-1 text-[11px] font-bold text-white shadow-lg ring-1 ring-emerald-300/50 transition-transform ${
-              exitHovered ? 'scale-105' : 'scale-100'
-            }`}
-          >
-            🚪 Exit to Campus (Click or E)
-          </div>
+          <WorldSign size="sm" tone="exit" icon="🚪" title="Exit to campus" subtitle="Click or press E" hovered={exitHovered} />
         </Html>
       </group>
     </>

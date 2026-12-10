@@ -108,7 +108,7 @@ export function PosterModal() {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3 sm:p-6 backdrop-blur-md"
+      className="fixed inset-0 z-40 flex items-center justify-center g-dim p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           stopSpeech();
@@ -116,7 +116,7 @@ export function PosterModal() {
         }
       }}
     >
-      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-slate-700/80 bg-gradient-to-b from-slate-900/98 via-slate-900/98 to-indigo-950/98 shadow-2xl shadow-black/75 text-white">
+      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden g-panel text-white">
         {/* Top Bar */}
         <div
           className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/70 px-6 py-4"
@@ -206,7 +206,7 @@ export function PosterModal() {
                 closeAllModals();
               }}
               aria-label="Close poster"
-              className="rounded-xl border border-slate-700 bg-slate-800/80 p-2 text-slate-300 transition-colors hover:border-slate-500 hover:bg-slate-700 hover:text-white cursor-pointer"
+              className="g-btn g-btn-sm !p-2"
             >
               <X className="h-5 w-5" />
             </button>
@@ -420,7 +420,7 @@ export function PosterModal() {
               stopSpeech();
               closeAllModals();
             }}
-            className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-lg transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 cursor-pointer"
+            className="g-btn g-btn-primary"
           >
             Back to Room (Esc)
           </button>

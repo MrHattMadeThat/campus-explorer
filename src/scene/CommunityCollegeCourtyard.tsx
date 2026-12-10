@@ -1,9 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Html, Sky } from '@react-three/drei';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Sky } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
+import { WorldSign } from '../ui/WorldSign';
+import { Harbour } from './cc/Harbour';
+import { NearHtml } from './cc/NearHtml';
+import { Scenery, SCENERY_OBSTACLES } from './cc/Scenery';
+import { Terrain } from './cc/Terrain';
+import { Sea, ShoreFoam } from './cc/Water';
+import { SHORE_OBSTACLES, WALK_BOUNDS } from './cc/world';
 import { GlbProp } from './GlbProp';
 import {
   PlayerController,
@@ -42,7 +50,6 @@ function CommunityCollegeBuilding({
 
   const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
   const totalCount = loc.tasks.length;
-  const allDone = totalCount > 0 && doneCount === totalCount;
 
   useEffect(() => {
     if (hovered) document.body.style.cursor = 'pointer';
@@ -158,40 +165,67 @@ function CommunityCollegeBuilding({
       </group>
 
       {/* Floating crisp modern sign */}
-      <Html
-        position={[0, 4.7, frontZ + 0.9]}
-        center
-        distanceFactor={15}
-        zIndexRange={[10, 0]}
-      >
-        <div
-          className={`pointer-events-none select-none flex flex-col items-center gap-1 whitespace-nowrap transition-transform duration-150 ${
-            hovered ? 'scale-105' : 'scale-100'
-          }`}
-        >
-          <div className="flex items-center gap-2 rounded-xl bg-slate-900/90 px-3.5 py-1.5 text-white shadow-xl ring-1 ring-cyan-300/35 backdrop-blur-sm">
-            <span className="text-base">{loc.icon}</span>
-            <div className="flex flex-col leading-tight">
-              <span className="text-xs font-bold tracking-tight">
-                {loc.buildingName}
-              </span>
-              <span className="text-[10px] text-cyan-200">{subtitle}</span>
-            </div>
-            {totalCount > 0 && (
-              <span
-                className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  allDone
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-white/15 text-cyan-200'
-                }`}
-              >
-                {doneCount}/{totalCount} {allDone ? '✓' : ''}
-              </span>
-            )}
-          </div>
-        </div>
-      </Html>
+      <NearHtml position={[0, 4.7, frontZ + 0.9]} maxDistance={55}>
+        <WorldSign
+          icon={loc.icon}
+          title={loc.buildingName}
+          subtitle={subtitle}
+          tone="cc"
+          progress={totalCount > 0 ? { done: doneCount, total: totalCount } : undefined}
+          hovered={hovered}
+        />
+      </NearHtml>
     </group>
+  );
+}
+
+/** Oaks around the courtyard: [x, z, scale]. */
+const PERIMETER_OAKS: [number, number, number][] = [
+  [-13, -13, 1.1],
+  [13, -13, 1.05],
+  [-17, 12, 1.15],
+  [17, 14, 1.1],
+  [-14, 17.5, 1.05],
+];
+
+/** Shadow half-size around the player (m). */
+const SHADOW_EXTENT = 38;
+const SUN_OFFSET = new THREE.Vector3(-22, 34, 20);
+
+/**
+ * The key light. Its shadow camera follows the player (snapped to whole
+ * shadow-map texels so shadows don't shimmer), so a modest 2048 map stays
+ * crisp across the much larger world.
+ */
+function SunLight() {
+  const lightRef = useRef<THREE.DirectionalLight>(null);
+  useFrame(({ camera }) => {
+    const light = lightRef.current;
+    if (!light) return;
+    const texel = (SHADOW_EXTENT * 2) / 2048;
+    const cx = Math.round(camera.position.x / texel) * texel;
+    const cz = Math.round(camera.position.z / texel) * texel;
+    light.position.set(cx + SUN_OFFSET.x, SUN_OFFSET.y, cz + SUN_OFFSET.z);
+    light.target.position.set(cx, 0, cz);
+    light.target.updateMatrixWorld();
+  });
+  return (
+    <directionalLight
+      ref={lightRef}
+      position={SUN_OFFSET.toArray()}
+      intensity={1.85}
+      color="#ffffff"
+      castShadow
+      shadow-mapSize={[2048, 2048]}
+      shadow-camera-left={-SHADOW_EXTENT}
+      shadow-camera-right={SHADOW_EXTENT}
+      shadow-camera-top={SHADOW_EXTENT}
+      shadow-camera-bottom={-SHADOW_EXTENT}
+      shadow-camera-near={1}
+      shadow-camera-far={110}
+      shadow-bias={-0.0004}
+      shadow-normalBias={0.02}
+    />
   );
 }
 
@@ -199,7 +233,6 @@ export function CommunityCollegeCourtyard() {
   const travelTo = useGameStore((s) => s.travelTo);
   const [shuttleHovered, setShuttleHovered] = useState(false);
 
-  const grassTex = useRepeatingTexture('./textures/grass.jpg', [20, 20]);
   const plazaTex = useRepeatingTexture('./textures/path.jpg', [10, 10]);
   const planterGrassTex = useRepeatingTexture('./textures/grass.jpg', [2, 2]);
 
@@ -261,6 +294,14 @@ export function CommunityCollegeCourtyard() {
       { minX: 2.7, maxX: 6.3, minZ: -5.3, maxZ: -1.7 },
       // Shuttle bus
       { minX: 9.5, maxX: 14.8, minZ: 8.5, maxZ: 14.2 },
+      // Perimeter oak trunks
+      ...PERIMETER_OAKS.map(([x, z]) => ({ minX: x - 0.45, maxX: x + 0.45, minZ: z - 0.45, maxZ: z + 0.45 })),
+      // Archway pillars
+      { minX: -11.7, maxX: -10.85, minZ: 11.2, maxZ: 12.05 },
+      { minX: -8.15, maxX: -7.3, minZ: 8.95, maxZ: 9.8 },
+      // The harbour (sea, seawall, dunes) and the new scenery
+      ...SHORE_OBSTACLES,
+      ...SCENERY_OBSTACLES,
     ],
     []
   );
@@ -275,38 +316,24 @@ export function CommunityCollegeCourtyard() {
         mieCoefficient={0.003}
         mieDirectionalG={0.78}
       />
-      <fog attach="fog" args={['#dceefb', 40, 105]} />
+      {/* Fog reaches full strength just inside the camera's far plane (200),
+          so the edge of the sea is never visible. */}
+      <fog attach="fog" args={['#d9ecf8', 70, 195]} />
 
       {/* Bright coastal-morning lighting */}
       <hemisphereLight args={['#e0f2fe', '#60876b', 0.95]} />
-      <directionalLight
-        position={[-22, 34, 20]}
-        intensity={1.85}
-        color="#ffffff"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-30}
-        shadow-camera-right={30}
-        shadow-camera-top={30}
-        shadow-camera-bottom={-30}
-        shadow-camera-near={5}
-        shadow-camera-far={90}
-        shadow-bias={-0.0004}
-      />
+      <SunLight />
       <directionalLight position={[18, 12, -18]} intensity={0.4} color="#bae6fd" />
 
       {/* Player controller */}
-      <PlayerController
-        bounds={{ minX: -20, maxX: 20, minZ: -16, maxZ: 20 }}
-        obstacles={obstacles}
-        targets={targets}
-      />
+      <PlayerController bounds={WALK_BOUNDS} obstacles={obstacles} targets={targets} />
 
-      {/* Surrounding green lawn */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[110, 110]} />
-        <meshStandardMaterial map={grassTex} roughness={0.92} />
-      </mesh>
+      {/* The land, the sea and everything around the campus */}
+      <Terrain />
+      <Sea />
+      <ShoreFoam />
+      <Harbour />
+      <Scenery />
 
       {/* Modern accessible paved central courtyard plaza */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.5]} receiveShadow>
@@ -349,16 +376,14 @@ export function CommunityCollegeCourtyard() {
           <boxGeometry args={[5.2, 0.65, 0.55]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.5} />
         </mesh>
-        <Html position={[0, 3.85, 0.35]} center distanceFactor={14} zIndexRange={[10, 0]}>
-          <div className="pointer-events-none select-none whitespace-nowrap rounded-lg bg-cyan-900/92 px-3 py-1 text-center text-white shadow-lg ring-1 ring-cyan-300/40">
-            <div className="text-xs font-extrabold tracking-wide">
-              HARBORVIEW COMMUNITY COLLEGE
-            </div>
-            <div className="text-[9px] text-cyan-200">
-              Hands-On Careers • 2+2 University Transfer
-            </div>
-          </div>
-        </Html>
+        <NearHtml position={[0, 3.85, 0.35]} distanceFactor={14} maxDistance={40}>
+          <WorldSign
+            icon="🌊"
+            title="Harborview Community College"
+            subtitle="Hands-On Careers • 2+2 University Transfer"
+            tone="cc"
+          />
+        </NearHtml>
       </group>
 
       {/* 3 Modern Community College Buildings */}
@@ -433,28 +458,15 @@ export function CommunityCollegeCourtyard() {
           <meshStandardMaterial color="#d97706" roughness={0.4} />
         </mesh>
 
-        <Html
-          position={[-0.3, 3.6, 0]}
-          center
-          distanceFactor={15}
-          zIndexRange={[10, 0]}
-        >
-          <div
-            className={`pointer-events-none select-none whitespace-nowrap rounded-xl bg-amber-900/92 px-3.5 py-1.5 text-white shadow-xl ring-1 ring-amber-300/50 backdrop-blur-sm transition-transform ${
-              shuttleHovered ? 'scale-105' : 'scale-100'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base">🚌</span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-xs font-bold">Campus Shuttle</span>
-                <span className="text-[10px] text-amber-200">
-                  Shuttle to Maplewood University
-                </span>
-              </div>
-            </div>
-          </div>
-        </Html>
+        <NearHtml position={[-0.3, 3.6, 0]} maxDistance={50}>
+          <WorldSign
+            icon="🚌"
+            title="Campus Shuttle"
+            subtitle="Shuttle to Maplewood University"
+            tone="shuttle"
+            hovered={shuttleHovered}
+          />
+        </NearHtml>
       </group>
 
       {/* Modern courtyard benches & lamp posts */}
@@ -469,11 +481,9 @@ export function CommunityCollegeCourtyard() {
       <GlbProp model="lamp-post" position={[7.5, 0, -9.5]} />
 
       {/* Perimeter coastal oak trees */}
-      <GlbProp model="tree-oak" position={[-13, 0, -13]} scale={1.1} />
-      <GlbProp model="tree-oak" position={[13, 0, -13]} scale={1.05} />
-      <GlbProp model="tree-oak" position={[-17, 0, 12]} scale={1.15} />
-      <GlbProp model="tree-oak" position={[17, 0, 14]} scale={1.1} />
-      <GlbProp model="tree-oak" position={[-2, 0, 19]} scale={1.05} />
+      {PERIMETER_OAKS.map(([x, z, s]) => (
+        <GlbProp key={`${x},${z}`} model="tree-oak" position={[x, 0, z]} scale={s} />
+      ))}
     </>
   );
 }

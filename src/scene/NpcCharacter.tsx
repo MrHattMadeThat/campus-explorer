@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Html, useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import { WorldSign } from '../ui/WorldSign';
 import type { NpcData } from '../types/game';
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
@@ -171,26 +172,14 @@ export function NpcCharacter({
         distanceFactor={9}
         zIndexRange={[10, 0]}
       >
-        <div
-          className={`pointer-events-none select-none flex flex-col items-center gap-0.5 whitespace-nowrap transition-transform duration-150 ${
-            hovered ? 'scale-105' : 'scale-100'
-          }`}
-        >
-          <div className="flex items-center gap-1.5 rounded-full bg-slate-900/88 px-3 py-1 text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm">
-            <span className="text-xs font-bold tracking-tight">{npc.name}</span>
-            {hasTalked && (
-              <span
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-white"
-                title="Talked"
-              >
-                ✓
-              </span>
-            )}
-          </div>
-          <span className="rounded-full bg-amber-500/95 px-2 py-0.5 text-[10px] font-semibold text-slate-950 shadow">
-            {npc.roleBadge}
-          </span>
-        </div>
+        <WorldSign
+          size="sm"
+          tone={npc.campus === 'university' ? 'uni' : 'cc'}
+          icon={hasTalked ? '✓' : '💬'}
+          title={npc.name}
+          subtitle={npc.roleBadge}
+          hovered={hovered}
+        />
       </Html>
     </group>
   );

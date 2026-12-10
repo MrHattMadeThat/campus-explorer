@@ -1,4 +1,82 @@
 @import "tailwindcss";
+@import "@fontsource/lilita-one/400.css";
+@import "@fontsource-variable/nunito/wght.css";
+
+/* ==========================================================================
+   CAMPUS EXPLORER — game UI
+   Look: an explorer's field kit. Dark varnished wood, parchment, brass trim.
+   Display face: Lilita One. Body: Nunito.
+   Everything inside .game-ui gets the palette remap below, so the old
+   slate/indigo/violet Tailwind classes in the modals come out in-theme.
+   ========================================================================== */
+
+@theme {
+  --font-display: 'Lilita One', 'Nunito Variable', system-ui, sans-serif;
+  --font-body: 'Nunito Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+:root {
+  --wood-0: #120c08;
+  --wood-1: #1d140e;
+  --wood-2: #2a1d14;
+  --wood-3: #3b2a1d;
+  --wood-4: #523b29;
+  --brass: #e7b54a;
+  --brass-hi: #ffe08a;
+  --brass-lo: #9a6a1f;
+  --parch: #f6ead0;
+  --parch-2: #ead8b4;
+  --parch-ink: #3a2716;
+  --uni: #e0812b;
+  --uni-deep: #8c3b16;
+  --cc: #2fb3a8;
+  --cc-deep: #135e63;
+  --good: #7ccf5b;
+  --sky: #7ec8e3;
+}
+
+.game-ui {
+  /* Remap Tailwind's cool greys to warm wood + parchment */
+  --color-slate-50: #fbf5e8;
+  --color-slate-100: #f6ead0;
+  --color-slate-200: #ecdcba;
+  --color-slate-300: #d9c39c;
+  --color-slate-400: #b89c76;
+  --color-slate-500: #8f7556;
+  --color-slate-600: #6b5238;
+  --color-slate-700: #4f3a27;
+  --color-slate-800: #36271b;
+  --color-slate-900: #251a12;
+  --color-slate-950: #170f0a;
+  /* Indigo + violet (the "AI site" purple) become lake blue */
+  --color-indigo-100: #d7eef2;
+  --color-indigo-200: #b2dde5;
+  --color-indigo-300: #86c6d3;
+  --color-indigo-400: #5aaec0;
+  --color-indigo-500: #3a91a6;
+  --color-indigo-600: #2b7489;
+  --color-indigo-700: #225c6e;
+  --color-indigo-800: #1b4756;
+  --color-indigo-900: #153641;
+  --color-indigo-950: #0e252d;
+  --color-violet-100: #d7eef2;
+  --color-violet-200: #b2dde5;
+  --color-violet-300: #86c6d3;
+  --color-violet-400: #5aaec0;
+  --color-violet-500: #3a91a6;
+  --color-violet-600: #2b7489;
+  --color-violet-700: #225c6e;
+  --color-violet-800: #1b4756;
+  --color-violet-900: #153641;
+  --color-violet-950: #0e252d;
+  /* Chunkier, less bubbly corners */
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  font-family: var(--font-body);
+}
 
 @layer base {
   html,
@@ -9,38 +87,525 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-body);
+    background: var(--wood-0);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
   }
 }
 
-/* Custom subtle scrollbars for modals */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Inside the game UI, the heavy Tailwind weights read as display type */
+.game-ui .font-black,
+.game-ui .font-extrabold {
+  font-weight: 800;
 }
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.35);
-  border-radius: 999px;
+.game-ui h1.font-black,
+.game-ui h2.font-black,
+.game-ui h3.font-black {
+  font-weight: 400;
 }
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* Scrollbars: brass thumb on dark wood */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
-  border-radius: 999px;
+  background: var(--wood-4);
+  border: 2px solid var(--wood-1);
+  border-radius: 6px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.65);
+::-webkit-scrollbar-thumb:hover { background: var(--brass-lo); }
+
+/* ----------------------------------------------------------------------- */
+/* Panels                                                                   */
+/* ----------------------------------------------------------------------- */
+
+/* Dark wood panel with a brass inner rule */
+.g-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(
+      172deg,
+      rgba(255, 255, 255, 0.018) 0 3px,
+      rgba(0, 0, 0, 0.03) 3px 7px
+    ),
+    var(--wood-2);
+  border: 3px solid var(--wood-0);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px var(--brass-lo),
+    inset 0 0 0 4px rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 4px rgba(255, 224, 138, 0.12),
+    0 6px 0 rgba(0, 0, 0, 0.35),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  color: var(--parch);
 }
 
+/* Parchment card (for reading text) */
+.g-parch {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(160, 110, 50, 0.18), transparent 55%),
+    var(--parch);
+  color: var(--parch-ink);
+  border: 2px solid #c9a873;
+  border-radius: 6px;
+  box-shadow: inset 0 0 18px rgba(140, 90, 30, 0.22), 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Full-screen dimmer behind modals: a vignette, not a flat grey */
+.g-dim {
+  background: radial-gradient(ellipse at center, rgba(18, 12, 8, 0.45), rgba(10, 6, 3, 0.85));
+}
+
+/* Header strip in a modal */
+.g-header {
+  background: linear-gradient(180deg, var(--wood-3), var(--wood-2));
+  border-bottom: 2px solid var(--wood-0);
+  box-shadow: 0 2px 0 rgba(255, 224, 138, 0.1);
+}
+
+/* ----------------------------------------------------------------------- */
+/* Buttons                                                                  */
+/* ----------------------------------------------------------------------- */
+
+.g-btn {
+  --b-face: var(--wood-3);
+  --b-edge: var(--wood-0);
+  --b-text: var(--parch);
+  --b-hi: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.1rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--b-text);
+  background: linear-gradient(180deg, var(--b-hi), transparent 55%), var(--b-face);
+  border: 2px solid var(--b-edge);
+  border-radius: 8px;
+  box-shadow: 0 4px 0 var(--b-edge), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  transform: translateY(0);
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+.g-btn:hover { filter: brightness(1.12); }
+.g-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--b-edge), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.g-btn:disabled {
+  filter: grayscale(0.6) brightness(0.8);
+  cursor: not-allowed;
+  transform: none;
+}
+.g-btn:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 3px; }
+
+.g-btn-primary {
+  --b-face: var(--brass);
+  --b-edge: #6b4510;
+  --b-text: #2a1a08;
+  --b-hi: rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+.g-btn-uni { --b-face: var(--uni); --b-edge: #5e2a0d; --b-text: #fff8ec; }
+.g-btn-cc { --b-face: var(--cc); --b-edge: #0b3a3e; --b-text: #f2fffd; }
+.g-btn-sm { padding: 0.35rem 0.75rem 0.4rem; font-size: 0.875rem; box-shadow: 0 3px 0 var(--b-edge); }
+
+/* Square icon button (HUD) */
+.g-icon-btn {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+.g-icon-btn svg { width: 24px; height: 24px; }
+.g-icon-btn .g-key {
+  position: absolute;
+  bottom: -9px;
+  right: -9px;
+}
+.g-badge {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--good);
+  color: #10240a;
+  border: 2px solid var(--wood-0);
+  font: 800 11px/18px var(--font-body);
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Keyboard keycap */
+.g-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 0.4em;
+  font: 800 0.78rem/1 var(--font-body);
+  color: var(--parch-ink);
+  background: linear-gradient(180deg, #fffaf0, var(--parch-2));
+  border: 1.5px solid #5b4128;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #5b4128;
+  text-shadow: none;
+  vertical-align: middle;
+}
+.g-key-lg { font-size: 1.05rem; min-width: 1.9em; height: 1.9em; }
+
+/* Ribbon / stamp label */
+.g-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  font: 800 0.7rem/1.4 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 3px;
+}
+.g-tag-uni { background: var(--uni); color: #fff8ec; box-shadow: 0 2px 0 var(--uni-deep); }
+.g-tag-cc { background: var(--cc); color: #f2fffd; box-shadow: 0 2px 0 var(--cc-deep); }
+.g-tag-brass { background: var(--brass); color: #2a1a08; box-shadow: 0 2px 0 var(--brass-lo); }
+
+/* Text that sits on the 3D world with no box: outlined like game HUD text */
+.g-outline {
+  color: #fffaf0;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.55),
+    0 0 1px #000,
+    1px 1px 0 rgba(0, 0, 0, 0.5),
+    -1px 1px 0 rgba(0, 0, 0, 0.5),
+    0 0 12px rgba(0, 0, 0, 0.5);
+}
+
+/* ----------------------------------------------------------------------- */
+/* HUD                                                                      */
+/* ----------------------------------------------------------------------- */
+
+.hud-area {
+  background: linear-gradient(90deg, rgba(18, 12, 8, 0.78), rgba(18, 12, 8, 0.5) 70%, transparent);
+  border-left: 4px solid var(--area-color, var(--brass));
+  padding: 0.6rem 2.5rem 0.7rem 0.9rem;
+  border-radius: 2px;
+}
+.hud-quest-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.hud-diamond {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 3px;
+  transform: rotate(45deg);
+  border: 2px solid var(--parch);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.hud-diamond.done { background: var(--good); border-color: #e9ffd9; }
+.hud-quest-row.done span:last-child { opacity: 0.6; text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* Compass strip */
+.hud-compass {
+  position: relative;
+  width: 300px;
+  height: 30px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.hud-compass-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  white-space: nowrap;
+  will-change: transform;
+}
+.hud-compass-mark {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  margin-left: -20px;
+  text-align: center;
+  font: 800 13px/30px var(--font-body);
+}
+.hud-compass-mark.cardinal { font: 400 18px/30px var(--font-display); color: var(--brass-hi); }
+.hud-compass-mark.tick::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 2px;
+  height: 8px;
+  background: rgba(255, 250, 240, 0.7);
+}
+
+/* Interact prompt */
+.hud-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.5rem 1.1rem 0.55rem 0.55rem;
+  background: linear-gradient(90deg, rgba(18, 12, 8, 0.9), rgba(18, 12, 8, 0.78));
+  border: 2px solid var(--brass);
+  border-radius: 8px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(231, 181, 74, 0.18);
+  animation: prompt-in 140ms ease-out;
+  cursor: pointer;
+}
+.hud-prompt:hover { border-color: var(--brass-hi); }
+@keyframes prompt-in {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Achievement-style toast */
+.hud-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1.4rem 0.6rem 0.6rem;
+  animation: toast-in 220ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.hud-toast-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 60%, var(--brass-lo));
+  border: 2px solid var(--wood-0);
+  color: #3b2508;
+}
+@keyframes toast-in {
+  from { transform: translateY(-24px) scale(0.92); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Area title card shown on arrival */
+.area-card {
+  animation: area-card 3.2s ease forwards;
+}
+@keyframes area-card {
+  0% { opacity: 0; transform: translateY(10px); }
+  10% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.area-rule {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brass-hi), transparent);
+}
+
+/* ----------------------------------------------------------------------- */
+/* Title screen                                                             */
+/* ----------------------------------------------------------------------- */
+
+.title-logo {
+  font-family: var(--font-display);
+  line-height: 0.92;
+  color: #fff4d6;
+  text-shadow:
+    0 3px 0 #b66a1d,
+    0 6px 0 #6e3a10,
+    0 10px 0 rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(255, 200, 100, 0.35);
+}
+.title-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 1.1rem 1.2rem 1.15rem;
+  border: 3px solid var(--wood-0);
+  border-radius: 10px;
+  color: #fffaf0;
+  box-shadow: 0 6px 0 var(--wood-0), inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 20px 40px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+.title-card:hover { transform: translateY(-3px); filter: brightness(1.07); box-shadow: 0 9px 0 var(--wood-0), inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 24px 44px rgba(0, 0, 0, 0.45); }
+.title-card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--wood-0), inset 0 2px 0 rgba(255, 255, 255, 0.2); }
+.title-card:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 4px; }
+.title-card-uni { background: linear-gradient(160deg, #f0963a, #b8501d 70%); }
+.title-card-cc { background: linear-gradient(160deg, #36c2b5, #16707a 70%); }
+.title-card .crest {
+  position: absolute;
+  right: -14px;
+  bottom: -22px;
+  font-size: 110px;
+  line-height: 1;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------------- */
+/* RPG dialogue                                                             */
+/* ----------------------------------------------------------------------- */
+
+.dlg-portrait {
+  border: 3px solid var(--wood-0);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--brass), 0 4px 0 rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.dlg-nameplate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.3rem 0.9rem 0.35rem;
+  background: var(--brass);
+  color: #2a1a08;
+  border: 2px solid var(--wood-0);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--wood-0);
+}
+.dlg-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  color: var(--parch);
+  cursor: pointer;
+  transition: background 80ms ease;
+}
+.dlg-choice .arrow { width: 0.9rem; flex: none; color: var(--brass-hi); opacity: 0; transform: translateX(-4px); transition: all 100ms ease; }
+.dlg-choice:hover, .dlg-choice.selected { background: rgba(231, 181, 74, 0.16); border-color: rgba(231, 181, 74, 0.5); }
+.dlg-choice:hover .arrow, .dlg-choice.selected .arrow { opacity: 1; transform: none; }
+.dlg-choice.asked { color: var(--color-slate-300); }
+.dlg-caret {
+  display: inline-block;
+  margin-left: 0.25rem;
+  animation: caret 0.9s steps(2) infinite;
+  color: var(--parch-ink);
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* ----------------------------------------------------------------------- */
+/* World signs (inside drei <Html>)                                         */
+/* ----------------------------------------------------------------------- */
+
+.ws {
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  transition: transform 140ms ease;
+  font-family: var(--font-body);
+}
+.ws-hover { transform: scale(1.08) translateY(-2px); }
+.ws-board {
+  --ws-face: #3b2a1d;
+  --ws-trim: var(--brass);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.8rem 0.45rem 0.5rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 50%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 9px),
+    var(--ws-face);
+  border: 2px solid #120c08;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--ws-trim), 0 4px 0 rgba(0, 0, 0, 0.45);
+  color: #fffaf0;
+}
+.ws-uni .ws-board { --ws-face: #9c4a1c; --ws-trim: #f3b56b; }
+.ws-cc .ws-board { --ws-face: #176a6f; --ws-trim: #8fe3d8; }
+.ws-shuttle .ws-board { --ws-face: #1f4f73; --ws-trim: #9fd6f5; }
+.ws-exit .ws-board { --ws-face: #2f5a23; --ws-trim: #b6ec8f; }
+.ws-complete .ws-board { --ws-trim: var(--brass-hi); box-shadow: inset 0 0 0 1.5px var(--brass-hi), 0 0 0 3px rgba(255, 224, 138, 0.5), 0 4px 0 rgba(0, 0, 0, 0.45); }
+.ws-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.ws-text { display: flex; flex-direction: column; line-height: 1.1; }
+.ws-title { font-family: var(--font-display); font-size: 15px; letter-spacing: 0.02em; text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.45); }
+.ws-sub { font-size: 10.5px; font-weight: 700; opacity: 0.82; margin-top: 1px; }
+.ws-pips { display: flex; gap: 4px; margin-left: 0.2rem; }
+.ws-pip {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1.5px solid rgba(255, 250, 240, 0.85);
+  background: rgba(0, 0, 0, 0.25);
+}
+.ws-pip.on { background: var(--brass-hi); border-color: #fff6d8; }
+.ws-post {
+  width: 4px;
+  height: 10px;
+  background: linear-gradient(90deg, #2a1d14, #4a3424);
+  border-left: 1px solid #120c08;
+  border-right: 1px solid #120c08;
+}
+.ws-sm .ws-board { padding: 0.25rem 0.6rem 0.3rem; gap: 0.4rem; }
+.ws-sm .ws-icon { width: 22px; height: 22px; font-size: 13px; }
+.ws-sm .ws-title { font-size: 12.5px; }
+.ws-sm .ws-post { display: none; }
+
+/* Legacy helper still referenced by some components */
 @keyframes pulse-soft {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.95;
-  }
-  50% {
-    transform: scale(1.04);
-    opacity: 1;
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.animate-pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .area-card, .hud-toast, .hud-prompt, .animate-pulse-soft { animation: none; }
 }
 
-.animate-pulse-soft {
-  animation: pulse-soft 2.4s ease-in-out infinite;
+@keyframes loadbar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
 }
+
+.hud-tracker {
+  padding: 0.55rem 2.5rem 0.65rem 0.9rem;
+  background: linear-gradient(90deg, rgba(18, 12, 8, 0.62), rgba(18, 12, 8, 0.35) 65%, transparent);
+  border-radius: 2px;
+}
+
+/* World signs step back while a menu or conversation is open */
+.ws { transition: transform 140ms ease, opacity 150ms ease; }
+.modal-open .ws { opacity: 0; }
+
+.game-ui input[type='range'] { accent-color: var(--brass); }
+.game-ui ::selection { background: rgba(231, 181, 74, 0.45); }

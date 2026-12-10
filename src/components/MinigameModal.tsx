@@ -108,7 +108,7 @@ function SyllogismsGame({ onComplete, onClose }: MinigameProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-lg hover:from-violet-500 hover:to-indigo-500 cursor-pointer"
+            className="g-btn g-btn-primary"
           >
             Return to Seminar Room
           </button>
@@ -225,7 +225,7 @@ function SyllogismsGame({ onComplete, onClose }: MinigameProps) {
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 shadow-lg hover:bg-amber-300 active:scale-95 cursor-pointer"
+              className="g-btn g-btn-primary"
             >
               {index + 1 < SYLLOGISM_QUESTIONS.length
                 ? 'Next Argument →'
@@ -579,7 +579,7 @@ function MicroscopeGame({ onComplete, onClose }: MinigameProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-300 cursor-pointer"
+                className="g-btn g-btn-primary g-btn-sm"
               >
                 Done &amp; Return
               </button>
@@ -815,7 +815,7 @@ function BridgeGame({ onComplete, onClose }: MinigameProps) {
             type="button"
             onClick={handleRunTest}
             disabled={testing}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-6 py-3 text-sm sm:text-base font-black text-slate-950 shadow-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-60 cursor-pointer"
+            className="g-btn g-btn-primary inline-flex items-center gap-2"
           >
             <Play className="h-4 w-4 fill-current" />
             {testing ? 'Testing 20-Ton Truck...' : 'Test 20-Ton Truck!'}
@@ -926,7 +926,7 @@ function VitalsGame({ onComplete, onClose }: MinigameProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-gradient-to-r from-teal-500 to-sky-500 px-6 py-2.5 text-sm font-black text-slate-950 shadow-lg hover:from-teal-400 hover:to-sky-400 cursor-pointer"
+            className="g-btn g-btn-cc"
           >
             Return to Nursing Lab
           </button>
@@ -1246,7 +1246,7 @@ function CircuitGame({ onComplete, onClose }: MinigameProps) {
           <button
             type="button"
             onClick={handleTestPanel}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 px-6 py-3 text-sm sm:text-base font-black text-slate-950 shadow-xl transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
+            className="g-btn g-btn-primary inline-flex items-center gap-2"
           >
             <Zap className="h-4 w-4 fill-current" />
             Test Power Panel
@@ -1369,12 +1369,12 @@ export function MinigameModal() {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 backdrop-blur-md"
+      className="fixed inset-0 z-40 flex items-center justify-center g-dim p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAllModals();
       }}
     >
-      <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-700/80 bg-gradient-to-b from-slate-900/98 to-slate-950/98 shadow-2xl shadow-black/75 text-white">
+      <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden g-panel text-white">
         {/* Header */}
         <div
           className="flex items-center justify-between gap-4 border-b border-slate-700/70 px-6 py-4"
@@ -1408,7 +1408,7 @@ export function MinigameModal() {
             type="button"
             onClick={closeAllModals}
             aria-label="Close activity"
-            className="rounded-xl border border-slate-700 bg-slate-800/80 p-2 text-slate-300 transition-colors hover:border-slate-500 hover:bg-slate-700 hover:text-white cursor-pointer"
+            className="g-btn g-btn-sm !p-2"
           >
             <X className="h-5 w-5" />
           </button>
