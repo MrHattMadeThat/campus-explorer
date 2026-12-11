@@ -5,7 +5,8 @@ import { fbm, smoothstep } from './rng';
 import { outsideDistance, terrainHeight } from './layout';
 
 const SIZE = 420;
-const SEGMENTS = 150;
+const SEGMENTS = 104;
+const GRASS_NORMAL_SCALE = new THREE.Vector2(0.45, 0.45);
 
 /**
  * One grass mesh for the whole world: flat inside the campus walls, rolling
@@ -51,7 +52,7 @@ export function Terrain() {
       <meshStandardMaterial
         map={grassTex}
         normalMap={grassNormal}
-        normalScale={new THREE.Vector2(0.45, 0.45)}
+        normalScale={GRASS_NORMAL_SCALE}
         vertexColors
         roughness={0.96}
       />

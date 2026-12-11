@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -27,6 +27,8 @@ interface Part {
  * each instance's `tint` instead (e.g. oak leaves -> autumn maples). Their
  * light/dark variation is kept as a shade factor.
  */
+const uniMergedCache = new Map<string, Part[]>();
+
 export function InstancedGlb({
   model,
   items,
@@ -41,8 +43,13 @@ export function InstancedGlb({
   tintMaterials?: string[];
 }) {
   const { scene } = useGLTF(`./models/${model}.glb`);
+  const tintKey = tintMaterials ? tintMaterials.join(',') : '';
 
   const parts = useMemo<Part[]>(() => {
+    const cacheKey = `${model}|${tintKey}`;
+    const cached = uniMergedCache.get(cacheKey);
+    if (cached) return cached;
+
     scene.updateMatrixWorld(true);
     const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
     scene.traverse((o) => {
@@ -90,10 +97,9 @@ export function InstancedGlb({
       }
       out.push({ geometry: merged, material, tinted, shade });
     }
+    uniMergedCache.set(cacheKey, out);
     return out;
-  }, [scene, tintMaterials]);
-
-  useEffect(() => () => parts.forEach((p) => p.geometry.dispose()), [parts]);
+  }, [scene, model, tintKey, tintMaterials]);
 
   return (
     <>

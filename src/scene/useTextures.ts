@@ -1,10 +1,16 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
 /**
- * Loads a seamless texture and returns a cloned instance configured for
- * repeating UV tiling in sRGB color space. Cleans up the clone on unmount.
+ * Module-level cache for configured repeating texture clones so switching
+ * scenes (Uni <-> CC <-> Interiors) never disposes and re-uploads GPU textures.
+ */
+const configuredCache = new Map<string, THREE.Texture>();
+
+/**
+ * Loads a seamless texture and returns a cached repeating instance in sRGB
+ * (or linear NoColorSpace for normal/data maps).
  */
 export function useRepeatingTexture(
   url: string,
@@ -14,7 +20,11 @@ export function useRepeatingTexture(
   const baseTexture = useTexture(url);
   const [rx, ry] = repeat;
 
-  const cloned = useMemo(() => {
+  return useMemo(() => {
+    const key = `${url}|${rx}|${ry}|${isData ? 'data' : 'srgb'}`;
+    const existing = configuredCache.get(key);
+    if (existing) return existing;
+
     const tex = baseTexture.clone();
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -22,14 +32,7 @@ export function useRepeatingTexture(
     tex.repeat.set(rx, ry);
     tex.anisotropy = 4;
     tex.needsUpdate = true;
+    configuredCache.set(key, tex);
     return tex;
-  }, [baseTexture, rx, ry, isData]);
-
-  useEffect(() => {
-    return () => {
-      cloned.dispose();
-    };
-  }, [cloned]);
-
-  return cloned;
+  }, [baseTexture, url, rx, ry, isData]);
 }

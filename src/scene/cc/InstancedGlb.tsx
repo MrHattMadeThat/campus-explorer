@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -14,14 +14,18 @@ interface MergedPart {
   material: THREE.Material;
 }
 
+const mergedCache = new Map<string, MergedPart[]>();
+
 /**
  * Bakes a GLB prop (many small meshes) into ONE merged geometry per material,
- * so N copies of the prop cost one draw call per material instead of
- * N x (number of meshes).
+ * cached across scene switches so N copies cost one draw call and 0 ms on revisit.
  */
 function useMergedParts(url: string): MergedPart[] {
   const { scene } = useGLTF(url);
-  const parts = useMemo(() => {
+  return useMemo(() => {
+    const cached = mergedCache.get(url);
+    if (cached) return cached;
+
     scene.updateMatrixWorld(true);
     const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
     scene.traverse((child) => {
@@ -42,11 +46,9 @@ function useMergedParts(url: string): MergedPart[] {
       geos.forEach((g) => g.dispose());
       if (merged) out.push({ geometry: merged, material });
     });
+    mergedCache.set(url, out);
     return out;
-  }, [scene]);
-
-  useEffect(() => () => parts.forEach((p) => p.geometry.dispose()), [parts]);
-  return parts;
+  }, [scene, url]);
 }
 
 function InstancedPart({

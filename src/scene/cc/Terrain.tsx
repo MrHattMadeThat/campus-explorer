@@ -5,7 +5,7 @@ import { sampleGround, valueNoise, type Ground } from './world';
 
 /** Terrain patch: 260 x 260 m, 2 m cells, centred south of the campus so it covers the bay. */
 const SIZE = 260;
-const SEGMENTS = 130;
+const SEGMENTS = 96;
 const CENTER_Z = 20;
 
 const TINTS: Record<Ground, [THREE.Color, THREE.Color]> = {

@@ -103,8 +103,8 @@ export function Sea() {
   );
 
   const geometry = useMemo(() => {
-    // Fine cells near the shore, the far sea is hidden by fog anyway.
-    const geo = new THREE.PlaneGeometry(420, 260, 168, 104);
+    // Smooth low-frequency waves need far fewer vertices while looking identical.
+    const geo = new THREE.PlaneGeometry(420, 260, 96, 64);
     geo.rotateX(-Math.PI / 2);
     geo.translate(10, WATER_Y, 32 + 130);
     return geo;

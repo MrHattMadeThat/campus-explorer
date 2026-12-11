@@ -20,6 +20,8 @@ import {
 } from './PlayerController';
 import { useRepeatingTexture } from './useTextures';
 
+const CC_WALL_NORMAL_SCALE = new THREE.Vector2(0.55, 0.55);
+
 interface ModernBuildingProps {
   sceneId: SceneId;
   position: [number, number, number];
@@ -69,7 +71,7 @@ function CommunityCollegeBuilding({
         <meshStandardMaterial
           map={wallTex}
           normalMap={wallNormal}
-          normalScale={new THREE.Vector2(0.55, 0.55)}
+          normalScale={CC_WALL_NORMAL_SCALE}
           roughness={0.78}
         />
       </mesh>

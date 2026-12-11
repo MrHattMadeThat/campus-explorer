@@ -5,6 +5,8 @@ import { useRepeatingTexture } from '../useTextures';
 import { PATHS, sampleCurve } from './layout';
 import { ribbonGeometry } from './ribbon';
 
+const PATH_NORMAL_SCALE = new THREE.Vector2(0.7, 0.7);
+
 /** All the winding walks beyond the quad: one textured mesh + one stone-edge mesh. */
 export function Paths() {
   const tex = useRepeatingTexture('./textures/path.jpg', [1, 1]);
@@ -43,7 +45,7 @@ export function Paths() {
         <meshStandardMaterial
           map={tex}
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(0.7, 0.7)}
+          normalScale={PATH_NORMAL_SCALE}
           color="#fff6e6"
           roughness={0.9}
         />

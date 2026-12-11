@@ -11,6 +11,7 @@ import { compose, useInstanceMatrices } from './instancing';
 const STONE = '#e3d8c0';
 const TRIM = '#efe7d6';
 const SLATE = '#3b4658';
+const DORM_NORMAL_SCALE = new THREE.Vector2(0.8, 0.8);
 
 function Windows({ items, lit = 0.35 }: { items: THREE.Matrix4[]; lit?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
@@ -472,7 +473,7 @@ function Dorm() {
         <meshStandardMaterial
           map={brick}
           normalMap={brickNormal}
-          normalScale={new THREE.Vector2(0.8, 0.8)}
+          normalScale={DORM_NORMAL_SCALE}
           color="#f2dccd"
           roughness={0.85}
         />

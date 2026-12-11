@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Environment, Lightformer, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import * as THREE from 'three';
+
+const BRICK_NORMAL_SCALE = new THREE.Vector2(0.85, 0.85);
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
@@ -132,7 +134,7 @@ function UniversityBuilding({
         <meshStandardMaterial
           map={brickTex}
           normalMap={brickNormal}
-          normalScale={new THREE.Vector2(0.85, 0.85)}
+          normalScale={BRICK_NORMAL_SCALE}
           roughness={0.84}
         />
       </mesh>
@@ -453,32 +455,6 @@ export function UniversityQuad() {
         mieCoefficient={0.004}
         mieDirectionalG={0.82}
       />
-      <Environment resolution={128} environmentIntensity={0.42}>
-        <Lightformer
-          form="ring"
-          intensity={1.6}
-          color="#ffe6b5"
-          position={[18, 12, -16]}
-          scale={18}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={0.9}
-          color="#9ec5fe"
-          position={[-16, 14, 14]}
-          scale={[24, 12, 1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={0.5}
-          color="#6b8f5e"
-          position={[0, -8, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[30, 30, 1]}
-        />
-      </Environment>
       <fog attach="fog" args={['#f3e3c6', 65, 225]} />
 
       {/* Warm golden-afternoon lighting */}
