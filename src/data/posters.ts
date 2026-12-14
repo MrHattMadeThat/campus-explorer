@@ -495,4 +495,59 @@ export const POSTERS: Record<string, PosterData> = {
       },
     ],
   },
+
+  'poster-rec-sports': {
+    id: 'poster-rec-sports',
+    sceneId: 'uni-rec-center',
+    title: 'College Sports, Rec & Wellness',
+    subtitle: 'Play, Stay Healthy & Explore Careers in Athletics',
+    rootTitle: 'Sports & Rec',
+    rootLevel1:
+      'College athletics isn\'t just for pro-level stars — everyone can join fun campus leagues, stay active, or study sports science!',
+    rootLevel2:
+      'Campus athletics and recreation span NCAA varsity programs, competitive club teams, inclusive intramural leagues, wellness facilities, and sports-focused academic majors.',
+    accentColor: '#dc2626',
+    branches: [
+      {
+        id: 'rec-varsity',
+        title: 'Varsity & Athletic Scholarships',
+        emoji: '🏆',
+        level1:
+          'Varsity student-athletes represent their university against other schools and can earn scholarships while studying for a real degree.',
+        level2:
+          'NCAA and NAIA varsity programs combine elite intercollegiate competition with academic advising, study halls, and partial or full athletic scholarship aid.',
+        exampleCareer: 'Student-Athlete, Collegiate Coach, Recruiting Coordinator',
+      },
+      {
+        id: 'rec-intramurals',
+        title: 'Club & Intramural Sports',
+        emoji: '⚽',
+        level1:
+          'Want to play soccer, basketball, or ultimate frisbee just for fun? Join a campus intramural team with friends — zero experience required!',
+        level2:
+          'Student-run club sports compete regionally, while intramural leagues offer low-pressure on-campus tournaments across dozens of sports and esports.',
+        exampleCareer: 'Campus Rec Director, Intramural Official, Event Coordinator',
+      },
+      {
+        id: 'rec-wellness',
+        title: 'Campus Fitness & Stress Relief',
+        emoji: '🧘',
+        level1:
+          'Rec centers give students free access to gyms, courts, climbing walls, and group classes to stay healthy and shake off exam stress.',
+        level2:
+          'University recreation facilities promote physical and mental well-being through fitness classes, outdoor adventure trips, and peer wellness coaching.',
+        exampleCareer: 'Wellness Coach, Personal Trainer, Outdoor Program Leader',
+      },
+      {
+        id: 'rec-kinesiology',
+        title: 'Sports & Kinesiology Careers',
+        emoji: '🏃',
+        level1:
+          'Love sports and science? You can major in how the human body moves, help athletes heal from injuries, or manage pro teams!',
+        level2:
+          'Majors in Kinesiology, Exercise Science, Athletic Training, and Sports Management lead to careers in rehabilitation, biomechanics, and sports business.',
+        exampleCareer: 'Athletic Trainer, Physical Therapist, Sports Management Director',
+      },
+    ],
+  },
 };

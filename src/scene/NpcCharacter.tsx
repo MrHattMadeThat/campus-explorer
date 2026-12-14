@@ -30,7 +30,9 @@ export function NpcCharacter({
   const bodyRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
 
-  const talkTask = LOCATIONS[npc.sceneId]?.tasks.find((t) => t.type === 'talk');
+  const talkTask =
+    LOCATIONS[npc.sceneId]?.tasks.find((t) => t.type === 'talk' && t.npcId === npc.id) ??
+    LOCATIONS[npc.sceneId]?.tasks.find((t) => t.type === 'talk' && !t.npcId);
   const hasTalked = talkTask ? completedTaskIds.includes(talkTask.id) : false;
 
   // Clone scene and materials uniquely per NPC instance

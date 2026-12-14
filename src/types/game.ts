@@ -7,6 +7,7 @@ export type SceneId =
   | 'uni-philosophy'
   | 'uni-biology'
   | 'uni-engineering'
+  | 'uni-rec-center'
   | 'cc-courtyard'
   | 'cc-student-center'
   | 'cc-nursing'
@@ -16,7 +17,18 @@ export type DisciplineGroup =
   | 'Orientation'
   | 'Humanities & Social Sciences'
   | 'STEM & Engineering'
+  | 'Campus Life & Athletics'
   | 'Health & Skilled Trades';
+
+export type TourPhase =
+  | 'idle'
+  | 'walking'
+  | 'arrived'
+  | 'inside'
+  | 'post-exit'
+  | 'complete';
+
+export type PauseTab = 'checklist' | 'glossary' | 'controls';
 
 export type TaskType = 'talk' | 'poster' | 'activity';
 
@@ -33,6 +45,7 @@ export interface LocationTask {
   id: string;
   type: TaskType;
   label: string;
+  npcId?: string;
 }
 
 export interface LocationInfo {
@@ -47,10 +60,13 @@ export interface LocationInfo {
   color: string;
   icon: string;
   npcId?: string;
+  secondaryNpcId?: string;
   posterId?: string;
   minigameId?: MinigameId;
   tasks: LocationTask[];
   exteriorDoorPos?: [number, number, number];
+  exteriorExitPos?: [number, number, number];
+  exteriorExitYaw?: number;
   spawnPos: [number, number, number];
   spawnYaw?: number;
 }
@@ -191,4 +207,30 @@ export interface GlossaryTerm {
   shortDef: string;
   fullDef: string;
   category: GlossaryCategory;
+}
+
+export interface CasualStudentData {
+  id: string;
+  name: string;
+  majorOrYear: string;
+  campus: CampusId;
+  position: [number, number, number];
+  rotationY: number;
+  outfitColor: string;
+  pantsColor: string;
+  hairColor: string;
+  skinColor: string;
+  accentColor: string;
+  hasGlasses?: boolean;
+  openingLine: string;
+  replyPrompt: string;
+  followUpLine: string;
+  vibeTag: string;
+}
+
+export interface CampusFlyerItem {
+  title: string;
+  when: string;
+  blurb: string;
+  color: string;
 }

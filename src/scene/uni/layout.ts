@@ -87,6 +87,8 @@ export const PATHS: PathDef[] = [
   // Short approaches to Greenhouse and Dorm
   { pts: [[22, -32], [22, -35]], width: 2.6 },
   { pts: [[-26, 25], [-32, 34.5]], width: 2.4 },
+  // Walkway spur to Recreation & Athletics Center
+  { pts: [[27, 26], [31, 29], [36, 30.5]], width: 2.8 },
 ];
 
 // ---------------------------------------------------------------- water
@@ -113,6 +115,8 @@ export const LIBRARY = { x: 0, z: -24, w: 16, d: 10, h: 7.5 };
 export const LIBRARY_COLUMNS = [-4.1, -2.7, -1.5, 1.5, 2.7, 4.1];
 /** Maplewood Student Center — right beyond the main entrance! */
 export const STUDENT_CENTER = { x: -11.5, z: 36, w: 12, d: 8, h: 6.4 };
+/** Recreation & Athletics Center — south of the running track, north of the orchard (faces west). */
+export const REC_CENTER = { x: 41, z: 30.5, w: 10.5, d: 7.5, h: 6.2 };
 export const GREENHOUSE = { x: 22, z: -39, w: 12, d: 7 };
 export const DORM = { x: -32, z: 40, w: 14, d: 8, h: 8.4 };
 export const TRACK = { cx: 45, cz: 0, halfLen: 14, rOuter: 10, rInner: 6 };
@@ -310,9 +314,10 @@ export const BUILDING_BOXES: ObstacleBox[] = [
   ...LIBRARY_COLUMNS.map((cx) =>
     rectBox(LIBRARY.x + cx, LIBRARY.z + LIBRARY.d / 2 + 1.55, 0.72, 0.72)
   ),
-  // Greenhouse, Dorm, Bleachers, Scoreboard
+  // Greenhouse, Dorm, Rec Center, Bleachers, Scoreboard
   rectBox(GREENHOUSE.x, GREENHOUSE.z, GREENHOUSE.w + 0.6, GREENHOUSE.d + 0.6),
   rectBox(DORM.x, DORM.z, DORM.w + 0.6, DORM.d + 0.6),
+  rectBox(REC_CENTER.x, REC_CENTER.z, REC_CENTER.d + 0.6, REC_CENTER.w + 0.6),
   rectBox(BLEACHERS.x, BLEACHERS.z, BLEACHERS.w, BLEACHERS.len),
   rectBox(TRACK.cx, TRACK.cz - TRACK.halfLen - TRACK.rOuter - 2.4, 5, 0.6),
   // Bus shelter on the front sidewalk
@@ -402,6 +407,7 @@ export function isClear(x: number, z: number, margin: number) {
   )
     return false;
   if (Math.hypot(x - GAZEBO[0], z - GAZEBO[1]) < 8.5 + margin) return false;
+  if (Math.hypot(x - 35, z - 30.5) < 4.5 + margin) return false;
   for (const [x0, z0, x1, z1] of HEDGES) if (distToPolyline(x, z, [[x0, z0], [x1, z1]]) < 1 + margin) return false;
   if (insideBox(x, z, rectBox(PUMPKIN_PATCH.x, PUMPKIN_PATCH.z, PUMPKIN_PATCH.w, PUMPKIN_PATCH.d), margin)) return false;
   for (const [lx, lz] of LAMPS) if (Math.hypot(x - lx, z - lz) < 1.2 + margin) return false;

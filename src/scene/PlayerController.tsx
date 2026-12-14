@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
+import { hudBus } from '../ui/hudBus';
 
 export interface InteractableTarget {
   id: string;
@@ -51,26 +52,44 @@ export function PlayerController({
   const { camera, gl } = useThree();
 
   const currentScene = useGameStore((s) => s.currentScene);
+  const lastScene = useGameStore((s) => s.lastScene);
   const activeNpcId = useGameStore((s) => s.activeNpcId);
   const activePosterId = useGameStore((s) => s.activePosterId);
   const activeMinigameId = useGameStore((s) => s.activeMinigameId);
-  const isMapOpen = useGameStore((s) => s.isMapOpen);
+  const activeCasualId = useGameStore((s) => s.activeCasualId);
+  const isPauseOpen = useGameStore((s) => s.isPauseOpen);
   const showWelcome = useGameStore((s) => s.showWelcome);
   const isTransitioning = useGameStore((s) => s.isTransitioning);
+  const tourActive = useGameStore((s) => s.tourActive);
+  const tourPhase = useGameStore((s) => s.tourPhase);
   const setInteractPrompt = useGameStore((s) => s.setInteractPrompt);
+
+  const isTourLocked = Boolean(
+    tourActive &&
+      currentScene === 'uni-quad' &&
+      (tourPhase === 'arrived' || tourPhase === 'post-exit' || tourPhase === 'complete')
+  );
 
   const isPaused = Boolean(
     activeNpcId ||
       activePosterId ||
       activeMinigameId ||
-      isMapOpen ||
+      activeCasualId ||
+      isPauseOpen ||
       showWelcome ||
-      isTransitioning
+      isTransitioning ||
+      isTourLocked
   );
 
-  // The mouse must be free (not captured) whenever a menu or conversation is up.
+  // The mouse must be free (not captured) whenever a menu, conversation, or tour briefing is up.
   const needsMouse = Boolean(
-    activeNpcId || activePosterId || activeMinigameId || isMapOpen || showWelcome
+    activeNpcId ||
+      activePosterId ||
+      activeMinigameId ||
+      activeCasualId ||
+      isPauseOpen ||
+      showWelcome ||
+      isTourLocked
   );
 
   // Refs for smooth 60fps updates without React re-renders
@@ -89,6 +108,9 @@ export function PlayerController({
   const isPausedRef = useRef(isPaused);
   isPausedRef.current = isPaused;
 
+  const isTourLockedRef = useRef(isTourLocked);
+  isTourLockedRef.current = isTourLocked;
+
   const lastPromptKeyRef = useRef<string | null>(null);
   const activeTargetRef = useRef<InteractableTarget | null>(null);
 
@@ -98,11 +120,25 @@ export function PlayerController({
   const rightRef = useRef(new THREE.Vector3());
   const moveVecRef = useRef(new THREE.Vector3());
 
-  // Reset camera & player position whenever scene changes
+  // Reset camera & player position whenever scene changes.
+  // When stepping OUTSIDE a building onto its campus, spawn right outside that building's door!
   useEffect(() => {
     const loc = LOCATIONS[currentScene];
-    const [sx, sy, sz] = loc.spawnPos;
-    const spawnYaw = loc.spawnYaw ?? 0;
+    let [sx, sy, sz] = loc.spawnPos;
+    let spawnYaw = loc.spawnYaw ?? 0;
+
+    if (loc.isOutdoor && lastScene && lastScene !== currentScene) {
+      const prevLoc = LOCATIONS[lastScene];
+      if (prevLoc && !prevLoc.isOutdoor && prevLoc.campus === loc.campus) {
+        const exitPos = prevLoc.exteriorExitPos ?? prevLoc.exteriorDoorPos;
+        if (exitPos) {
+          [sx, sy, sz] = exitPos;
+          if (typeof prevLoc.exteriorExitYaw === 'number') {
+            spawnYaw = prevLoc.exteriorExitYaw;
+          }
+        }
+      }
+    }
 
     posRef.current.set(sx, sy + EYE_HEIGHT, sz);
     yawRef.current = spawnYaw;
@@ -111,6 +147,9 @@ export function PlayerController({
     keysRef.current.clear();
     isDraggingRef.current = false;
 
+    hudBus.playerX = sx;
+    hudBus.playerZ = sz;
+
     camera.position.copy(posRef.current);
     eulerRef.current.set(0, spawnYaw, 0, 'YXZ');
     camera.quaternion.setFromEuler(eulerRef.current);
@@ -118,7 +157,7 @@ export function PlayerController({
     lastPromptKeyRef.current = null;
     activeTargetRef.current = null;
     setInteractPrompt(null);
-  }, [currentScene, camera, setInteractPrompt]);
+  }, [currentScene, lastScene, camera, setInteractPrompt]);
 
   // Clear keys & prompt when modal opens
   useEffect(() => {
@@ -290,6 +329,34 @@ export function PlayerController({
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
+
+    // Always publish player XZ for compass beacons & tour guide distance checks
+    hudBus.playerX = posRef.current.x;
+    hudBus.playerZ = posRef.current.z;
+
+    // When locked onto the Tour Guide at a stop, smoothly turn camera to focus on the guide
+    if (isTourLockedRef.current && hudBus.tourFocusTarget) {
+      const [tx, ty, tz] = hudBus.tourFocusTarget;
+      const dx = tx - posRef.current.x;
+      const dy = ty - EYE_HEIGHT;
+      const dz = tz - posRef.current.z;
+      const horiz = Math.hypot(dx, dz) || 0.001;
+      const desiredYaw = Math.atan2(-dx, -dz);
+      const desiredPitch = THREE.MathUtils.clamp(Math.atan2(dy, horiz), -0.45, 0.45);
+
+      // Shortest-angle yaw lerp
+      let diff = desiredYaw - yawRef.current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const t = 1 - Math.exp(-delta * 6.5);
+      yawRef.current += diff * t;
+      pitchRef.current = THREE.MathUtils.lerp(pitchRef.current, desiredPitch, t);
+
+      camera.position.set(posRef.current.x, EYE_HEIGHT, posRef.current.z);
+      eulerRef.current.set(pitchRef.current, yawRef.current, 0, 'YXZ');
+      camera.quaternion.setFromEuler(eulerRef.current);
+      return;
+    }
 
     if (isPausedRef.current) return;
 

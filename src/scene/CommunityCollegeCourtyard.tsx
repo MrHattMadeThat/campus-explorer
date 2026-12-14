@@ -3,9 +3,11 @@ import { Sky } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LOCATIONS } from '../data/campuses';
+import { CASUAL_STUDENTS } from '../data/casualStudents';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
 import { WorldSign } from '../ui/WorldSign';
+import { CampusLife } from './CampusLife';
 import { Harbour } from './cc/Harbour';
 import { NearHtml } from './cc/NearHtml';
 import { Scenery, SCENERY_OBSTACLES } from './cc/Scenery';
@@ -239,6 +241,7 @@ function SunLight() {
 
 export function CommunityCollegeCourtyard() {
   const travelTo = useGameStore((s) => s.travelTo);
+  const openCasual = useGameStore((s) => s.openCasual);
   const [shuttleHovered, setShuttleHovered] = useState(false);
 
   const plazaTex = useRepeatingTexture('./textures/path.jpg', [10, 10]);
@@ -285,8 +288,16 @@ export function CommunityCollegeCourtyard() {
         sublabel: 'Travel to Maplewood University',
         action: () => travelTo('uni-quad'),
       },
+      ...CASUAL_STUDENTS.filter((s) => s.campus === 'community-college').map((s) => ({
+        id: `casual-${s.id}`,
+        position: s.position,
+        radius: 2.6,
+        label: `Chat with ${s.name}`,
+        sublabel: s.majorOrYear,
+        action: () => openCasual(s.id),
+      })),
     ],
-    [travelTo]
+    [travelTo, openCasual]
   );
 
   const obstacles = useMemo<ObstacleBox[]>(
@@ -492,6 +503,9 @@ export function CommunityCollegeCourtyard() {
       {PERIMETER_OAKS.map(([x, z, s]) => (
         <GlbProp key={`${x},${z}`} model="tree-oak" position={[x, 0, z]} scale={s} />
       ))}
+
+      {/* Casual students & campus life */}
+      <CampusLife campus="community-college" />
     </>
   );
 }

@@ -24,8 +24,8 @@ export function WelcomeOverlay() {
         </h1>
 
         <p className="g-outline mt-6 max-w-xl text-lg font-bold">
-          Two campuses. Seven people who work and study there. Find out what
-          college is really like — and which path might fit you.
+          Two campuses. Real college life. Meet professors, advisors, and
+          students — and discover which path might fit you.
         </p>
 
         <div className="g-outline mt-8 text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--brass-hi)]">
@@ -33,57 +33,96 @@ export function WelcomeOverlay() {
         </div>
 
         <div className="mt-3 grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => dismissWelcome('uni-quad')}
-            className="title-card title-card-uni"
-          >
-            <span className="crest" aria-hidden="true">🍁</span>
+          {/* Maplewood University Card: Guided Tour or Free Explore */}
+          <div className="title-card title-card-uni !cursor-default">
+            <span className="crest" aria-hidden="true">
+              🍁
+            </span>
             <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] opacity-90">
               4-year university
             </span>
-            <span className="font-display mt-1 text-3xl leading-none" style={{ textShadow: '0 2px 0 rgba(0,0,0,.3)' }}>
+            <span
+              className="font-display mt-1 text-3xl leading-none"
+              style={{ textShadow: '0 2px 0 rgba(0,0,0,.3)' }}
+            >
               Maplewood
             </span>
             <span className="mt-2 text-sm font-bold opacity-95">
-              Philosophy, Biology, Engineering and the Student Center
+              Philosophy, Biology, Engineering, Rec Center, Scholarships &amp;
+              Student Center
             </span>
-            <span className="mt-4 inline-flex items-center gap-2 self-start rounded-md bg-black/25 px-3 py-1.5 font-display text-base">
-              Start here ▸
-            </span>
-          </button>
 
+            <div className="mt-4 flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => dismissWelcome('uni-quad', true)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#ffe08a] px-3.5 py-1.5 font-display text-sm sm:text-base text-[#2a1a08] shadow-[0_2px_0_rgba(0,0,0,0.35)] transition-transform hover:brightness-105 active:translate-y-0.5 cursor-pointer"
+              >
+                Guided Tour ▸
+                <span className="rounded bg-[#2a1a08]/15 px-1.5 py-0.5 font-sans text-[10px] font-extrabold uppercase tracking-wider">
+                  Recommended
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => dismissWelcome('uni-quad', false)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-black/25 px-3 py-1.5 font-display text-sm sm:text-base text-[#fffaf0] transition-colors hover:bg-black/35 active:translate-y-0.5 cursor-pointer"
+              >
+                Free Explore
+              </button>
+            </div>
+          </div>
+
+          {/* Harborview Community College Card */}
           <button
             type="button"
-            onClick={() => dismissWelcome('cc-courtyard')}
+            onClick={() => dismissWelcome('cc-courtyard', false)}
             className="title-card title-card-cc"
           >
-            <span className="crest" aria-hidden="true">⚓</span>
+            <span className="crest" aria-hidden="true">
+              ⚓
+            </span>
             <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] opacity-90">
               2-year community college
             </span>
-            <span className="font-display mt-1 text-3xl leading-none" style={{ textShadow: '0 2px 0 rgba(0,0,0,.3)' }}>
+            <span
+              className="font-display mt-1 text-3xl leading-none"
+              style={{ textShadow: '0 2px 0 rgba(0,0,0,.3)' }}
+            >
               Harborview
             </span>
             <span className="mt-2 text-sm font-bold opacity-95">
               Transfer Center, Nursing Lab and Trades Workshop
             </span>
-            <span className="mt-4 inline-flex items-center gap-2 self-start rounded-md bg-black/25 px-3 py-1.5 font-display text-base">
-              Start here ▸
+            <span className="mt-auto pt-4">
+              <span className="inline-flex items-center gap-2 self-start rounded-md bg-black/25 px-3 py-1.5 font-display text-base">
+                Start here ▸
+              </span>
             </span>
           </button>
         </div>
 
         <div className="g-outline mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-bold">
           <span className="flex items-center gap-1">
-            <span className="g-key">W</span><span className="g-key">A</span><span className="g-key">S</span><span className="g-key">D</span>
+            <span className="g-key">W</span>
+            <span className="g-key">A</span>
+            <span className="g-key">S</span>
+            <span className="g-key">D</span>
             <span className="ml-1">walk</span>
           </span>
-          <span className="flex items-center gap-1.5"><span className="g-key">Mouse</span> look</span>
-          <span className="flex items-center gap-1.5"><span className="g-key">Shift</span> run</span>
-          <span className="flex items-center gap-1.5"><span className="g-key">E</span> talk / use</span>
-          <span className="flex items-center gap-1.5"><span className="g-key">M</span> map</span>
-          <span className="flex items-center gap-1.5"><span className="g-key">J</span> field notes</span>
+          <span className="flex items-center gap-1.5">
+            <span className="g-key">Mouse</span> look
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="g-key">Shift</span> run
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="g-key">E</span> talk / use
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="g-key">Esc</span> pause &amp; notes
+          </span>
         </div>
         <p className="g-outline mt-3 text-xs font-semibold opacity-80">
           Ride the shuttle bus to travel between the two campuses.

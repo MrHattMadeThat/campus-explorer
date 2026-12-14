@@ -65,6 +65,13 @@ const ROOM_THEMES: Record<string, RoomTheme> = {
     ceilingColor: '#f8fafc',
     lightTint: '#eff6ff',
   },
+  'uni-rec-center': {
+    floorTex: './textures/wood-floor.jpg',
+    wallColor: '#f8fafc',
+    wainscotColor: '#b91c1c',
+    ceilingColor: '#ffffff',
+    lightTint: '#fff7ed',
+  },
   'cc-student-center': {
     floorTex: './textures/wood-floor.jpg',
     wallColor: '#f0f9ff',
@@ -167,6 +174,7 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
   const loc = LOCATIONS[sceneId];
   const theme = ROOM_THEMES[sceneId] ?? ROOM_THEMES['uni-student-center'];
   const npc = loc.npcId ? NPCS[loc.npcId] : undefined;
+  const secondaryNpc = loc.secondaryNpcId ? NPCS[loc.secondaryNpcId] : undefined;
   const poster = loc.posterId ? POSTERS[loc.posterId] : undefined;
   const minigameId = loc.minigameId;
 
@@ -193,6 +201,7 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
   }, [posterHovered, activityHovered, exitHovered]);
 
   const npcPos: [number, number, number] = [-2.2, 0, -1.2];
+  const secondaryNpcPos: [number, number, number] = [2.4, 0, -1.2];
   const posterPos: [number, number, number] = [0, 2.05, Z_NORTH + 0.1];
   const activityPos: [number, number, number] = [2.4, 0, -0.6];
   const exitPos: [number, number, number] = [0, 0, Z_SOUTH - 0.1];
@@ -208,6 +217,17 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
         label: `Talk to ${npc.name}`,
         sublabel: npc.title,
         action: () => openNpc(npc.id),
+      });
+    }
+
+    if (secondaryNpc) {
+      list.push({
+        id: `npc-${secondaryNpc.id}`,
+        position: secondaryNpcPos,
+        radius: 2.7,
+        label: `Talk to ${secondaryNpc.name}`,
+        sublabel: secondaryNpc.title,
+        action: () => openNpc(secondaryNpc.id),
       });
     }
 
@@ -249,6 +269,7 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
     return list;
   }, [
     npc,
+    secondaryNpc,
     poster,
     minigameId,
     sceneId,
@@ -493,6 +514,16 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
         />
       )}
 
+      {/* ============ SECONDARY NPC CHARACTER (e.g. Financial Aid Counselor) ============ */}
+      {secondaryNpc && (
+        <NpcCharacter
+          npc={secondaryNpc}
+          position={secondaryNpcPos}
+          rotationY={-0.32}
+          onInteract={() => openNpc(secondaryNpc.id)}
+        />
+      )}
+
       {/* ============ INTERACTIVE HANDS-ON ACTIVITY STATION ============ */}
       {minigameId && (
         <group
@@ -578,6 +609,26 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
             <boxGeometry args={[2.75, 0.08, 1.02]} />
             <meshStandardMaterial color="#fef3c7" roughness={0.45} />
           </mesh>
+          {/* Scholarships & Financial Aid Desk behind Rosa Delgado */}
+          <group position={[2.4, 0, -2.8]}>
+            <mesh position={[0, 0.5, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.5, 1.0, 0.9]} />
+              <meshStandardMaterial color="#0f766e" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 1.02, 0]} castShadow>
+              <boxGeometry args={[2.65, 0.08, 1.02]} />
+              <meshStandardMaterial color="#ccfbf1" roughness={0.4} />
+            </mesh>
+            <Html position={[0, 1.55, 0.35]} center distanceFactor={9} zIndexRange={[10, 0]}>
+              <WorldSign
+                size="sm"
+                tone="cc"
+                icon="🎓"
+                title="Scholarships & Aid"
+                subtitle="Free grants & FAFSA help"
+              />
+            </Html>
+          </group>
           <GlbProp model="bookshelf" position={[-4.8, 0, -4.2]} rotation={[0, 0, 0]} />
           <GlbProp model="bookshelf" position={[4.5, 0, -4.2]} rotation={[0, 0, 0]} />
           <GlbProp model="bench" position={[3.6, 0, 2.2]} rotation={[0, -Math.PI / 2, 0]} />
@@ -707,6 +758,177 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
           <GlbProp model="lab-table" position={[-4.2, 0, 2.2]} rotation={[0, Math.PI / 2, 0]} />
           <GlbProp model="bookshelf" position={[4.6, 0, -4.2]} />
           <GlbProp model="bookshelf" position={[-4.6, 0, -4.2]} />
+        </>
+      )}
+
+      {sceneId === 'uni-rec-center' && (
+        <>
+          {/* Painted Half-Court Basketball Lines on Maple Floor */}
+          <group position={[0.4, 0.014, 1.1]}>
+            {/* Painted red key lane leading toward the East Wall hoop */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.1, 0, 0]}>
+              <planeGeometry args={[3.8, 2.6]} />
+              <meshStandardMaterial color="#dc2626" transparent opacity={0.28} roughness={0.65} />
+            </mesh>
+            {/* Key perimeter lines */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.1, 0.002, -1.3]}>
+              <planeGeometry args={[3.8, 0.07]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.1, 0.002, 1.3]}>
+              <planeGeometry args={[3.8, 0.07]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.2, 0.002, 0]}>
+              <planeGeometry args={[0.07, 2.68]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            {/* Free-throw circle */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.2, 0.002, 0]}>
+              <ringGeometry args={[1.23, 1.3, 32]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            {/* Outer court sidelines */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, -3.2]}>
+              <planeGeometry args={[10.0, 0.07]} />
+              <meshBasicMaterial color="#dc2626" />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 3.2]}>
+              <planeGeometry args={[10.0, 0.07]} />
+              <meshBasicMaterial color="#dc2626" />
+            </mesh>
+          </group>
+
+          {/* Basketball Hoop & Backboard mounted on East Wall */}
+          <group position={[ROOM_W / 2 - 0.18, 2.75, 1.1]} rotation={[0, -Math.PI / 2, 0]}>
+            {/* Wall support bracket */}
+            <mesh position={[0, 0, 0.12]}>
+              <boxGeometry args={[0.22, 0.9, 0.24]} />
+              <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.4} />
+            </mesh>
+            {/* Clear/white glass backboard */}
+            <mesh position={[0, 0.15, 0.28]} castShadow>
+              <boxGeometry args={[1.8, 1.15, 0.06]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.25} />
+            </mesh>
+            {/* Red shooter's square */}
+            <mesh position={[0, 0.02, 0.32]}>
+              <boxGeometry args={[0.62, 0.45, 0.02]} />
+              <meshStandardMaterial color="#dc2626" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.02, 0.335]}>
+              <boxGeometry args={[0.5, 0.33, 0.02]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+            </mesh>
+            {/* Orange rim */}
+            <mesh position={[0, -0.18, 0.62]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.26, 0.028, 10, 24]} />
+              <meshStandardMaterial color="#ea580c" metalness={0.4} roughness={0.35} />
+            </mesh>
+            {/* White net cone */}
+            <mesh position={[0, -0.44, 0.62]}>
+              <cylinderGeometry args={[0.24, 0.14, 0.46, 12, 1, true]} />
+              <meshStandardMaterial
+                color="#f1f5f9"
+                wireframe
+                transparent
+                opacity={0.85}
+              />
+            </mesh>
+          </group>
+
+          {/* Sports Equipment Rack with Basketballs & Soccer Balls on West Side */}
+          <group position={[-4.8, 0, 1.1]}>
+            {/* Steel rack frame */}
+            <mesh position={[0, 0.55, -0.9]} castShadow>
+              <boxGeometry args={[0.45, 1.1, 0.08]} />
+              <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0.55, 0.9]} castShadow>
+              <boxGeometry args={[0.45, 1.1, 0.08]} />
+              <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.45} />
+            </mesh>
+            {[0.28, 0.82].map((ry) => (
+              <mesh key={ry} position={[0, ry, 0]}>
+                <boxGeometry args={[0.42, 0.05, 1.85]} />
+                <meshStandardMaterial color="#475569" metalness={0.5} roughness={0.4} />
+              </mesh>
+            ))}
+            {/* Top shelf: Basketballs */}
+            {[-0.55, 0, 0.55].map((bz, idx) => (
+              <mesh key={`bball-${idx}`} position={[0, 1.0, bz]} castShadow>
+                <sphereGeometry args={[0.17, 16, 16]} />
+                <meshStandardMaterial color="#ea580c" roughness={0.65} />
+              </mesh>
+            ))}
+            {/* Bottom shelf: Soccer & volleyballs */}
+            {[-0.55, 0, 0.55].map((bz, idx) => (
+              <mesh key={`sball-${idx}`} position={[0, 0.46, bz]} castShadow>
+                <sphereGeometry args={[0.16, 16, 16]} />
+                <meshStandardMaterial
+                  color={idx === 1 ? '#2563eb' : '#f8fafc'}
+                  roughness={0.55}
+                />
+              </mesh>
+            ))}
+          </group>
+
+          {/* Maplewood Athletics Championship Banner on West Wall */}
+          <group position={[-ROOM_W / 2 + 0.14, 2.55, -2.5]} rotation={[0, Math.PI / 2, 0]}>
+            <mesh>
+              <boxGeometry args={[2.2, 1.45, 0.06]} />
+              <meshStandardMaterial color="#991b1b" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 0.58, 0.04]}>
+              <boxGeometry args={[2.0, 0.14, 0.02]} />
+              <meshStandardMaterial color="#facc15" roughness={0.4} />
+            </mesh>
+            <Html position={[0, -0.05, 0.1]} center distanceFactor={9} zIndexRange={[10, 0]}>
+              <WorldSign
+                size="sm"
+                tone="uni"
+                icon="🏆"
+                title="Maplewood Athletics"
+                subtitle="Varsity · Club · Intramurals"
+              />
+            </Html>
+          </group>
+
+          {/* Trophy Display Case near North-East Corner */}
+          <group position={[4.3, 0, -4.1]}>
+            {/* Wooden base cabinet */}
+            <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.6, 0.9, 0.7]} />
+              <meshStandardMaterial color="#78350f" roughness={0.6} />
+            </mesh>
+            {/* Glass display top */}
+            <mesh position={[0, 1.38, 0]}>
+              <boxGeometry args={[1.54, 0.96, 0.64]} />
+              <meshStandardMaterial
+                color="#e0f2fe"
+                transparent
+                opacity={0.35}
+                roughness={0.15}
+              />
+            </mesh>
+            {/* Golden trophies inside */}
+            {[-0.45, 0, 0.45].map((tx, idx) => (
+              <group key={`trophy-${idx}`} position={[tx, 0.95, 0]}>
+                <mesh position={[0, 0.06, 0]}>
+                  <boxGeometry args={[0.16, 0.12, 0.16]} />
+                  <meshStandardMaterial color="#1e293b" roughness={0.5} />
+                </mesh>
+                <mesh position={[0, 0.24, 0]}>
+                  <cylinderGeometry args={[0.1, 0.04, 0.24, 12]} />
+                  <meshStandardMaterial color="#facc15" metalness={0.75} roughness={0.25} />
+                </mesh>
+              </group>
+            ))}
+          </group>
+
+          {/* Gym Benches */}
+          <GlbProp model="bench" position={[-4.2, 0, 3.8]} rotation={[0, Math.PI / 2, 0]} />
+          <GlbProp model="bench" position={[3.8, 0, 4.6]} rotation={[0, Math.PI, 0]} />
         </>
       )}
 

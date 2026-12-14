@@ -97,4 +97,44 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'On the first day of any college class, your instructor hands out a syllabus. It tells you what you\'ll learn, when tests and projects are due, how grades work, and when office hours are. Checking the syllabus is a college superpower!',
     category: 'Campus Life',
   },
+  {
+    id: 'scholarship',
+    term: 'Scholarship',
+    shortDef: 'Free money for college that you NEVER have to pay back!',
+    fullDef:
+      'Scholarships are awards given to students for all kinds of strengths — academics, sports, arts, community service, essays, or financial need. You can win scholarships from colleges, local community groups, or national foundations, and stack them together to lower your college bill.',
+    category: 'Pathways',
+  },
+  {
+    id: 'fafsa',
+    term: 'FAFSA (Free Application for Federal Student Aid)',
+    shortDef: 'The free form that unlocks federal grants, work-study, and college aid.',
+    fullDef:
+      'Filled out by students and families starting in senior year of high school, the FAFSA is used by colleges and the government to figure out how much financial aid you qualify for — including Pell Grants and scholarships you never have to repay.',
+    category: 'Pathways',
+  },
+  {
+    id: 'work-study',
+    term: 'Work-Study',
+    shortDef: 'A flexible part-time job right on campus that fits around your classes.',
+    fullDef:
+      'Federal Work-Study lets eligible students earn money for college expenses by working part-time on campus — like helping at the library desk, tutoring, or assisting in a science lab. Supervisors know your classes come first!',
+    category: 'Campus Life',
+  },
+  {
+    id: 'intramurals',
+    term: 'Intramural Sports',
+    shortDef: 'Fun, casual sports leagues on campus where ANY student can play!',
+    fullDef:
+      'Unlike varsity teams with tryouts and travel, intramural sports are relaxed leagues played right on campus against other students. You can form a team with dorm friends for basketball, soccer, volleyball, ultimate frisbee, or even esports — no experience needed.',
+    category: 'Campus Life',
+  },
+  {
+    id: 'dorm',
+    term: 'Dorm (Residence Hall)',
+    shortDef: 'Student apartments or bedrooms located right on a university campus.',
+    fullDef:
+      'Many first-year university students live in dorms (also called residence halls) with a roommate, dining halls nearby, and Resident Advisors (RAs) who organize social events. Living in a dorm is optional — plenty of students also commute from home!',
+    category: 'Campus Life',
+  },
 ];

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { BookOpen, DoorOpen, Map as MapIcon, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, DoorOpen, Flag, Star } from 'lucide-react';
 import { LOCATIONS, LOCATION_LIST } from '../data/campuses';
-import { GLOSSARY_TERMS } from '../data/glossary';
-import { useGameStore } from '../store/gameStore';
+import { UNI_TOUR_STOP_IDS, useGameStore } from '../store/gameStore';
 import { Compass } from '../ui/Compass';
 import { Crosshair, usePointerLocked } from '../ui/Crosshair';
+import { hudBus } from '../ui/hudBus';
 
 const ALL_TASKS = LOCATION_LIST.flatMap((loc) => loc.tasks);
 
@@ -16,21 +16,27 @@ const CAMPUS_NAME = {
 export function Hud() {
   const currentScene = useGameStore((s) => s.currentScene);
   const showWelcome = useGameStore((s) => s.showWelcome);
+  const visitedScenes = useGameStore((s) => s.visitedScenes);
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
-  const unlockedGlossaryIds = useGameStore((s) => s.unlockedGlossaryIds);
   const interactPrompt = useGameStore((s) => s.interactPrompt);
   const toastMessage = useGameStore((s) => s.toastMessage);
-  const isMapOpen = useGameStore((s) => s.isMapOpen);
+  const isPauseOpen = useGameStore((s) => s.isPauseOpen);
+  const pauseTab = useGameStore((s) => s.pauseTab);
   const activeNpcId = useGameStore((s) => s.activeNpcId);
   const activePosterId = useGameStore((s) => s.activePosterId);
   const activeMinigameId = useGameStore((s) => s.activeMinigameId);
+  const activeCasualId = useGameStore((s) => s.activeCasualId);
+  const tourActive = useGameStore((s) => s.tourActive);
+  const tourStopIndex = useGameStore((s) => s.tourStopIndex);
+  const tourPhase = useGameStore((s) => s.tourPhase);
 
-  const openMap = useGameStore((s) => s.openMap);
+  const openPause = useGameStore((s) => s.openPause);
   const closeAllModals = useGameStore((s) => s.closeAllModals);
   const travelTo = useGameStore((s) => s.travelTo);
 
   const location = LOCATIONS[currentScene];
   const locked = usePointerLocked();
+  const tourDistRef = useRef<HTMLSpanElement>(null);
 
   // Arrival card: shown once per scene change, never on modal close.
   const [arrival, setArrival] = useState<{ scene: string; n: number } | null>(null);
@@ -40,12 +46,35 @@ export function Hud() {
     const t = window.setTimeout(() => setArrival(null), 3300);
     return () => window.clearTimeout(t);
   }, [currentScene, showWelcome]);
+
   const isUniversity = location.campus === 'university';
   const anyModalOpen = Boolean(
-    isMapOpen || activeNpcId || activePosterId || activeMinigameId
+    isPauseOpen || activeNpcId || activePosterId || activeMinigameId || activeCasualId
   );
 
-  // M / Tab: map. J: field notes. Esc: close.
+  // Live outdoor distance readout for the Guided Tour pill (zero React re-renders)
+  useEffect(() => {
+    if (!tourActive || !location.isOutdoor || showWelcome || anyModalOpen) return;
+    let raf = 0;
+    const tick = () => {
+      if (tourDistRef.current) {
+        if (hudBus.beaconActive) {
+          const dist = Math.hypot(
+            hudBus.beaconX - hudBus.playerX,
+            hudBus.beaconZ - hudBus.playerZ
+          );
+          tourDistRef.current.textContent = `· ${Math.max(1, Math.round(dist))} m`;
+        } else {
+          tourDistRef.current.textContent = '';
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [tourActive, location.isOutdoor, showWelcome, anyModalOpen]);
+
+  // Esc: close active modal or open Pause Menu. M / Tab: checklist. J: field notes.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (showWelcome) return;
@@ -60,55 +89,108 @@ export function Hud() {
       }
 
       if (e.key === 'Escape') {
+        e.preventDefault();
         if (anyModalOpen) {
-          e.preventDefault();
           closeAllModals();
+        } else {
+          if (document.pointerLockElement) {
+            document.exitPointerLock();
+          }
+          openPause('checklist');
         }
         return;
       }
 
       if (e.key === 'm' || e.key === 'M' || e.key === 'Tab') {
         e.preventDefault();
-        if (isMapOpen) closeAllModals();
-        else if (!anyModalOpen) openMap('map');
+        if (isPauseOpen && pauseTab === 'checklist') closeAllModals();
+        else if (!anyModalOpen || isPauseOpen) openPause('checklist');
         return;
       }
 
-      if ((e.key === 'j' || e.key === 'J') && !activeNpcId && !activeMinigameId && !activePosterId) {
+      if (
+        (e.key === 'j' || e.key === 'J') &&
+        !activeNpcId &&
+        !activeMinigameId &&
+        !activePosterId &&
+        !activeCasualId
+      ) {
         e.preventDefault();
-        if (isMapOpen) closeAllModals();
-        else openMap('glossary');
+        if (isPauseOpen && pauseTab === 'glossary') closeAllModals();
+        else openPause('glossary');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showWelcome, anyModalOpen, isMapOpen, activeNpcId, activeMinigameId, activePosterId, openMap, closeAllModals]);
+  }, [
+    showWelcome,
+    anyModalOpen,
+    isPauseOpen,
+    pauseTab,
+    activeNpcId,
+    activeMinigameId,
+    activePosterId,
+    activeCasualId,
+    openPause,
+    closeAllModals,
+  ]);
 
   if (showWelcome) return null;
 
   const totalTasks = ALL_TASKS.length;
   const completedCount = ALL_TASKS.filter((t) => completedTaskIds.includes(t.id)).length;
 
+  const currentTourStopId = UNI_TOUR_STOP_IDS[tourStopIndex];
+  const currentTourLoc = currentTourStopId ? LOCATIONS[currentTourStopId] : null;
+  const isTourComplete = tourPhase === 'complete';
+
   // Outdoors, the tracker lists this campus's buildings; indoors, the room's tasks.
-  const campusBuildings = LOCATION_LIST.filter(
-    (l) => l.campus === location.campus && !l.isOutdoor && l.tasks.length > 0
-  );
+  const campusBuildings = (() => {
+    if (tourActive && currentScene === 'uni-quad') {
+      return UNI_TOUR_STOP_IDS.map((id) => LOCATIONS[id]).filter(Boolean);
+    }
+    return LOCATION_LIST.filter(
+      (l) => l.campus === location.campus && !l.isOutdoor && l.tasks.length > 0
+    );
+  })();
+
   const questRows = location.isOutdoor
-    ? campusBuildings.map((b) => ({
-        id: b.id,
-        label: b.buildingName,
-        done: b.tasks.every((t) => completedTaskIds.includes(t.id)),
-        detail: `${b.tasks.filter((t) => completedTaskIds.includes(t.id)).length}/${b.tasks.length}`,
-      }))
+    ? campusBuildings.map((b) => {
+        const hasTasks = b.tasks.length > 0;
+        const doneCount = b.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
+        const done = hasTasks ? doneCount === b.tasks.length : visitedScenes.includes(b.id);
+        const isCurrentStop =
+          tourActive && !isTourComplete && currentScene === 'uni-quad' && b.id === currentTourStopId;
+        return {
+          id: b.id,
+          label: b.buildingName,
+          done,
+          highlight: isCurrentStop,
+          detail: hasTasks ? `${doneCount}/${b.tasks.length}` : '',
+        };
+      })
     : location.tasks.map((t) => ({
         id: t.id,
         label: t.label,
         done: completedTaskIds.includes(t.id),
+        highlight: false,
         detail: '',
       }));
 
   const areaColor = isUniversity ? 'var(--uni)' : 'var(--cc)';
+
+  // Indoor subtitle for Guided Tour banner
+  const indoorRoomAllDone =
+    !location.isOutdoor &&
+    (location.tasks.length === 0 ||
+      location.tasks.every((t) => completedTaskIds.includes(t.id)));
+  const indoorTourNote =
+    currentScene === currentTourStopId
+      ? indoorRoomAllDone
+        ? 'Room checklist done — step outside to continue'
+        : 'Finish the room checklist, then step outside'
+      : 'Step outside to rejoin the tour';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 select-none">
@@ -127,10 +209,13 @@ export function Hud() {
         </div>
       )}
 
-      {/* Top-left: area + quest tracker */}
+      {/* Top-left: area + calm quest tracker */}
       <div className="absolute left-3 top-3 sm:left-4 sm:top-4 max-w-[19rem]">
         <div className="hud-area" style={{ ['--area-color' as string]: areaColor }}>
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: areaColor }}>
+          <div
+            className="text-[11px] font-extrabold uppercase tracking-[0.16em]"
+            style={{ color: areaColor }}
+          >
             {CAMPUS_NAME[location.campus]}
           </div>
           <div className="font-display g-outline text-xl leading-tight">
@@ -141,14 +226,38 @@ export function Hud() {
         {questRows.length > 0 && (
           <div className="hud-tracker mt-2">
             <div className="g-outline mb-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brass-hi)]">
-              {location.isOutdoor ? 'Places to explore' : 'In this room'}
+              {location.isOutdoor
+                ? tourActive && currentScene === 'uni-quad'
+                  ? 'Guided tour stops'
+                  : 'Places to explore'
+                : 'In this room'}
             </div>
             <div className="flex flex-col gap-1.5">
               {questRows.map((row) => (
-                <div key={row.id} className={`hud-quest-row g-outline ${row.done ? 'done' : ''}`}>
-                  <span className={`hud-diamond ${row.done ? 'done' : ''}`} />
+                <div
+                  key={row.id}
+                  className={`hud-quest-row g-outline ${row.done ? 'done' : ''} ${
+                    row.highlight ? 'text-amber-200' : ''
+                  }`}
+                >
+                  <span
+                    className={`hud-diamond ${row.done ? 'done' : ''}`}
+                    style={
+                      row.highlight && !row.done
+                        ? {
+                            backgroundColor: 'var(--brass)',
+                            borderColor: 'var(--brass-hi)',
+                          }
+                        : undefined
+                    }
+                  />
                   <span>
                     {row.label}
+                    {row.highlight && !row.done && (
+                      <span className="ml-1.5 rounded bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                        Next
+                      </span>
+                    )}
                     {row.detail && !row.done && (
                       <span className="ml-1.5 text-xs opacity-70">{row.detail}</span>
                     )}
@@ -160,16 +269,48 @@ export function Hud() {
         )}
       </div>
 
-      {/* Top-center: compass (outdoors only) */}
-      {location.isOutdoor && (
-        <div className="absolute left-1/2 top-3 -translate-x-1/2 hidden md:block">
-          <Compass />
-        </div>
-      )}
+      {/* Top-center: compass (outdoors) + Guided Tour indicator pill */}
+      <div className="absolute left-1/2 top-3 -translate-x-1/2 flex flex-col items-center gap-1.5">
+        {location.isOutdoor && (
+          <div className="hidden md:block">
+            <Compass />
+          </div>
+        )}
 
-      {/* Top-right: menu buttons */}
-      <div className="pointer-events-auto absolute right-4 top-4 flex items-start gap-4 sm:right-5">
-        <div className="g-outline mr-1 flex items-center gap-1.5 self-center font-display text-xl" title="Tasks completed">
+        {tourActive && !anyModalOpen && (
+          <div className="flex items-center gap-2 rounded-full border border-amber-400/50 bg-[#1d140e]/85 px-3.5 py-1.5 text-xs font-bold text-[#fffaf0] shadow-lg backdrop-blur-xs">
+            <Flag className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+            {isTourComplete ? (
+              <span>
+                <span className="text-amber-200 font-extrabold">Guided Tour</span>
+                <span className="mx-1.5 opacity-50">&middot;</span>
+                <span>All {UNI_TOUR_STOP_IDS.length} Maplewood stops complete!</span>
+              </span>
+            ) : (
+              <span className="flex flex-wrap items-center gap-x-1.5">
+                <span className="text-amber-200 font-extrabold">
+                  Guided Tour &middot; Stop {tourStopIndex + 1}/{UNI_TOUR_STOP_IDS.length}:
+                </span>
+                <span>{currentTourLoc?.buildingName ?? currentTourLoc?.name}</span>
+                {location.isOutdoor ? (
+                  <span ref={tourDistRef} className="font-extrabold text-amber-300" />
+                ) : (
+                  <span className="text-slate-300 font-semibold">
+                    &middot; {indoorTourNote}
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Top-right: star counter, step outside (indoors), and single Pause Menu / Field Notes button */}
+      <div className="pointer-events-auto absolute right-4 top-4 flex items-start gap-3.5 sm:right-5">
+        <div
+          className="g-outline mr-1 flex items-center gap-1.5 self-center font-display text-xl"
+          title="Tasks checked off"
+        >
           <Star className="h-5 w-5 fill-[var(--brass-hi)] text-[var(--brass-lo)]" />
           {completedCount}
           <span className="text-sm opacity-70">/ {totalTasks}</span>
@@ -189,31 +330,19 @@ export function Hud() {
 
         <button
           type="button"
-          onClick={() => openMap('glossary')}
-          className="g-btn g-icon-btn"
-          title="Field Notes (J)"
-          aria-label="Field Notes"
+          onClick={() => openPause('checklist')}
+          className="g-btn g-btn-primary g-icon-btn"
+          title="Pause Menu & Field Notes (Esc)"
+          aria-label="Pause Menu and Field Notes"
         >
           <BookOpen />
-          <span className="g-badge">{unlockedGlossaryIds.length}/{GLOSSARY_TERMS.length}</span>
-          <span className="g-key">J</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => openMap('map')}
-          className="g-btn g-btn-primary g-icon-btn"
-          title="Map & Progress (M)"
-          aria-label="Map and progress"
-        >
-          <MapIcon />
-          <span className="g-key">M</span>
+          <span className="g-key">Esc</span>
         </button>
       </div>
 
       {/* Toast: achievement style */}
       {toastMessage && (
-        <div className="absolute left-1/2 top-20 z-40 -translate-x-1/2">
+        <div className="absolute left-1/2 top-24 z-40 -translate-x-1/2">
           <div className="g-panel hud-toast">
             <span className="hud-toast-icon">
               <Star className="h-5 w-5 fill-current" />
@@ -222,7 +351,9 @@ export function Hud() {
               <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brass-hi)]">
                 Progress
               </span>
-              <span className="font-display text-lg">{toastMessage.replace(/^✓\s*/, '')}</span>
+              <span className="font-display text-lg">
+                {toastMessage.replace(/^✓\s*/, '')}
+              </span>
             </div>
           </div>
         </div>
@@ -265,7 +396,10 @@ export function Hud() {
       {/* Bottom-left: controls */}
       <div className="g-outline absolute bottom-4 left-4 hidden flex-col gap-1.5 text-xs font-bold sm:flex">
         <div className="flex items-center gap-1">
-          <span className="g-key">W</span><span className="g-key">A</span><span className="g-key">S</span><span className="g-key">D</span>
+          <span className="g-key">W</span>
+          <span className="g-key">A</span>
+          <span className="g-key">S</span>
+          <span className="g-key">D</span>
           <span className="ml-1.5">Walk</span>
           <span className="g-key ml-2">Shift</span>
           <span className="ml-0.5">Run</span>
@@ -278,12 +412,10 @@ export function Hud() {
           <span className="g-key">E</span>
           <span>Use</span>
         </div>
-        {locked && (
-          <div className="flex items-center gap-1.5">
-            <span className="g-key">Esc</span>
-            <span>Free the mouse</span>
-          </div>
-        )}
+        <div className="flex items-center gap-1.5">
+          <span className="g-key">Esc</span>
+          <span>Pause / Notes</span>
+        </div>
       </div>
     </div>
   );

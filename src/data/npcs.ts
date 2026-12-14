@@ -331,4 +331,99 @@ export const NPCS: Record<string, NpcData> = {
       },
     ],
   },
+
+  rosa: {
+    id: 'rosa',
+    name: 'Rosa Delgado',
+    title: 'Financial Aid & Scholarships Counselor',
+    roleBadge: 'Scholarships',
+    campus: 'university',
+    sceneId: 'uni-student-center',
+    introGreeting:
+      "Hola! Welcome to the Financial Aid & Scholarships desk — I'm Rosa. A lot of students look at college prices online and think, 'No way can my family afford that!' My favorite part of my job is showing you all the free money and smart options that make college way more affordable than the price tag looks.",
+    outfitColor: '#0d9488',
+    pantsColor: '#1e293b',
+    hairColor: '#27170d',
+    skinColor: '#d49a72',
+    accentColor: '#ccfbf1',
+    hasGlasses: true,
+    unlocksGlossary: ['scholarship', 'fafsa', 'work-study', 'grant'],
+    qa: [
+      {
+        id: 'rosa-how-scholarships-work',
+        question: 'How do scholarships actually work — do you have to be a straight-A genius?',
+        answer:
+          "Not at all! A scholarship is free money for college that you NEVER have to pay back. Some are 'merit' scholarships for grades, sports, music, or leadership, while others are based on financial need, your major, being first-generation, or writing a short essay. Even local clubs, libraries, and neighborhood businesses give out scholarships — and smaller local ones have way less competition!",
+        unlocksGlossary: ['scholarship'],
+      },
+      {
+        id: 'rosa-aid-types',
+        question: "What's the difference between grants, scholarships, work-study, and loans?",
+        answer:
+          "Think of it in two buckets: FREE money vs. BORROWED money. Grants (like federal Pell Grants) and Scholarships are 100% free money you never repay! Work-Study is a flexible part-time campus job — like working at the library or coffee bar — that pays you while fitting around your classes. Loans are borrowed money you DO have to pay back later with interest, so we always look for free grants and scholarships first!",
+        unlocksGlossary: ['grant', 'scholarship', 'work-study'],
+      },
+      {
+        id: 'rosa-what-is-fafsa',
+        question: 'What is the FAFSA everyone talks about?',
+        answer:
+          "FAFSA stands for 'Free Application for Federal Student Aid.' It's a free form students and families fill out during senior year of high school (and each year of college). That one form unlocks federal Pell Grants, state grants, work-study jobs, and tons of university scholarships. Even if you think you won't qualify, ALWAYS fill it out — it's literally the golden key to college aid!",
+        unlocksGlossary: ['fafsa', 'grant'],
+      },
+      {
+        id: 'rosa-sticker-vs-net',
+        question: 'Why do people say "sticker price" is different from what you actually pay?',
+        answer:
+          "The 'sticker price' is the full list cost you see on a college website — kind of like the price tag on a car before any discounts. Your 'net price' is what you actually pay AFTER subtracting grants and scholarships! For many families, the net price is less than half the sticker price — and combining scholarships with the 2+2 community college transfer path can save tens of thousands of dollars.",
+        unlocksGlossary: ['scholarship', 'transfer'],
+      },
+    ],
+  },
+
+  'coach-alvarez': {
+    id: 'coach-alvarez',
+    name: 'Coach Jordan Alvarez',
+    title: 'Athletics & Campus Rec Director',
+    roleBadge: 'Coach & Rec',
+    campus: 'university',
+    sceneId: 'uni-rec-center',
+    introGreeting:
+      "Hey, welcome to Maplewood Rec Center! I'm Coach Alvarez. Whether you dream of playing under stadium lights or you've never touched a basketball in your life, college sports and campus recreation have a spot for YOU. Let's talk about how athletics and wellness work on campus!",
+    outfitColor: '#dc2626',
+    pantsColor: '#1e293b',
+    hairColor: '#1c1917',
+    skinColor: '#c68652',
+    accentColor: '#fee2e2',
+    unlocksGlossary: ['intramurals', 'scholarship', 'major'],
+    qa: [
+      {
+        id: 'alvarez-varsity-club-intra',
+        question: "What's the difference between Varsity, Club, and Intramural sports?",
+        answer:
+          "College sports have three awesome levels! Varsity (like NCAA teams) is the highest level — athletes compete against other universities and travel to away games. Club sports are student-run teams that still travel and compete, just with a lighter schedule. And Intramurals are fun, laid-back leagues right here on campus where ANYONE can play — basketball, soccer, volleyball, even ultimate frisbee or esports — no tryouts needed!",
+        unlocksGlossary: ['intramurals'],
+      },
+      {
+        id: 'alvarez-scholarships-balance',
+        question: 'How do athletic scholarships work — and how do athletes keep up with classes?',
+        answer:
+          "Varsity athletes at many universities can earn partial or full athletic scholarships that help pay for tuition, housing, and books. But remember the word 'student-athlete' — student comes first! Athletes still choose a real major, get free academic tutoring, and work with advisors to balance morning practice with labs and exams.",
+        unlocksGlossary: ['scholarship', 'major'],
+      },
+      {
+        id: 'alvarez-inside-rec',
+        question: "What's inside a college Rec Center if I'm not on a team?",
+        answer:
+          "Your student ID is usually your all-access pass! Most university rec centers have basketball courts, weight rooms, indoor tracks, yoga or dance classes, climbing walls, and free pickup games. It's honestly one of the easiest places on campus to de-stress after a tough exam and make friends from totally different majors!",
+        unlocksGlossary: ['intramurals'],
+      },
+      {
+        id: 'alvarez-sports-careers',
+        question: 'Can you actually study sports and turn it into a career?',
+        answer:
+          "100% yes! Even if you never go pro, the sports world needs tons of college-trained pros. You can major in Kinesiology (the science of human movement), Athletic Training, Physical Therapy, Sports Management, or Sports Broadcast Journalism — working with pro teams, hospitals, schools, or fitness tech companies!",
+        unlocksGlossary: ['major', 'bachelors'],
+      },
+    ],
+  },
 };

@@ -4,11 +4,15 @@ import * as THREE from 'three';
 
 const BRICK_NORMAL_SCALE = new THREE.Vector2(0.85, 0.85);
 import { LOCATIONS } from '../data/campuses';
+import { BULLETIN_BOARD_ID, CASUAL_STUDENTS } from '../data/casualStudents';
+import { TOUR_START_POS } from '../data/tour';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
 import { WorldSign } from '../ui/WorldSign';
+import { CampusLife } from './CampusLife';
 import { NearHtml } from './cc/NearHtml';
 import { GlbProp } from './GlbProp';
+import { GuidedTourGroup } from './GuidedTourGroup';
 import {
   PlayerController,
   type InteractableTarget,
@@ -22,7 +26,7 @@ import {
   UNI_EXTRA_OBSTACLES,
   UniGrounds,
 } from './uni/UniGrounds';
-import { LIBRARY, STUDENT_CENTER, WALL } from './uni/layout';
+import { LIBRARY, REC_CENTER, STUDENT_CENTER, WALL } from './uni/layout';
 
 interface BrickBuildingProps {
   sceneId: SceneId;
@@ -354,6 +358,9 @@ function UniversityBuilding({
 
 export function UniversityQuad() {
   const travelTo = useGameStore((s) => s.travelTo);
+  const openCasual = useGameStore((s) => s.openCasual);
+  const tourActive = useGameStore((s) => s.tourActive);
+  const startTour = useGameStore((s) => s.startTour);
   const [shuttleHovered, setShuttleHovered] = useState(false);
 
   const pathTexMain = useRepeatingTexture('./textures/path.jpg', [2, 14]);
@@ -410,6 +417,14 @@ export function UniversityQuad() {
         action: () => travelTo('uni-engineering'),
       },
       {
+        id: 'door-uni-rec-center',
+        position: [35.5, 0, 30.5],
+        radius: 3.4,
+        label: 'Enter Recreation & Athletics Center',
+        sublabel: 'Sports, Fitness & Intramurals',
+        action: () => travelTo('uni-rec-center'),
+      },
+      {
         id: 'shuttle-to-cc',
         position: [-9.5, 0, WALL.maxZ + 3.6],
         radius: 4.6,
@@ -417,8 +432,36 @@ export function UniversityQuad() {
         sublabel: 'Travel to Harborview Community College',
         action: () => travelTo('cc-courtyard'),
       },
+      {
+        id: 'uni-noticeboard',
+        position: [-4.8, 0, 44.5],
+        radius: 2.6,
+        label: 'Read Campus Noticeboard',
+        sublabel: 'Clubs, Events & Student Flyers',
+        action: () => openCasual(BULLETIN_BOARD_ID),
+      },
+      ...(!tourActive
+        ? [
+            {
+              id: 'tour-guide-sam',
+              position: TOUR_START_POS,
+              radius: 3.2,
+              label: 'Join Guided Campus Tour',
+              sublabel: 'Walk with Sam & the tour group',
+              action: () => startTour(false),
+            },
+          ]
+        : []),
+      ...CASUAL_STUDENTS.filter((s) => s.campus === 'university').map((s) => ({
+        id: `casual-${s.id}`,
+        position: s.position,
+        radius: 2.6,
+        label: `Chat with ${s.name}`,
+        sublabel: s.majorOrYear,
+        action: () => openCasual(s.id),
+      })),
     ],
-    [travelTo]
+    [travelTo, openCasual, tourActive, startTour]
   );
 
   const obstacles = useMemo<ObstacleBox[]>(
@@ -551,6 +594,20 @@ export function UniversityQuad() {
         accentColor="#2563eb"
         subtitle="Structural Engineering Lab"
       />
+      <UniversityBuilding
+        sceneId="uni-rec-center"
+        position={[REC_CENTER.x, 0, REC_CENTER.z]}
+        rotationY={-Math.PI / 2}
+        width={REC_CENTER.w}
+        depth={REC_CENTER.d}
+        height={REC_CENTER.h}
+        accentColor="#dc2626"
+        subtitle="Sports, Fitness & Intramurals"
+      />
+
+      {/* Guided Tour Group (Sam + 3 prospective students) & Ambient Campus Life */}
+      <GuidedTourGroup />
+      <CampusLife campus="university" />
 
       {/* Campus Shuttle Stop — parked in the Front Road pull-out bay outside the Main Gate */}
       <group
