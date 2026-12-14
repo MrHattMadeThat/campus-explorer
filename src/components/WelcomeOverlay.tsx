@@ -74,12 +74,8 @@ export function WelcomeOverlay() {
             </div>
           </div>
 
-          {/* Harborview Community College Card */}
-          <button
-            type="button"
-            onClick={() => dismissWelcome('cc-courtyard', false)}
-            className="title-card title-card-cc"
-          >
+          {/* Harborview Community College Card: Guided Tour or Free Explore */}
+          <div className="title-card title-card-cc !cursor-default">
             <span className="crest" aria-hidden="true">
               ⚓
             </span>
@@ -93,14 +89,28 @@ export function WelcomeOverlay() {
               Harborview
             </span>
             <span className="mt-2 text-sm font-bold opacity-95">
-              Transfer Center, Nursing Lab and Trades Workshop
+              Transfer Center, Nursing &amp; Health, Trades &amp; Tech
             </span>
-            <span className="mt-auto pt-4">
-              <span className="inline-flex items-center gap-2 self-start rounded-md bg-black/25 px-3 py-1.5 font-display text-base">
-                Start here ▸
-              </span>
-            </span>
-          </button>
+            <div className="mt-4 flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => dismissWelcome('cc-courtyard', true)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#ffe08a] px-3.5 py-1.5 font-display text-sm sm:text-base text-[#2a1a08] shadow-[0_2px_0_rgba(0,0,0,0.35)] transition-transform hover:brightness-105 active:translate-y-0.5 cursor-pointer"
+              >
+                Guided Tour ▸
+                <span className="rounded bg-[#2a1a08]/15 px-1.5 py-0.5 font-sans text-[10px] font-extrabold uppercase tracking-wider">
+                  Recommended
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => dismissWelcome('cc-courtyard', false)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-black/25 px-3 py-1.5 font-display text-sm sm:text-base text-[#fffaf0] transition-colors hover:bg-black/35 active:translate-y-0.5 cursor-pointer"
+              >
+                Free Explore
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="g-outline mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-bold">

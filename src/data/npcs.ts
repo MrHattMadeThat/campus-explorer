@@ -15,6 +15,7 @@ export const NPCS: Record<string, NpcData> = {
     hairColor: '#18181b',
     skinColor: '#f3cfb3',
     accentColor: '#fef3c7',
+    castModel: 'char_pilot',
     unlocksGlossary: ['bachelors', 'major'],
     qa: [
       {
@@ -63,6 +64,7 @@ export const NPCS: Record<string, NpcData> = {
     skinColor: '#f5d0b5',
     accentColor: '#ede9fe',
     hasGlasses: true,
+    castModel: 'ped_elder_a',
     unlocksGlossary: ['phd', 'researcher'],
     qa: [
       {
@@ -111,6 +113,7 @@ export const NPCS: Record<string, NpcData> = {
     skinColor: '#7c4a2d',
     accentColor: '#10b981',
     hasGlasses: true,
+    castModel: 'ped_adult_b',
     unlocksGlossary: ['phd', 'researcher'],
     qa: [
       {
@@ -158,6 +161,7 @@ export const NPCS: Record<string, NpcData> = {
     hairColor: '#0f172a',
     skinColor: '#b97a56',
     accentColor: '#dbeafe',
+    castModel: 'ped_adult_a',
     unlocksGlossary: ['phd', 'researcher'],
     qa: [
       {
@@ -205,6 +209,7 @@ export const NPCS: Record<string, NpcData> = {
     hairColor: '#27170d',
     skinColor: '#d9a077',
     accentColor: '#cffafe',
+    castModel: 'ped_adult_c',
     unlocksGlossary: ['associates', 'certificate', 'transfer'],
     qa: [
       {
@@ -252,6 +257,7 @@ export const NPCS: Record<string, NpcData> = {
     hairColor: '#1f2937',
     skinColor: '#8d5524',
     accentColor: '#fecdd3',
+    castModel: 'ped_adult_a',
     unlocksGlossary: ['associates', 'cte'],
     qa: [
       {
@@ -299,6 +305,7 @@ export const NPCS: Record<string, NpcData> = {
     hairColor: '#18181b',
     skinColor: '#c68652',
     accentColor: '#fed7aa',
+    castModel: 'ped_elder_b',
     unlocksGlossary: ['certificate', 'cte'],
     qa: [
       {
@@ -347,6 +354,7 @@ export const NPCS: Record<string, NpcData> = {
     skinColor: '#d49a72',
     accentColor: '#ccfbf1',
     hasGlasses: true,
+    castModel: 'ped_adult_c',
     unlocksGlossary: ['scholarship', 'fafsa', 'work-study', 'grant'],
     qa: [
       {
@@ -394,6 +402,7 @@ export const NPCS: Record<string, NpcData> = {
     hairColor: '#1c1917',
     skinColor: '#c68652',
     accentColor: '#fee2e2',
+    castModel: 'ped_adult_b',
     unlocksGlossary: ['intramurals', 'scholarship', 'major'],
     qa: [
       {
@@ -423,6 +432,298 @@ export const NPCS: Record<string, NpcData> = {
         answer:
           "100% yes! Even if you never go pro, the sports world needs tons of college-trained pros. You can major in Kinesiology (the science of human movement), Athletic Training, Physical Therapy, Sports Management, or Sports Broadcast Journalism — working with pro teams, hospitals, schools, or fitness tech companies!",
         unlocksGlossary: ['major', 'bachelors'],
+      },
+    ],
+  },
+
+  nadia: {
+    id: 'nadia',
+    name: 'Nadia Osei',
+    title: 'Student Clubs & Study Abroad Coordinator',
+    roleBadge: 'Clubs & Abroad',
+    campus: 'university',
+    sceneId: 'uni-clubs',
+    introGreeting:
+      "Hey, welcome to the Clubs & Study Abroad Lounge! I'm Nadia. College isn't just lectures and textbooks — some of your best memories, friendships, and career breakthroughs happen in student clubs, paid internships, and even studying in another country!",
+    outfitColor: '#f59e0b',
+    pantsColor: '#1e293b',
+    hairColor: '#18181b',
+    skinColor: '#7c4a2d',
+    accentColor: '#fef3c7',
+    castModel: 'ped_adult_c',
+    unlocksGlossary: ['study-abroad', 'internship', 'scholarship'],
+    qa: [
+      {
+        id: 'nadia-clubs',
+        question: 'How do students make friends and join clubs in college?',
+        answer:
+          "During the first week of college, we host a giant Club Fair on the Quad with over 100 student-run clubs! There's everything from Robotics, Anime, and Chess to First-Gen Student Alliance, Outdoor Hiking, and Baking Club. Showing up to a club meeting is honestly the easiest way to find your people — and if a club doesn't exist yet, you can start your own with just 3 friends!",
+        unlocksGlossary: ['intramurals'],
+      },
+      {
+        id: 'nadia-study-abroad',
+        question: 'What is Study Abroad — can regular students really study in another country?',
+        answer:
+          "YES! Study Abroad means you take real college classes for a summer or a full semester in another country — like Japan, Spain, Ghana, or Costa Rica — and all those credits count right toward your degree! You don't even have to speak another language first, because tons of partner universities teach classes in English.",
+        unlocksGlossary: ['study-abroad'],
+      },
+      {
+        id: 'nadia-abroad-cost',
+        question: 'Isn\'t studying abroad super expensive?',
+        answer:
+          "That's the #1 myth I bust every day! Your regular financial aid and Pell Grants usually travel WITH you, and there are special scholarships — like the Benjamin A. Gilman Scholarship — made specifically for first-gen and Pell-eligible students to cover flights and housing. Many students pay about the same as a normal semester on campus!",
+        unlocksGlossary: ['study-abroad', 'scholarship', 'grant'],
+      },
+      {
+        id: 'nadia-internships',
+        question: 'How do internships work while you\'re still in college?',
+        answer:
+          "An internship is a short-term real-world job — usually over the summer or part-time during the semester — where you test-drive a career at a hospital, tech company, museum, or studio. Lots of internships are PAID, some even count for college credit, and many students get full-time job offers from their internship before they even graduate!",
+        unlocksGlossary: ['internship', 'work-study'],
+      },
+    ],
+  },
+
+  'dr-kim': {
+    id: 'dr-kim',
+    name: 'Dr. Daniel Kim',
+    title: 'Professor of History & Digital Media',
+    roleBadge: 'University PhD',
+    campus: 'university',
+    sceneId: 'uni-history',
+    introGreeting:
+      "Welcome to the History & Media Arts Studio! I'm Dr. Kim — I earned my PhD in History, and now I team up with filmmakers, museum curators, and game designers to turn real historical detective work into stories people can watch and explore.",
+    outfitColor: '#b45309',
+    pantsColor: '#1e293b',
+    hairColor: '#111827',
+    skinColor: '#e8be9e',
+    accentColor: '#fef3c7',
+    hasGlasses: true,
+    castModel: 'ped_adult_b',
+    unlocksGlossary: ['phd', 'researcher', 'major'],
+    qa: [
+      {
+        id: 'kim-primary-sources',
+        question: 'Is college History just memorizing dates from a textbook?',
+        answer:
+          "Not even close! College historians are more like detectives. Instead of memorizing dates, we examine 'primary sources' — original letters, old newspapers, photographs, maps, and oral interviews — to figure out WHY events happened and whose voices got left out of the story.",
+        unlocksGlossary: ['researcher'],
+      },
+      {
+        id: 'kim-media-arts',
+        question: 'How do History and Digital Media Arts connect?',
+        answer:
+          "Every great documentary, podcast, museum exhibit, and historical video game starts with research and storytelling! In this studio, students pair historical investigation with video editing, 3D digital archives, and graphic design so they can share true stories with huge audiences.",
+        unlocksGlossary: ['major', 'bachelors'],
+      },
+      {
+        id: 'kim-careers',
+        question: 'What kinds of cool careers can you get in History, Museums, or Media?',
+        answer:
+          "So many! Our graduates become documentary filmmakers, museum exhibit designers, video game narrative writers, journalists, archivists, UX researchers, teachers, and lawyers. Anytime a team needs someone who can research deeply and tell a compelling story, Humanities majors shine.",
+        unlocksGlossary: ['internship', 'major'],
+      },
+      {
+        id: 'kim-internships',
+        question: 'Can students work on real films or museum exhibits before graduating?',
+        answer:
+          "Absolutely! Students here do paid internships at local history museums, public radio stations, and indie game studios — and many even travel on Study Abroad trips to study archives and film sites in person. You graduate with a real portfolio of projects you built yourself!",
+        unlocksGlossary: ['internship', 'study-abroad'],
+      },
+    ],
+  },
+
+  'dr-patel': {
+    id: 'dr-patel',
+    name: 'Dr. Ananya Patel',
+    title: 'Professor of Environmental Chemistry',
+    roleBadge: 'University PhD',
+    campus: 'university',
+    sceneId: 'uni-chemistry',
+    introGreeting:
+      "Hi there! Grab a pair of goggles — I'm Dr. Patel, an Environmental Chemist. My PhD research focuses on testing local rivers for clean drinking water and designing safer, longer-lasting batteries for clean energy!",
+    outfitColor: '#0d9488',
+    pantsColor: '#1e293b',
+    hairColor: '#18181b',
+    skinColor: '#b97a56',
+    accentColor: '#ccfbf1',
+    hasGlasses: true,
+    castModel: 'ped_adult_a',
+    unlocksGlossary: ['lab-credits', 'stem', 'researcher'],
+    qa: [
+      {
+        id: 'patel-what-chemists-do',
+        question: 'What do chemists and earth scientists actually work on in the real world?',
+        answer:
+          "Everything you touch is made of chemistry! Chemists and earth scientists test neighborhood drinking water, invent next-generation EV batteries, develop biodegradable plastics, track air quality and climate shifts, and even formulate new medicines and foods.",
+        unlocksGlossary: ['stem'],
+      },
+      {
+        id: 'patel-lab-credits',
+        question: 'What are "lab credits" in college science classes?',
+        answer:
+          "In college STEM classes, you don't just sit in a lecture listening to slides — you also sign up for a weekly hands-on lab section! Those 'lab credits' mean you spend 2 to 3 hours a week mixing solutions, running sensors, testing water samples, and proving the science yourself.",
+        unlocksGlossary: ['lab-credits', 'syllabus'],
+      },
+      {
+        id: 'patel-undergrad-research',
+        question: 'Can regular college students help in a real research lab?',
+        answer:
+          "Yes — even as a sophomore! My lab hires undergraduates using research grants so they get paid to test real river samples alongside my graduate students. Some undergrads even get their names published on real scientific papers before they finish their Bachelor's degree!",
+        unlocksGlossary: ['researcher', 'grant', 'grad-student'],
+      },
+      {
+        id: 'patel-careers',
+        question: 'What careers can a Chemistry or Earth Science degree lead to?',
+        answer:
+          "Graduates become environmental scientists, battery and clean-energy engineers, pharmacists, forensic lab analysts, climate researchers, and water-quality specialists. And remember — you can start with your first two years of chemistry at a community college and transfer right in!",
+        unlocksGlossary: ['stem', 'bachelors', 'transfer'],
+      },
+    ],
+  },
+
+  'dr-chen': {
+    id: 'dr-chen',
+    name: 'Dr. Kevin Chen',
+    title: 'Professor of Computer Science & Robotics',
+    roleBadge: 'University PhD',
+    campus: 'university',
+    sceneId: 'uni-cs',
+    introGreeting:
+      "Welcome to the CS & Robotics Lab! I'm Dr. Chen. My research team builds autonomous robots that help inspect bridges and deliver medical supplies — and yes, we debug a LOT of code every single day!",
+    outfitColor: '#4f46e5',
+    pantsColor: '#1f2937',
+    hairColor: '#111827',
+    skinColor: '#f3cfb3',
+    accentColor: '#e0e7ff',
+    hasGlasses: true,
+    castModel: 'ped_adult_b',
+    unlocksGlossary: ['stem', 'internship', 'lab-credits'],
+    qa: [
+      {
+        id: 'chen-zero-coding',
+        question: 'Do I already need to know how to code before studying Computer Science?',
+        answer:
+          "Nope — ZERO coding experience required! Our intro CS classes start from the very beginning, teaching you how to break big problems into step-by-step instructions. Some of our strongest seniors and robotics captains wrote their very first line of code during their first week of college!",
+        unlocksGlossary: ['stem', 'office-hours'],
+      },
+      {
+        id: 'chen-ai-robotics',
+        question: 'What do students actually build in CS and Robotics?',
+        answer:
+          "Way more than just websites! Students code autonomous rovers, train AI models to spot wildfires or assist doctors, build accessible mobile apps, design 3D video game engines, and earn hands-on lab credits testing sensors and microcontrollers right here on these benches.",
+        unlocksGlossary: ['lab-credits', 'stem'],
+      },
+      {
+        id: 'chen-teamwork',
+        question: 'Is coding a lonely job where you sit in a dark room by yourself?',
+        answer:
+          "Total stereotype — modern software and robotics are huge team sports! Engineers brainstorm on whiteboards, pair-program together, review each other's code, and team up with artists, psychologists, and doctors to build tech that actually helps people.",
+        unlocksGlossary: ['major'],
+      },
+      {
+        id: 'chen-internships',
+        question: 'How do CS students land tech internships and careers?',
+        answer:
+          "Most CS majors do paid summer internships after their sophomore or junior year — working on real apps, cloud systems, or robotics teams while earning great pay. And you can start your CS journey at a community college, transfer via 2+2, and graduate ready for top tech careers!",
+        unlocksGlossary: ['internship', 'bachelors', 'transfer'],
+      },
+    ],
+  },
+
+  'paramedic-luis': {
+    id: 'paramedic-luis',
+    name: 'Luis Mendoza, NRP',
+    title: 'EMT & Allied Health Instructor',
+    roleBadge: 'EMT & Health',
+    campus: 'community-college',
+    sceneId: 'cc-allied-health',
+    introGreeting:
+      "Hey, welcome to the Allied Health & EMT Bay! I'm Luis — I'm a Nationally Registered Paramedic (NRP) who spent 10 years running 911 ambulance calls before teaching here at Harborview. Healthcare needs way more heroes than just doctors and nurses!",
+    outfitColor: '#be123c',
+    pantsColor: '#1e293b',
+    hairColor: '#18181b',
+    skinColor: '#c68652',
+    accentColor: '#ffe4e6',
+    castModel: 'ped_adult_a',
+    unlocksGlossary: ['allied-health', 'certificate', 'cte'],
+    qa: [
+      {
+        id: 'luis-what-is-allied-health',
+        question: 'What is "Allied Health" — what careers are in it?',
+        answer:
+          "Allied Health covers all the essential medical pros who work alongside doctors and nurses to keep patients safe and healthy! That includes EMTs and Paramedics, Dental Hygienists, X-Ray and Ultrasound Techs, Respiratory Therapists, and Physical Therapist Assistants — almost all trained right at a community college!",
+        unlocksGlossary: ['allied-health', 'cte'],
+      },
+      {
+        id: 'luis-emt-fast',
+        question: 'How fast can someone actually become an EMT?',
+        answer:
+          "You can earn your EMT Career Certificate in just ONE semester — about 4 to 5 months! After passing your certification exam, you can start working on an ambulance, in a hospital ER, or on a fire-rescue crew right away. From there, many students come back for a 2-year Paramedic Associate's degree.",
+        unlocksGlossary: ['certificate', 'associates'],
+      },
+      {
+        id: 'luis-clinicals',
+        question: 'What are hands-on clinicals like in this program?',
+        answer:
+          "We don't just read from slides! First you practice splinting, CPR, airway care, and ambulance teamwork right here in this training bay. Then you go on real ride-alongs with local paramedics and shadow hospital imaging or dental teams so you graduate 100% confident on day one.",
+        unlocksGlossary: ['allied-health', 'cte'],
+      },
+      {
+        id: 'luis-imaging-dental',
+        question: 'What if I love healthcare, but emergencies aren\'t my vibe?',
+        answer:
+          "Awesome — Allied Health has a fit for every personality! If you like calm, high-tech work, Ultrasound and X-Ray Techs use advanced scanners to look inside the body. If you love helping people smile, Dental Hygienists earn great pay on steady daytime schedules — all in about 2 years!",
+        unlocksGlossary: ['allied-health', 'associates'],
+      },
+    ],
+  },
+
+  'inst-tanya': {
+    id: 'inst-tanya',
+    name: 'Tanya Kowalski',
+    title: 'IT & Cybersecurity Instructor',
+    roleBadge: 'IT & Cyber',
+    campus: 'community-college',
+    sceneId: 'cc-cyber',
+    introGreeting:
+      "Welcome to the IT & Cybersecurity Operations Lab! I'm Tanya Kowalski. Before teaching at Harborview, I spent 14 years defending hospital networks and school districts from cyberattacks. You do NOT need 4 years of university tuition to launch an awesome tech career!",
+    outfitColor: '#0369a1',
+    pantsColor: '#1e293b',
+    hairColor: '#6b7280',
+    skinColor: '#f5d0b5',
+    accentColor: '#e0f2fe',
+    hasGlasses: true,
+    castModel: 'ped_elder_a',
+    unlocksGlossary: ['industry-cert', 'certificate', 'cte'],
+    qa: [
+      {
+        id: 'tanya-ethical-hacking',
+        question: 'Wait — do you really teach "ethical hacking" here?',
+        answer:
+          "Yes! Ethical hackers (also called 'white-hat hackers') are the good guys hired by hospitals, banks, and schools to test their own systems and find weak spots BEFORE criminals do. In our safe practice lab, students learn how attacks work so they can lock down networks and stop ransomware cold!",
+        unlocksGlossary: ['cte'],
+      },
+      {
+        id: 'tanya-industry-certs',
+        question: 'What are industry certifications like CompTIA A+ or Network+?',
+        answer:
+          "An industry certification is a nationally recognized tech badge — like CompTIA A+, Network+, or Security+ — that proves to any employer in the country that you have real hands-on skills. Our classes prepare you straight for those exams, and Harborview even helps cover exam vouchers!",
+        unlocksGlossary: ['industry-cert', 'certificate'],
+      },
+      {
+        id: 'tanya-fast-path',
+        question: 'How fast can I get hired in IT or Cybersecurity from a community college?',
+        answer:
+          "Many students land their first paid IT Support or Help Desk job in under 1 year after earning a Career Certificate and their first CompTIA cert! From there, you can finish a 2-year Cybersecurity Associate's degree, step up into Security Operations, or even transfer to a 4-year university later.",
+        unlocksGlossary: ['certificate', 'associates', 'transfer'],
+      },
+      {
+        id: 'tanya-protect-community',
+        question: 'Who actually hires Cybersecurity and IT graduates?',
+        answer:
+          "Literally everyone! Local hospitals need networks up 24/7 for patient care, school districts protect student data, power grids defend against outages, and small businesses need cloud support. Many of our students start with paid local IT internships right in their second semester!",
+        unlocksGlossary: ['internship', 'industry-cert'],
       },
     ],
   },

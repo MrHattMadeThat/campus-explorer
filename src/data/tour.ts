@@ -13,6 +13,9 @@ export interface TourStopInfo {
 
 export const TOUR_START_POS: [number, number, number] = [2.2, 0, 52.5];
 
+export const UNI_TOUR_OPENING_SPIEL =
+  "Hey there, glad you made it off the shuttle! I'm Sam, a senior here at Maplewood University, and these folks are on today's campus tour with you. We'll walk together from the Student Center all the way to the Rec Center — at each building I'll introduce the space, you can head inside to meet the professors and try the labs, and we'll wait right outside for you. Ready to roll?";
+
 export const TOUR_STOPS: TourStopInfo[] = [
   {
     sceneId: 'uni-student-center',

@@ -3,15 +3,21 @@ export type CampusId = 'university' | 'community-college';
 export type SceneId =
   | 'uni-quad'
   | 'uni-student-center'
+  | 'uni-clubs'
   | 'uni-library'
   | 'uni-philosophy'
+  | 'uni-history'
   | 'uni-biology'
+  | 'uni-chemistry'
   | 'uni-engineering'
+  | 'uni-cs'
   | 'uni-rec-center'
   | 'cc-courtyard'
   | 'cc-student-center'
   | 'cc-nursing'
-  | 'cc-trades';
+  | 'cc-allied-health'
+  | 'cc-trades'
+  | 'cc-cyber';
 
 export type DisciplineGroup =
   | 'Orientation'
@@ -22,13 +28,15 @@ export type DisciplineGroup =
 
 export type TourPhase =
   | 'idle'
+  | 'meet-guide'
+  | 'opening'
   | 'walking'
   | 'arrived'
   | 'inside'
   | 'post-exit'
   | 'complete';
 
-export type PauseTab = 'checklist' | 'glossary' | 'controls';
+export type PauseTab = 'checklist' | 'map' | 'glossary' | 'controls';
 
 export type TaskType = 'talk' | 'poster' | 'activity';
 
@@ -57,6 +65,10 @@ export interface LocationInfo {
   disciplineGroup: DisciplineGroup;
   description: string;
   isOutdoor?: boolean;
+  /** If this room is a secondary wing inside a parent building (e.g. uni-history inside uni-philosophy's Humanities Hall). */
+  parentBuildingId?: SceneId;
+  /** Connected interior wing rooms accessible via interior hallway doors from this room. */
+  connectedRooms?: SceneId[];
   color: string;
   icon: string;
   npcId?: string;
@@ -92,6 +104,8 @@ export interface NpcData {
   skinColor: string;
   accentColor: string;
   hasGlasses?: boolean;
+  /** Optional stylized cast model ID from public/models/cast/ (e.g. 'ped_adult_a', 'ped_elder_a', 'char_pilot'). */
+  castModel?: string;
   qa: DialogueQA[];
   unlocksGlossary?: string[];
 }

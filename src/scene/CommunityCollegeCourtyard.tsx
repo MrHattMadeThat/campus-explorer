@@ -4,10 +4,12 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LOCATIONS } from '../data/campuses';
 import { CASUAL_STUDENTS } from '../data/casualStudents';
+import { CC_TOUR_START_POS } from '../data/ccTour';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
 import { WorldSign } from '../ui/WorldSign';
 import { CampusLife } from './CampusLife';
+import { CcGuidedTourGroup } from './CcGuidedTourGroup';
 import { Harbour } from './cc/Harbour';
 import { NearHtml } from './cc/NearHtml';
 import { Scenery, SCENERY_OBSTACLES } from './cc/Scenery';
@@ -49,8 +51,8 @@ function CommunityCollegeBuilding({
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
   const [hovered, setHovered] = useState(false);
 
-  const wallTex = useRepeatingTexture('./textures/cc-wall.jpg', [3, 2]);
-  const wallNormal = useRepeatingTexture('./textures/cc-wall-normal.jpg', [3, 2], true);
+  const wallTex = useRepeatingTexture('./textures/cc-wall.jpg', [3.8, 2.4]);
+  const wallNormal = useRepeatingTexture('./textures/cc-wall-normal.jpg', [3.8, 2.4], true);
   const loc = LOCATIONS[sceneId];
 
   const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
@@ -64,6 +66,17 @@ function CommunityCollegeBuilding({
   }, [hovered]);
 
   const frontZ = depth / 2;
+  const sideX = width / 2;
+
+  // Dynamic modern glazing dimensions scaled to width, depth & height
+  const frontWinX = width * 0.32;
+  const frontWinW = Math.min(3.8, Math.max(2.4, width * 0.24));
+  const lowerWinH = Math.min(3.0, height * 0.45);
+  const lowerWinY = 0.55 + lowerWinH / 2;
+  const upperWinH = Math.min(1.55, height * 0.24);
+  const upperWinY = height * 0.77;
+  const sideWinZ = depth * 0.25;
+  const sideWinW = Math.min(3.0, depth * 0.3);
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -79,14 +92,14 @@ function CommunityCollegeBuilding({
       </mesh>
 
       {/* Flat architectural cantilevered roof overhang */}
-      <mesh position={[0, height + 0.22, 0.45]} castShadow receiveShadow>
-        <boxGeometry args={[width + 1.2, 0.44, depth + 1.5]} />
+      <mesh position={[0, height + 0.24, 0.48]} castShadow receiveShadow>
+        <boxGeometry args={[width + 1.3, 0.48, depth + 1.6]} />
         <meshStandardMaterial color="#f8fafc" roughness={0.55} />
       </mesh>
 
       {/* Teal / accent architectural fascia stripe */}
-      <mesh position={[0, height - 0.15, frontZ + 0.12]} castShadow>
-        <boxGeometry args={[width + 0.4, 0.42, 0.2]} />
+      <mesh position={[0, height - 0.16, frontZ + 0.12]} castShadow>
+        <boxGeometry args={[width + 0.45, 0.44, 0.2]} />
         <meshStandardMaterial color={accentColor} roughness={0.4} />
       </mesh>
 
@@ -104,17 +117,17 @@ function CommunityCollegeBuilding({
         <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.3} />
       </mesh>
 
-      {/* Big inviting modern side windows */}
-      {[-3.7, 3.7].map((wx) => (
-        <group key={wx} position={[wx, 2.55, frontZ + 0.06]}>
+      {/* Ground-floor flanking modern curtain-wall windows */}
+      {[-frontWinX, frontWinX].map((wx) => (
+        <group key={`fl-${wx}`} position={[wx, lowerWinY, frontZ + 0.06]}>
           {/* Dark aluminum frame */}
           <mesh>
-            <boxGeometry args={[2.5, 2.8, 0.14]} />
+            <boxGeometry args={[frontWinW, lowerWinH, 0.14]} />
             <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.4} />
           </mesh>
           {/* Coastal reflective daylight glass */}
           <mesh position={[0, 0, 0.05]}>
-            <boxGeometry args={[2.25, 2.55, 0.08]} />
+            <boxGeometry args={[frontWinW - 0.24, lowerWinH - 0.24, 0.08]} />
             <meshStandardMaterial
               color="#bae6fd"
               emissive="#38bdf8"
@@ -123,8 +136,62 @@ function CommunityCollegeBuilding({
               metalness={0.25}
             />
           </mesh>
+          {/* Center vertical aluminum mullion */}
+          <mesh position={[0, 0, 0.1]}>
+            <boxGeometry args={[0.07, lowerWinH - 0.2, 0.04]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.4} />
+          </mesh>
         </group>
       ))}
+
+      {/* Upper-story clerestory ribbon windows (3 bays across wider facade) */}
+      {[-frontWinX, 0, frontWinX].map((wx) => {
+        const bayW = wx === 0 ? Math.min(4.2, width * 0.28) : frontWinW;
+        return (
+          <group key={`fu-${wx}`} position={[wx, upperWinY, frontZ + 0.06]}>
+            <mesh>
+              <boxGeometry args={[bayW, upperWinH, 0.14]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0, 0.05]}>
+              <boxGeometry args={[bayW - 0.22, upperWinH - 0.2, 0.08]} />
+              <meshStandardMaterial
+                color="#bae6fd"
+                emissive="#38bdf8"
+                emissiveIntensity={0.22}
+                roughness={0.15}
+                metalness={0.25}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Modern side-wall windows (left & right elevations) */}
+      {[-1, 1].map((side) =>
+        [-sideWinZ, sideWinZ].map((wz) => (
+          <group
+            key={`s-${side}-${wz}`}
+            position={[side * (sideX + 0.06), lowerWinY, wz]}
+            rotation={[0, side * (Math.PI / 2), 0]}
+          >
+            <mesh>
+              <boxGeometry args={[sideWinW, lowerWinH, 0.14]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0, 0.05]}>
+              <boxGeometry args={[sideWinW - 0.24, lowerWinH - 0.24, 0.08]} />
+              <meshStandardMaterial
+                color="#bae6fd"
+                emissive="#38bdf8"
+                emissiveIntensity={0.22}
+                roughness={0.15}
+                metalness={0.25}
+              />
+            </mesh>
+          </group>
+        ))
+      )}
 
       {/* Accessible glowing glass double-door (clickable!) */}
       <group
@@ -175,7 +242,7 @@ function CommunityCollegeBuilding({
       </group>
 
       {/* Floating crisp modern sign */}
-      <NearHtml position={[0, 4.7, frontZ + 0.9]} maxDistance={55}>
+      <NearHtml position={[0, height - 0.55, frontZ + 0.9]} maxDistance={55}>
         <WorldSign
           icon={loc.icon}
           title={loc.buildingName}
@@ -242,6 +309,9 @@ function SunLight() {
 export function CommunityCollegeCourtyard() {
   const travelTo = useGameStore((s) => s.travelTo);
   const openCasual = useGameStore((s) => s.openCasual);
+  const tourActive = useGameStore((s) => s.tourActive);
+  const tourCampus = useGameStore((s) => s.tourCampus);
+  const startTour = useGameStore((s) => s.startTour);
   const [shuttleHovered, setShuttleHovered] = useState(false);
 
   const plazaTex = useRepeatingTexture('./textures/path.jpg', [10, 10]);
@@ -288,6 +358,18 @@ export function CommunityCollegeCourtyard() {
         sublabel: 'Travel to Maplewood University',
         action: () => travelTo('uni-quad'),
       },
+      ...(!tourActive || tourCampus !== 'community-college'
+        ? [
+            {
+              id: 'tour-guide-alex',
+              position: CC_TOUR_START_POS,
+              radius: 3.2,
+              label: 'Join Harborview Guided Tour',
+              sublabel: 'Walk with Alex & the tour group',
+              action: () => startTour(false, 'community-college'),
+            },
+          ]
+        : []),
       ...CASUAL_STUDENTS.filter((s) => s.campus === 'community-college').map((s) => ({
         id: `casual-${s.id}`,
         position: s.position,
@@ -297,17 +379,17 @@ export function CommunityCollegeCourtyard() {
         action: () => openCasual(s.id),
       })),
     ],
-    [travelTo, openCasual]
+    [travelTo, openCasual, tourActive, tourCampus, startTour]
   );
 
   const obstacles = useMemo<ObstacleBox[]>(
     () => [
-      // Student & Transfer Center (north)
-      { minX: -6.2, maxX: 6.2, minZ: -22, maxZ: -13.6 },
-      // Health Sciences (west)
-      { minX: -23, maxX: -14.6, minZ: -6, maxZ: 6 },
-      // Applied Tech (east)
-      { minX: 14.6, maxX: 23, minZ: -6, maxZ: 6 },
+      // Student & Transfer Center (north: 15 x 9.5 centered at [0, -18.5])
+      { minX: -7.8, maxX: 7.8, minZ: -23.6, maxZ: -13.5 },
+      // Health Sciences (west: 14.5 x 9.5 rotated 90°, centered at [-19.5, 0])
+      { minX: -24.6, maxX: -14.5, minZ: -7.6, maxZ: 7.6 },
+      // Applied Tech (east: 14.5 x 9.5 rotated -90°, centered at [19.5, 0])
+      { minX: 14.5, maxX: 24.6, minZ: -7.6, maxZ: 7.6 },
       // Raised planter beds
       { minX: -6.3, maxX: -2.7, minZ: -5.3, maxZ: -1.7 },
       { minX: 2.7, maxX: 6.3, minZ: -5.3, maxZ: -1.7 },
@@ -408,33 +490,33 @@ export function CommunityCollegeCourtyard() {
       {/* 3 Modern Community College Buildings */}
       <CommunityCollegeBuilding
         sceneId="cc-student-center"
-        position={[0, 0, -17.5]}
+        position={[0, 0, -18.5]}
         rotationY={0}
-        width={12}
-        depth={7.5}
-        height={5.6}
+        width={15}
+        depth={9.5}
+        height={6.6}
         accentColor="#0891b2"
         subtitle="Advising & 2+2 Transfer Center"
       />
       <CommunityCollegeBuilding
         sceneId="cc-nursing"
-        position={[-18.5, 0, 0]}
+        position={[-19.5, 0, 0]}
         rotationY={Math.PI / 2}
-        width={11.5}
-        depth={7.5}
-        height={5.2}
+        width={14.5}
+        depth={9.5}
+        height={6.4}
         accentColor="#e11d48"
-        subtitle="Clinical Nursing Simulation Lab"
+        subtitle="Nursing & Allied Health / EMT"
       />
       <CommunityCollegeBuilding
         sceneId="cc-trades"
-        position={[18.5, 0, 0]}
+        position={[19.5, 0, 0]}
         rotationY={-Math.PI / 2}
-        width={11.5}
-        depth={7.5}
-        height={5.2}
+        width={14.5}
+        depth={9.5}
+        height={6.4}
         accentColor="#ea580c"
-        subtitle="Trades & Applied Tech Workshop"
+        subtitle="Electrical Trades & IT / Cyber"
       />
 
       {/* Campus Shuttle Bus (Southeast) */}
@@ -503,6 +585,9 @@ export function CommunityCollegeCourtyard() {
       {PERIMETER_OAKS.map(([x, z, s]) => (
         <GlbProp key={`${x},${z}`} model="tree-oak" position={[x, 0, z]} scale={s} />
       ))}
+
+      {/* Guided tour group led by Alex Rivera */}
+      <CcGuidedTourGroup />
 
       {/* Casual students & campus life */}
       <CampusLife campus="community-college" />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, DoorOpen, Flag, Star } from 'lucide-react';
 import { LOCATIONS, LOCATION_LIST } from '../data/campuses';
-import { UNI_TOUR_STOP_IDS, useGameStore } from '../store/gameStore';
+import { getTourStopsForCampus, useGameStore } from '../store/gameStore';
 import { Compass } from '../ui/Compass';
 import { Crosshair, usePointerLocked } from '../ui/Crosshair';
 import { hudBus } from '../ui/hudBus';
@@ -27,6 +27,7 @@ export function Hud() {
   const activeMinigameId = useGameStore((s) => s.activeMinigameId);
   const activeCasualId = useGameStore((s) => s.activeCasualId);
   const tourActive = useGameStore((s) => s.tourActive);
+  const tourCampus = useGameStore((s) => s.tourCampus);
   const tourStopIndex = useGameStore((s) => s.tourStopIndex);
   const tourPhase = useGameStore((s) => s.tourPhase);
 
@@ -103,8 +104,8 @@ export function Hud() {
 
       if (e.key === 'm' || e.key === 'M' || e.key === 'Tab') {
         e.preventDefault();
-        if (isPauseOpen && pauseTab === 'checklist') closeAllModals();
-        else if (!anyModalOpen || isPauseOpen) openPause('checklist');
+        if (isPauseOpen && pauseTab === 'map') closeAllModals();
+        else if (!anyModalOpen || isPauseOpen) openPause('map');
         return;
       }
 
@@ -141,33 +142,50 @@ export function Hud() {
   const totalTasks = ALL_TASKS.length;
   const completedCount = ALL_TASKS.filter((t) => completedTaskIds.includes(t.id)).length;
 
-  const currentTourStopId = UNI_TOUR_STOP_IDS[tourStopIndex];
+  const activeTourStops = getTourStopsForCampus(tourCampus);
+  const currentTourStopId = activeTourStops[tourStopIndex];
   const currentTourLoc = currentTourStopId ? LOCATIONS[currentTourStopId] : null;
   const isTourComplete = tourPhase === 'complete';
+  const isOnTourCampus = location.campus === tourCampus;
+  const guideName = tourCampus === 'university' ? 'Sam' : 'Alex';
 
   // Outdoors, the tracker lists this campus's buildings; indoors, the room's tasks.
   const campusBuildings = (() => {
-    if (tourActive && currentScene === 'uni-quad') {
-      return UNI_TOUR_STOP_IDS.map((id) => LOCATIONS[id]).filter(Boolean);
+    if (tourActive && isOnTourCampus && location.isOutdoor) {
+      return activeTourStops.map((id) => LOCATIONS[id]).filter(Boolean);
     }
     return LOCATION_LIST.filter(
-      (l) => l.campus === location.campus && !l.isOutdoor && l.tasks.length > 0
+      (l) =>
+        l.campus === location.campus &&
+        !l.isOutdoor &&
+        !l.parentBuildingId &&
+        l.tasks.length > 0
     );
   })();
 
   const questRows = location.isOutdoor
     ? campusBuildings.map((b) => {
-        const hasTasks = b.tasks.length > 0;
-        const doneCount = b.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
-        const done = hasTasks ? doneCount === b.tasks.length : visitedScenes.includes(b.id);
+        const rooms = [
+          b,
+          ...(b.connectedRooms ?? []).map((id) => LOCATIONS[id]).filter(Boolean),
+        ];
+        const allLocTasks = rooms.flatMap((r) => r.tasks);
+        const hasTasks = allLocTasks.length > 0;
+        const doneCount = allLocTasks.filter((t) => completedTaskIds.includes(t.id)).length;
+        const done = hasTasks ? doneCount === allLocTasks.length : visitedScenes.includes(b.id);
         const isCurrentStop =
-          tourActive && !isTourComplete && currentScene === 'uni-quad' && b.id === currentTourStopId;
+          tourActive &&
+          isOnTourCampus &&
+          !isTourComplete &&
+          tourPhase !== 'meet-guide' &&
+          tourPhase !== 'opening' &&
+          b.id === currentTourStopId;
         return {
           id: b.id,
           label: b.buildingName,
           done,
           highlight: isCurrentStop,
-          detail: hasTasks ? `${doneCount}/${b.tasks.length}` : '',
+          detail: hasTasks ? `${doneCount}/${allLocTasks.length}` : '',
         };
       })
     : location.tasks.map((t) => ({
@@ -181,12 +199,13 @@ export function Hud() {
   const areaColor = isUniversity ? 'var(--uni)' : 'var(--cc)';
 
   // Indoor subtitle for Guided Tour banner
+  const currentRootScene = location.parentBuildingId ?? currentScene;
   const indoorRoomAllDone =
     !location.isOutdoor &&
     (location.tasks.length === 0 ||
       location.tasks.every((t) => completedTaskIds.includes(t.id)));
   const indoorTourNote =
-    currentScene === currentTourStopId
+    currentRootScene === currentTourStopId
       ? indoorRoomAllDone
         ? 'Room checklist done — step outside to continue'
         : 'Finish the room checklist, then step outside'
@@ -277,19 +296,30 @@ export function Hud() {
           </div>
         )}
 
-        {tourActive && !anyModalOpen && (
+        {tourActive && isOnTourCampus && !anyModalOpen && (
           <div className="flex items-center gap-2 rounded-full border border-amber-400/50 bg-[#1d140e]/85 px-3.5 py-1.5 text-xs font-bold text-[#fffaf0] shadow-lg backdrop-blur-xs">
             <Flag className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-            {isTourComplete ? (
+            {tourPhase === 'meet-guide' ? (
+              <span className="flex flex-wrap items-center gap-x-1.5">
+                <span className="text-amber-200 font-extrabold">Guided Tour</span>
+                <span>Walk over to {guideName} &amp; the tour group</span>
+                {location.isOutdoor && (
+                  <span ref={tourDistRef} className="font-extrabold text-amber-300" />
+                )}
+              </span>
+            ) : isTourComplete ? (
               <span>
                 <span className="text-amber-200 font-extrabold">Guided Tour</span>
                 <span className="mx-1.5 opacity-50">&middot;</span>
-                <span>All {UNI_TOUR_STOP_IDS.length} Maplewood stops complete!</span>
+                <span>
+                  All {activeTourStops.length}{' '}
+                  {tourCampus === 'university' ? 'Maplewood' : 'Harborview'} stops complete!
+                </span>
               </span>
             ) : (
               <span className="flex flex-wrap items-center gap-x-1.5">
                 <span className="text-amber-200 font-extrabold">
-                  Guided Tour &middot; Stop {tourStopIndex + 1}/{UNI_TOUR_STOP_IDS.length}:
+                  Guided Tour &middot; Stop {tourStopIndex + 1}/{activeTourStops.length}:
                 </span>
                 <span>{currentTourLoc?.buildingName ?? currentTourLoc?.name}</span>
                 {location.isOutdoor ? (

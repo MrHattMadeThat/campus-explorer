@@ -137,4 +137,52 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Many first-year university students live in dorms (also called residence halls) with a roommate, dining halls nearby, and Resident Advisors (RAs) who organize social events. Living in a dorm is optional — plenty of students also commute from home!',
     category: 'Campus Life',
   },
+  {
+    id: 'study-abroad',
+    term: 'Study Abroad',
+    shortDef: 'Taking real college classes in another country for a summer or semester!',
+    fullDef:
+      'Study abroad lets college students live and learn in another country while earning credits that count toward their degree. Many programs are taught in English, and financial aid plus special travel scholarships (like the Gilman Scholarship) help make it affordable.',
+    category: 'Campus Life',
+  },
+  {
+    id: 'internship',
+    term: 'Internship',
+    shortDef: 'A short-term real-world job where students test-drive a career while in college.',
+    fullDef:
+      'Internships usually last a summer or one semester and let students work alongside professionals at companies, hospitals, labs, or museums. Many internships are paid, some earn college credit, and they often lead directly to full-time job offers after graduation!',
+    category: 'Pathways',
+  },
+  {
+    id: 'lab-credits',
+    term: 'Lab Credits',
+    shortDef: 'College credit earned from weekly hands-on experiments — not just lectures!',
+    fullDef:
+      'Many college science and engineering classes pair a lecture with a dedicated weekly lab section. Lab credits give you real practice using microscopes, chemical sensors, circuits, and software so you learn science by actually doing it.',
+    category: 'Campus Life',
+  },
+  {
+    id: 'stem',
+    term: 'STEM',
+    shortDef: 'Science, Technology, Engineering, and Math — fields that invent and solve problems.',
+    fullDef:
+      'STEM stands for Science, Technology, Engineering, and Mathematics. It includes majors and careers like Biology, Chemistry, Computer Science, Robotics, Earth Science, and Civil Engineering — offered at both community colleges and 4-year universities.',
+    category: 'Degrees',
+  },
+  {
+    id: 'allied-health',
+    term: 'Allied Health',
+    shortDef: 'Essential medical careers beyond doctors and nurses — like EMT, X-Ray, and Dental Hygiene.',
+    fullDef:
+      'Allied Health includes hands-on healthcare professionals who diagnose, treat, and support patients every day — such as Paramedics, Ultrasound Techs, Radiologic Technologists, Dental Hygienists, and Respiratory Therapists. Most train at community colleges in 1 semester to 2 years!',
+    category: 'Pathways',
+  },
+  {
+    id: 'industry-cert',
+    term: 'Industry Certification',
+    shortDef: 'A nationally recognized skill badge (like CompTIA or EMT) that proves you\'re job-ready.',
+    fullDef:
+      'Industry certifications are earned by passing standardized hands-on or technical exams — such as CompTIA A+, Network+, Security+, AWS Cloud, or National Registry EMT. Employers across the country trust these credentials, helping community college students get hired quickly.',
+    category: 'Degrees',
+  },
 ];

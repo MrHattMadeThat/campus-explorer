@@ -1,102 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BULLETIN_BOARD_ID, CASUAL_STUDENTS } from '../data/casualStudents';
 import { useGameStore } from '../store/gameStore';
 import type { CampusId, CasualStudentData } from '../types/game';
 import { WorldSign } from '../ui/WorldSign';
+import { CastCharacter } from './CastCharacter';
 import { NearHtml } from './cc/NearHtml';
 import { POND, TRACK } from './uni/layout';
 
-const NPC_MODEL_URL = './models/npc-base.glb';
-
-interface Appearance {
-  skinColor: string;
-  outfitColor: string;
-  pantsColor: string;
-  hairColor: string;
-  accentColor: string;
-  hasGlasses?: boolean;
-}
-
-function ClonedStudentMesh({ look }: { look: Appearance }) {
-  const { scene } = useGLTF(NPC_MODEL_URL);
-
-  const { clonedScene, clonedMaterials } = useMemo(() => {
-    const clone = scene.clone(true);
-    const createdMaterials: THREE.Material[] = [];
-
-    const colorMap: Record<string, string> = {
-      Skin: look.skinColor,
-      Outfit: look.outfitColor,
-      Pants: look.pantsColor,
-      Hair: look.hairColor,
-      Accent: look.accentColor,
-    };
-
-    clone.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-
-        if (mesh.name.toLowerCase().includes('glasses')) {
-          mesh.visible = Boolean(look.hasGlasses);
-        }
-
-        const applyRecolor = (mat: THREE.Material): THREE.Material => {
-          const matClone = mat.clone();
-          createdMaterials.push(matClone);
-          const matchedKey = Object.keys(colorMap).find(
-            (key) => matClone.name === key || matClone.name.startsWith(`${key}.`)
-          );
-          if (matchedKey && 'color' in matClone) {
-            (matClone as THREE.MeshStandardMaterial).color.set(colorMap[matchedKey]);
-          }
-          return matClone;
-        };
-
-        if (Array.isArray(mesh.material)) {
-          mesh.material = mesh.material.map(applyRecolor);
-        } else if (mesh.material) {
-          mesh.material = applyRecolor(mesh.material);
-        }
-      }
-    });
-
-    return { clonedScene: clone, clonedMaterials: createdMaterials };
-  }, [
-    scene,
-    look.skinColor,
-    look.outfitColor,
-    look.pantsColor,
-    look.hairColor,
-    look.accentColor,
-    look.hasGlasses,
-  ]);
-
-  useEffect(() => {
-    return () => {
-      clonedMaterials.forEach((m) => m.dispose());
-    };
-  }, [clonedMaterials]);
-
-  return <primitive object={clonedScene} />;
-}
+const CASUAL_STUDENT_MODELS = [
+  'ped_kid_a',
+  'char_pilot',
+  'ped_adult_a',
+  'ped_adult_b',
+  'ped_adult_c',
+] as const;
 
 function CasualStudentActor({
   student,
+  castModel,
   phaseOffset,
 }: {
   student: CasualStudentData;
+  castModel: string;
   phaseOffset: number;
 }) {
   const openCasual = useGameStore((s) => s.openCasual);
   const talkedCasualIds = useGameStore((s) => s.talkedCasualIds);
   const [hovered, setHovered] = useState(false);
 
-  const bodyRef = useRef<THREE.Group>(null);
   const hasTalked = talkedCasualIds.includes(student.id);
 
   useEffect(() => {
@@ -106,15 +39,6 @@ function CasualStudentActor({
     };
   }, [hovered]);
 
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime();
-    if (bodyRef.current) {
-      const breathe = 1 + Math.sin(t * 2.0 + phaseOffset) * 0.012;
-      bodyRef.current.scale.set(1, breathe, 1);
-      bodyRef.current.position.y = Math.sin(t * 1.45 + phaseOffset) * 0.016;
-    }
-  });
-
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     openCasual(student.id);
@@ -122,9 +46,12 @@ function CasualStudentActor({
 
   return (
     <group position={student.position} rotation={[0, student.rotationY, 0]}>
-      <group ref={bodyRef}>
-        <ClonedStudentMesh look={student} />
-      </group>
+      <CastCharacter
+        model={castModel}
+        outfitTint={student.outfitColor}
+        scale={castModel === 'ped_kid_a' ? 1.1 : 1}
+        phaseOffset={phaseOffset}
+      />
 
       {/* Forgiving invisible click hitbox */}
       <mesh
@@ -212,39 +139,29 @@ const JOGGERS: Array<{
   radius: number;
   speed: number;
   startOffset: number;
-  look: Appearance;
+  castModel: string;
+  outfitColor: string;
 }> = [
   {
     id: 'jogger-1',
     radius: 7.3,
     speed: 4.1,
     startOffset: 0,
-    look: {
-      skinColor: '#e0ac69',
-      outfitColor: '#ef4444',
-      pantsColor: '#111827',
-      hairColor: '#27272a',
-      accentColor: '#fca5a5',
-    },
+    castModel: 'char_pilot',
+    outfitColor: '#ef4444',
   },
   {
     id: 'jogger-2',
     radius: 8.7,
     speed: 3.55,
     startOffset: 44,
-    look: {
-      skinColor: '#8d5524',
-      outfitColor: '#0ea5e9',
-      pantsColor: '#1e293b',
-      hairColor: '#09090b',
-      accentColor: '#7dd3fc',
-    },
+    castModel: 'ped_adult_b',
+    outfitColor: '#0ea5e9',
   },
 ];
 
 function TrackJoggers() {
   const groupRefs = useRef<Array<THREE.Group | null>>([null, null]);
-  const bodyRefs = useRef<Array<THREE.Group | null>>([null, null]);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
@@ -255,13 +172,6 @@ function TrackJoggers() {
       if (group) {
         group.position.set(x, 0, z);
         group.rotation.y = yaw;
-      }
-      const body = bodyRefs.current[i];
-      if (body) {
-        const stride = t * 11.5 + i * 2.1;
-        body.position.y = Math.abs(Math.sin(stride)) * 0.13;
-        body.rotation.x = 0.09; // slight athletic forward lean
-        body.rotation.z = Math.sin(stride) * 0.045;
       }
     }
   });
@@ -275,13 +185,12 @@ function TrackJoggers() {
             groupRefs.current[idx] = el;
           }}
         >
-          <group
-            ref={(el) => {
-              bodyRefs.current[idx] = el;
-            }}
-          >
-            <ClonedStudentMesh look={j.look} />
-          </group>
+          <CastCharacter
+            model={j.castModel}
+            outfitTint={j.outfitColor}
+            walking
+            phaseOffset={idx * 2.1 + 0.5}
+          />
         </group>
       ))}
     </group>
@@ -491,7 +400,12 @@ export function CampusLife({ campus }: { campus: CampusId }) {
   return (
     <group>
       {students.map((student, idx) => (
-        <CasualStudentActor key={student.id} student={student} phaseOffset={idx * 1.37} />
+        <CasualStudentActor
+          key={student.id}
+          student={student}
+          castModel={CASUAL_STUDENT_MODELS[idx % CASUAL_STUDENT_MODELS.length]}
+          phaseOffset={idx * 1.37}
+        />
       ))}
 
       {campus === 'university' && (

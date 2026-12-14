@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
+  CampusId,
   MinigameId,
   PauseTab,
   ReadingLevel,
@@ -18,6 +19,16 @@ export const UNI_TOUR_STOP_IDS: SceneId[] = [
   'uni-engineering',
   'uni-rec-center',
 ];
+
+export const CC_TOUR_STOP_IDS: SceneId[] = [
+  'cc-student-center',
+  'cc-nursing',
+  'cc-trades',
+];
+
+export function getTourStopsForCampus(campus: CampusId): SceneId[] {
+  return campus === 'university' ? UNI_TOUR_STOP_IDS : CC_TOUR_STOP_IDS;
+}
 
 export interface InteractPrompt {
   label: string;
@@ -39,8 +50,9 @@ interface GameState {
   isPauseOpen: boolean;
   pauseTab: PauseTab;
 
-  // Guided Campus Tour
+  // Guided Campus Tour (supports both University & Community College)
   tourActive: boolean;
+  tourCampus: CampusId;
   tourStopIndex: number;
   tourPhase: TourPhase;
 
@@ -79,16 +91,34 @@ interface GameState {
   unlockGlossary: (ids: string[]) => void;
 
   // Guided Tour actions
-  startTour: (fromStart?: boolean) => void;
+  startTour: (fromStart?: boolean, campus?: CampusId) => void;
+  beginTourWalk: () => void;
   stopTour: () => void;
   setTourPhase: (phase: TourPhase) => void;
   advanceTourStop: () => void;
-  jumpToTourStop: (index: number) => void;
+  jumpToTourStop: (index: number, campus?: CampusId) => void;
 
   resetProgress: () => void;
 }
 
 let toastTimer: number | undefined;
+
+function getBuildingRootId(sceneId: SceneId): SceneId {
+  const loc = LOCATIONS[sceneId];
+  return loc?.parentBuildingId ?? sceneId;
+}
+
+function areBuildingTasksComplete(rootId: SceneId, completedTaskIds: string[]): boolean {
+  const rootLoc = LOCATIONS[rootId];
+  if (!rootLoc) return true;
+  const allLocs = [
+    rootLoc,
+    ...(rootLoc.connectedRooms ?? []).map((id) => LOCATIONS[id]).filter(Boolean),
+  ];
+  const tasks = allLocs.flatMap((l) => l.tasks);
+  if (tasks.length === 0) return true;
+  return tasks.every((t) => completedTaskIds.includes(t.id));
+}
 
 export const useGameStore = create<GameState>()(
   persist(
@@ -106,6 +136,7 @@ export const useGameStore = create<GameState>()(
       pauseTab: 'checklist',
 
       tourActive: false,
+      tourCampus: 'university',
       tourStopIndex: 0,
       tourPhase: 'idle',
 
@@ -123,14 +154,19 @@ export const useGameStore = create<GameState>()(
 
       dismissWelcome: (startScene, withTour = false) => {
         const target = startScene ?? get().currentScene;
-        const enableTour = Boolean(withTour && target === 'uni-quad');
+        const campus: CampusId =
+          target.startsWith('cc-') ? 'community-college' : 'university';
+        const enableTour = Boolean(
+          withTour && (target === 'uni-quad' || target === 'cc-courtyard')
+        );
         set((state) => ({
           showWelcome: false,
           currentScene: target,
           lastScene: null,
           tourActive: enableTour ? true : state.tourActive,
+          tourCampus: enableTour ? campus : state.tourCampus,
           tourStopIndex: enableTour ? 0 : state.tourStopIndex,
-          tourPhase: enableTour ? 'walking' : state.tourPhase,
+          tourPhase: enableTour ? 'meet-guide' : state.tourPhase,
           visitedScenes: state.visitedScenes.includes(target)
             ? state.visitedScenes
             : [...state.visitedScenes, target],
@@ -156,25 +192,30 @@ export const useGameStore = create<GameState>()(
             let tourToast: string | null = null;
 
             if (state.tourActive) {
-              const currentStopId = UNI_TOUR_STOP_IDS[state.tourStopIndex];
-              if (sceneId === currentStopId) {
+              const stops = getTourStopsForCampus(state.tourCampus);
+              const outdoorId: SceneId =
+                state.tourCampus === 'university' ? 'uni-quad' : 'cc-courtyard';
+              const currentStopId = stops[state.tourStopIndex];
+              const destRoot = getBuildingRootId(sceneId);
+              const prevRoot = getBuildingRootId(prevScene);
+
+              if (destRoot === currentStopId) {
                 nextTourPhase = 'inside';
               } else if (
-                sceneId === 'uni-quad' &&
-                prevScene === currentStopId &&
+                sceneId === outdoorId &&
+                prevRoot === currentStopId &&
                 state.tourPhase === 'inside'
               ) {
-                const prevLoc = LOCATIONS[prevScene];
-                const allDone =
-                  !prevLoc ||
-                  prevLoc.tasks.length === 0 ||
-                  prevLoc.tasks.every((t) => state.completedTaskIds.includes(t.id));
+                const allDone = areBuildingTasksComplete(
+                  currentStopId,
+                  state.completedTaskIds
+                );
 
                 if (allDone) {
-                  if (state.tourStopIndex + 1 < UNI_TOUR_STOP_IDS.length) {
+                  if (state.tourStopIndex + 1 < stops.length) {
                     nextTourStopIndex = state.tourStopIndex + 1;
                     nextTourPhase = 'walking';
-                    const nextLoc = LOCATIONS[UNI_TOUR_STOP_IDS[nextTourStopIndex]];
+                    const nextLoc = LOCATIONS[stops[nextTourStopIndex]];
                     tourToast = `Tour heading to ${nextLoc?.buildingName ?? 'next stop'}!`;
                   } else {
                     nextTourPhase = 'complete';
@@ -209,7 +250,6 @@ export const useGameStore = create<GameState>()(
         const npc = NPCS[npcId];
         if (!npc) return;
         const loc = LOCATIONS[npc.sceneId];
-        // Match a talk task specifically assigned to this npcId, or fall back to the first talk task
         const talkTask =
           loc?.tasks.find((t) => t.type === 'talk' && t.npcId === npcId) ??
           loc?.tasks.find((t) => t.type === 'talk' && !t.npcId);
@@ -274,7 +314,7 @@ export const useGameStore = create<GameState>()(
       },
 
       openMap: (tab = 'map') => {
-        get().openPause(tab === 'glossary' ? 'glossary' : 'checklist');
+        get().openPause(tab === 'glossary' ? 'glossary' : 'map');
       },
 
       closeAllModals: () => {
@@ -348,34 +388,46 @@ export const useGameStore = create<GameState>()(
         }
       },
 
-      startTour: (fromStart = false) => {
+      startTour: (fromStart = false, campusArg) => {
         const state = get();
+        const currentLoc = LOCATIONS[state.currentScene];
+        const campus: CampusId = campusArg ?? currentLoc?.campus ?? 'university';
+        const stops = getTourStopsForCampus(campus);
+        const outdoorId: SceneId =
+          campus === 'university' ? 'uni-quad' : 'cc-courtyard';
+
         let nextIndex = fromStart ? 0 : state.tourStopIndex;
         if (!fromStart) {
-          // Pick the first stop that still has unfinished tasks
-          const firstUnfinished = UNI_TOUR_STOP_IDS.findIndex((stopId) => {
-            const loc = LOCATIONS[stopId];
-            if (!loc) return false;
-            if (loc.tasks.length === 0) return !state.visitedScenes.includes(stopId);
-            return loc.tasks.some((t) => !state.completedTaskIds.includes(t.id));
-          });
-          if (firstUnfinished >= 0) nextIndex = firstUnfinished;
-          else nextIndex = 0;
+          const firstUnfinished = stops.findIndex(
+            (stopId) => !areBuildingTasksComplete(stopId, state.completedTaskIds)
+          );
+          nextIndex = firstUnfinished >= 0 ? firstUnfinished : 0;
         }
-        const stopId = UNI_TOUR_STOP_IDS[nextIndex];
-        const isInsideStop = state.currentScene === stopId;
+        const stopId = stops[nextIndex];
+        const isInsideStop = getBuildingRootId(state.currentScene) === stopId;
+        const showOpening = fromStart || nextIndex === 0;
 
         set({
           tourActive: true,
+          tourCampus: campus,
           tourStopIndex: nextIndex,
-          tourPhase: isInsideStop ? 'inside' : 'walking',
+          tourPhase: isInsideStop
+            ? 'inside'
+            : showOpening
+            ? 'opening'
+            : 'walking',
           isPauseOpen: false,
         });
 
-        if (state.currentScene !== 'uni-quad' && !isInsideStop) {
-          get().travelTo('uni-quad');
+        if (state.currentScene !== outdoorId && !isInsideStop) {
+          get().travelTo(outdoorId);
         }
-        get().showToast('Guided Campus Tour started! Follow Sam.');
+        const guideName = campus === 'university' ? 'Sam' : 'Alex';
+        get().showToast(`Guided Tour active! Meet ${guideName}.`);
+      },
+
+      beginTourWalk: () => {
+        set({ tourPhase: 'walking' });
       },
 
       stopTour: () => {
@@ -390,9 +442,10 @@ export const useGameStore = create<GameState>()(
 
       advanceTourStop: () => {
         const state = get();
-        if (state.tourStopIndex + 1 < UNI_TOUR_STOP_IDS.length) {
+        const stops = getTourStopsForCampus(state.tourCampus);
+        if (state.tourStopIndex + 1 < stops.length) {
           const nextIdx = state.tourStopIndex + 1;
-          const nextLoc = LOCATIONS[UNI_TOUR_STOP_IDS[nextIdx]];
+          const nextLoc = LOCATIONS[stops[nextIdx]];
           set({
             tourStopIndex: nextIdx,
             tourPhase: 'walking',
@@ -405,16 +458,22 @@ export const useGameStore = create<GameState>()(
         }
       },
 
-      jumpToTourStop: (index) => {
-        const clamped = Math.max(0, Math.min(UNI_TOUR_STOP_IDS.length - 1, index));
+      jumpToTourStop: (index, campusArg) => {
+        const state = get();
+        const campus = campusArg ?? state.tourCampus;
+        const stops = getTourStopsForCampus(campus);
+        const outdoorId: SceneId =
+          campus === 'university' ? 'uni-quad' : 'cc-courtyard';
+        const clamped = Math.max(0, Math.min(stops.length - 1, index));
         set({
           tourActive: true,
+          tourCampus: campus,
           tourStopIndex: clamped,
           tourPhase: 'walking',
           isPauseOpen: false,
         });
-        if (get().currentScene !== 'uni-quad') {
-          get().travelTo('uni-quad');
+        if (get().currentScene !== outdoorId) {
+          get().travelTo(outdoorId);
         }
       },
 
@@ -434,6 +493,7 @@ export const useGameStore = create<GameState>()(
           activeCasualId: null,
           isPauseOpen: false,
           tourActive: false,
+          tourCampus: 'university',
           tourStopIndex: 0,
           tourPhase: 'idle',
           showWelcome: false,
@@ -442,7 +502,7 @@ export const useGameStore = create<GameState>()(
       },
     }),
     {
-      name: 'campus-explorer-save-v2',
+      name: 'campus-explorer-save-v3',
       partialize: (state) => ({
         currentScene: state.currentScene,
         readingLevel: state.readingLevel,
@@ -453,6 +513,7 @@ export const useGameStore = create<GameState>()(
         unlockedGlossaryIds: state.unlockedGlossaryIds,
         talkedCasualIds: state.talkedCasualIds,
         tourActive: state.tourActive,
+        tourCampus: state.tourCampus,
         tourStopIndex: state.tourStopIndex,
       }),
     }

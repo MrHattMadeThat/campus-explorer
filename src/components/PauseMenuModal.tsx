@@ -5,6 +5,7 @@ import {
   Circle,
   Compass,
   Flag,
+  Map as MapIcon,
   MapPin,
   Navigation,
   RotateCcw,
@@ -14,8 +15,12 @@ import {
 } from 'lucide-react';
 import { LOCATIONS, LOCATION_LIST } from '../data/campuses';
 import { GLOSSARY_TERMS } from '../data/glossary';
-import { UNI_TOUR_STOP_IDS, useGameStore } from '../store/gameStore';
+import {
+  getTourStopsForCampus,
+  useGameStore,
+} from '../store/gameStore';
 import type { CampusId, GlossaryCategory, PauseTab } from '../types/game';
+import { InteractiveCampusMap } from './InteractiveCampusMap';
 
 const GLOSSARY_CATEGORIES: Array<'All' | GlossaryCategory> = [
   'All',
@@ -38,6 +43,7 @@ export function PauseMenuModal() {
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
   const unlockedGlossaryIds = useGameStore((s) => s.unlockedGlossaryIds);
   const tourActive = useGameStore((s) => s.tourActive);
+  const tourCampus = useGameStore((s) => s.tourCampus);
   const tourStopIndex = useGameStore((s) => s.tourStopIndex);
   const tourPhase = useGameStore((s) => s.tourPhase);
   const readingLevel = useGameStore((s) => s.readingLevel);
@@ -73,20 +79,22 @@ export function PauseMenuModal() {
   const totalTasks = allTasks.length;
   const progressPct = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
 
+  const selectedTourStops = getTourStopsForCampus(selectedCampus);
+  const activeTourStops = getTourStopsForCampus(tourCampus);
+
   const campusBuildings = useMemo(() => {
     const list = LOCATION_LIST.filter(
       (l) => l.campus === selectedCampus && !l.isOutdoor
     );
-    if (selectedCampus === 'university') {
-      return [...list].sort((a, b) => {
-        const ia = UNI_TOUR_STOP_IDS.indexOf(a.id);
-        const ib = UNI_TOUR_STOP_IDS.indexOf(b.id);
-        const ra = ia === -1 ? 999 : ia;
-        const rb = ib === -1 ? 999 : ib;
-        return ra - rb;
-      });
-    }
-    return list;
+    const stops = getTourStopsForCampus(selectedCampus);
+    return [...list].sort((a, b) => {
+      const ra = stops.indexOf(a.parentBuildingId ?? a.id);
+      const rb = stops.indexOf(b.parentBuildingId ?? b.id);
+      const oa = ra === -1 ? 999 : ra;
+      const ob = rb === -1 ? 999 : rb;
+      if (oa !== ob) return oa - ob;
+      return (a.parentBuildingId ? 1 : 0) - (b.parentBuildingId ? 1 : 0);
+    });
   }, [selectedCampus]);
 
   const unlockedTerms = useMemo(() => {
@@ -104,12 +112,13 @@ export function PauseMenuModal() {
 
   const outdoorSceneId = selectedCampus === 'university' ? 'uni-quad' : 'cc-courtyard';
   const isAtSelectedOutdoor = currentScene === outdoorSceneId;
-  const currentTourStopId = UNI_TOUR_STOP_IDS[tourStopIndex];
+  const currentTourStopId = activeTourStops[tourStopIndex];
   const currentTourLoc = currentTourStopId ? LOCATIONS[currentTourStopId] : null;
   const isTourComplete = tourPhase === 'complete';
 
   const tabs: Array<{ id: PauseTab; label: string; icon: typeof Compass; count?: number }> = [
-    { id: 'checklist', label: 'Checklist & Map', icon: Compass },
+    { id: 'checklist', label: 'Checklist', icon: Compass },
+    { id: 'map', label: 'Campus Map', icon: MapIcon },
     {
       id: 'glossary',
       label: 'Field Notes',
@@ -242,12 +251,13 @@ export function PauseMenuModal() {
                       {tourActive ? (
                         isTourComplete ? (
                           <p className="mt-1 text-xs sm:text-sm text-emerald-200/90">
-                            You finished all {UNI_TOUR_STOP_IDS.length} Maplewood tour stops!
-                            Feel free to keep exploring or visit Harborview CC.
+                            You finished all {activeTourStops.length}{' '}
+                            {tourCampus === 'university' ? 'Maplewood' : 'Harborview'} tour stops!
                           </p>
                         ) : (
                           <p className="mt-1 text-xs sm:text-sm text-slate-200">
-                            Stop {tourStopIndex + 1} of {UNI_TOUR_STOP_IDS.length}:{' '}
+                            {tourCampus === 'university' ? 'Maplewood' : 'Harborview'} · Stop{' '}
+                            {tourStopIndex + 1} of {activeTourStops.length}:{' '}
                             <span className="font-bold text-amber-200">
                               {currentTourLoc?.buildingName ?? currentTourLoc?.name}
                             </span>
@@ -255,8 +265,8 @@ export function PauseMenuModal() {
                         )
                       ) : (
                         <p className="mt-1 text-xs sm:text-sm text-slate-300">
-                          Explore at your own pace, or let Sam guide you stop-by-stop around
-                          Maplewood University.
+                          Explore at your own pace, or join a guided group tour on either
+                          Maplewood University or Harborview CC.
                         </p>
                       )}
                     </div>
@@ -266,7 +276,7 @@ export function PauseMenuModal() {
                     {tourActive && !isTourComplete && currentTourStopId && (
                       <button
                         type="button"
-                        onClick={() => jumpToTourStop(tourStopIndex)}
+                        onClick={() => jumpToTourStop(tourStopIndex, tourCampus)}
                         className="rounded-lg border border-amber-400/45 bg-amber-400/15 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-amber-400/25 transition-colors cursor-pointer"
                       >
                         Go to current stop
@@ -275,14 +285,18 @@ export function PauseMenuModal() {
 
                     <button
                       type="button"
-                      onClick={() => (tourActive ? stopTour() : startTour(false))}
+                      onClick={() =>
+                        tourActive ? stopTour() : startTour(false, selectedCampus)
+                      }
                       className={`rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition-colors cursor-pointer ${
                         tourActive
                           ? 'border border-slate-600/80 bg-slate-800/80 text-slate-200 hover:bg-slate-700'
                           : 'bg-[var(--brass)] text-[#2a1a08] hover:brightness-110'
                       }`}
                     >
-                      {tourActive ? 'Switch to Free Explore' : 'Start Guided Tour'}
+                      {tourActive
+                        ? 'Switch to Free Explore'
+                        : `Start ${selectedCampus === 'university' ? 'Maplewood' : 'Harborview'} Tour`}
                     </button>
                   </div>
                 </div>
@@ -383,8 +397,9 @@ export function PauseMenuModal() {
                     ? doneCount === loc.tasks.length
                     : visitedScenes.includes(loc.id);
 
-                  const tourIdx = UNI_TOUR_STOP_IDS.indexOf(loc.id);
-                  const isTourStop = tourActive && tourIdx !== -1;
+                  const tourIdx = selectedTourStops.indexOf(loc.parentBuildingId ?? loc.id);
+                  const isTourStop =
+                    tourActive && tourCampus === selectedCampus && tourIdx !== -1;
                   const isCurrentTourStop =
                     isTourStop && !isTourComplete && tourIdx === tourStopIndex;
 
@@ -505,6 +520,40 @@ export function PauseMenuModal() {
                 })}
               </div>
             </>
+          )}
+
+          {pauseTab === 'map' && (
+            <div className="space-y-4">
+              {/* Campus Switcher for Map */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCampus('university')}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-extrabold transition-colors cursor-pointer ${
+                    selectedCampus === 'university'
+                      ? 'bg-amber-400/20 text-amber-100 border border-amber-400/50'
+                      : 'bg-slate-900/55 text-slate-300 border border-slate-700/60 hover:bg-slate-800/70 hover:text-white'
+                  }`}
+                >
+                  <span aria-hidden="true">🍁</span>
+                  Maplewood University
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCampus('community-college')}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-extrabold transition-colors cursor-pointer ${
+                    selectedCampus === 'community-college'
+                      ? 'bg-teal-400/20 text-teal-100 border border-teal-400/50'
+                      : 'bg-slate-900/55 text-slate-300 border border-slate-700/60 hover:bg-slate-800/70 hover:text-white'
+                  }`}
+                >
+                  <span aria-hidden="true">⚓</span>
+                  Harborview Community College
+                </button>
+              </div>
+
+              <InteractiveCampusMap campus={selectedCampus} />
+            </div>
           )}
 
           {pauseTab === 'glossary' && (

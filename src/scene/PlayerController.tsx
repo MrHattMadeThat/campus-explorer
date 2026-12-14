@@ -61,13 +61,21 @@ export function PlayerController({
   const showWelcome = useGameStore((s) => s.showWelcome);
   const isTransitioning = useGameStore((s) => s.isTransitioning);
   const tourActive = useGameStore((s) => s.tourActive);
+  const tourCampus = useGameStore((s) => s.tourCampus);
   const tourPhase = useGameStore((s) => s.tourPhase);
   const setInteractPrompt = useGameStore((s) => s.setInteractPrompt);
 
+  const isOnTourOutdoor =
+    (tourCampus === 'university' && currentScene === 'uni-quad') ||
+    (tourCampus === 'community-college' && currentScene === 'cc-courtyard');
+
   const isTourLocked = Boolean(
     tourActive &&
-      currentScene === 'uni-quad' &&
-      (tourPhase === 'arrived' || tourPhase === 'post-exit' || tourPhase === 'complete')
+      isOnTourOutdoor &&
+      (tourPhase === 'opening' ||
+        tourPhase === 'arrived' ||
+        tourPhase === 'post-exit' ||
+        tourPhase === 'complete')
   );
 
   const isPaused = Boolean(
@@ -121,14 +129,36 @@ export function PlayerController({
   const moveVecRef = useRef(new THREE.Vector3());
 
   // Reset camera & player position whenever scene changes.
-  // When stepping OUTSIDE a building onto its campus, spawn right outside that building's door!
+  // 1. Stepping off the shuttle for a Guided Tour -> spawn by the shuttle bus facing the tour group.
+  // 2. Stepping OUTSIDE a building onto its campus -> spawn right outside that building's door!
   useEffect(() => {
     const loc = LOCATIONS[currentScene];
     let [sx, sy, sz] = loc.spawnPos;
     let spawnYaw = loc.spawnYaw ?? 0;
 
-    if (loc.isOutdoor && lastScene && lastScene !== currentScene) {
-      const prevLoc = LOCATIONS[lastScene];
+    const state = useGameStore.getState();
+    const isShuttleTourArrival =
+      state.tourActive &&
+      state.tourPhase === 'meet-guide' &&
+      (!lastScene || LOCATIONS[lastScene]?.campus !== loc.campus);
+
+    if (isShuttleTourArrival && currentScene === 'uni-quad') {
+      // Step off the Campus Shuttle on University Ave facing the Main Gate & Sam's tour group
+      sx = -6.8;
+      sy = 0;
+      sz = 56.6;
+      spawnYaw = -0.95;
+    } else if (isShuttleTourArrival && currentScene === 'cc-courtyard') {
+      // Step off the Harborview Shuttle facing the CC Archway & Alex's tour group
+      sx = 7.6;
+      sy = 0;
+      sz = 11.4;
+      spawnYaw = 0.85;
+    } else if (loc.isOutdoor && lastScene && lastScene !== currentScene) {
+      const rawPrev = LOCATIONS[lastScene];
+      const prevLoc = rawPrev?.parentBuildingId
+        ? LOCATIONS[rawPrev.parentBuildingId] ?? rawPrev
+        : rawPrev;
       if (prevLoc && !prevLoc.isOutdoor && prevLoc.campus === loc.campus) {
         const exitPos = prevLoc.exteriorExitPos ?? prevLoc.exteriorDoorPos;
         if (exitPos) {

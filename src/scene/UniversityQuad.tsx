@@ -26,7 +26,7 @@ import {
   UNI_EXTRA_OBSTACLES,
   UniGrounds,
 } from './uni/UniGrounds';
-import { LIBRARY, REC_CENTER, STUDENT_CENTER, WALL } from './uni/layout';
+import { LIBRARY, STUDENT_CENTER, WALL } from './uni/layout';
 
 interface BrickBuildingProps {
   sceneId: SceneId;
@@ -107,8 +107,8 @@ function UniversityBuilding({
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
   const [hovered, setHovered] = useState(false);
 
-  const brickTex = useRepeatingTexture('./textures/brick.jpg', [3.5, 2]);
-  const brickNormal = useRepeatingTexture('./textures/brick-normal.jpg', [3.5, 2], true);
+  const brickTex = useRepeatingTexture('./textures/brick.jpg', [4.2, 2.4]);
+  const brickNormal = useRepeatingTexture('./textures/brick-normal.jpg', [4.2, 2.4], true);
   const loc = LOCATIONS[sceneId];
 
   const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
@@ -123,6 +123,33 @@ function UniversityBuilding({
 
   const frontZ = depth / 2;
   const sideX = width / 2;
+
+  // Dynamic architectural proportions scaled to width, depth & height
+  const corniceH = Math.max(0.38, height * 0.058);
+  const corniceOverhang = Math.max(0.76, width * 0.06);
+  const roofH = Math.max(2.6, height * 0.42);
+  const roofBaseY = 0.5 + height + corniceH;
+
+  // Corner quoin heights from plinth to cornice
+  const quoinYs = useMemo(() => {
+    const ys: number[] = [];
+    for (let y = 1.2; y <= height + 0.1; y += 1.2) {
+      ys.push(y);
+    }
+    return ys;
+  }, [height]);
+
+  // 3-column window spacing computed from width, depth & height
+  const winY1 = 0.5 + height * 0.28;
+  const winY2 = 0.5 + height * 0.74;
+  const winRows = [winY1, winY2];
+  const frontOuterX = Math.max(3.6, width * 0.34);
+  const frontColsUpper = [-frontOuterX, 0, frontOuterX];
+  const frontColsLower = [-frontOuterX, frontOuterX];
+  const sideColZ = Math.max(2.0, depth * 0.31);
+  const sideCols = [-sideColZ, 0, sideColZ];
+  const dormerXs = width >= 13 ? [-width * 0.28, 0, width * 0.28] : [-width * 0.24, width * 0.24];
+  const chimneyH = Math.max(1.8, roofH * 0.65);
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -146,9 +173,9 @@ function UniversityBuilding({
       {/* Limestone corner quoins (breaks up flat brick corners) */}
       {[-sideX, sideX].map((qx) =>
         [-frontZ, frontZ].map((qz) =>
-          [1.2, 2.4, 3.6, 4.8, 5.8].map((qy) => (
+          quoinYs.map((qy) => (
             <mesh key={`${qx}-${qz}-${qy}`} position={[qx, qy, qz]} castShadow>
-              <boxGeometry args={[0.36, 0.45, 0.36]} />
+              <boxGeometry args={[0.38, 0.46, 0.38]} />
               <meshStandardMaterial color="#e5dcc8" roughness={0.8} />
             </mesh>
           ))
@@ -157,49 +184,50 @@ function UniversityBuilding({
 
       {/* Mid-wall stone belt course */}
       <mesh position={[0, 0.5 + height * 0.52, 0]}>
-        <boxGeometry args={[width + 0.22, 0.16, depth + 0.22]} />
+        <boxGeometry args={[width + 0.24, 0.18, depth + 0.24]} />
         <meshStandardMaterial color="#e6decb" roughness={0.78} />
       </mesh>
 
       {/* Cream stone cornice band + overhanging eaves */}
-      <mesh position={[0, 0.5 + height + 0.18, 0]} castShadow>
-        <boxGeometry args={[width + 0.72, 0.36, depth + 0.72]} />
+      <mesh position={[0, 0.5 + height + corniceH / 2, 0]} castShadow>
+        <boxGeometry args={[width + corniceOverhang, corniceH, depth + corniceOverhang]} />
         <meshStandardMaterial color="#ece5d5" roughness={0.74} />
       </mesh>
 
-      {/* Pitched slate hip roof */}
-      <mesh
-        position={[0, 0.5 + height + 1.5, 0]}
-        rotation={[0, Math.PI / 4, 0]}
-        castShadow
-      >
-        <coneGeometry args={[Math.max(width, depth) * 0.73, 2.4, 4]} />
-        <meshStandardMaterial color="#334155" roughness={0.68} />
-      </mesh>
+      {/* Pitched slate hip roof proportionally fitted to building footprint */}
+      <group position={[0, roofBaseY + roofH / 2 - 0.08, 0]} scale={[1, 1, depth / width]}>
+        <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
+          <coneGeometry args={[width * 0.74, roofH, 4]} />
+          <meshStandardMaterial color="#334155" roughness={0.68} />
+        </mesh>
+      </group>
 
       {/* Roof dormers (front) & brick chimneys */}
-      {[-width * 0.24, width * 0.24].map((dx) => (
-        <group key={dx} position={[dx, 0.5 + height + 1.05, frontZ * 0.48]}>
+      {dormerXs.map((dx) => (
+        <group key={dx} position={[dx, roofBaseY + roofH * 0.36, frontZ * 0.52]}>
           <mesh castShadow>
-            <boxGeometry args={[1.15, 0.95, 1.1]} />
+            <boxGeometry args={[1.25, 1.05, 1.2]} />
             <meshStandardMaterial color="#ece5d5" roughness={0.75} />
           </mesh>
-          <mesh position={[0, 0.05, 0.56]}>
-            <boxGeometry args={[0.72, 0.65, 0.06]} />
+          <mesh position={[0, 0.05, 0.61]}>
+            <boxGeometry args={[0.78, 0.72, 0.06]} />
             <meshStandardMaterial color="#fef9c3" emissive="#fbbf24" emissiveIntensity={0.28} />
           </mesh>
-          <mesh position={[0, 0.68, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-            <coneGeometry args={[0.92, 0.55, 4]} />
+          <mesh position={[0, 0.74, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[1.0, 0.62, 4]} />
             <meshStandardMaterial color="#334155" roughness={0.7} />
           </mesh>
         </group>
       ))}
-      <mesh position={[width * 0.28, 0.5 + height + 2.0, -depth * 0.18]} castShadow>
-        <boxGeometry args={[0.82, 1.8, 0.82]} />
+      <mesh position={[width * 0.28, roofBaseY + roofH * 0.68, -depth * 0.18]} castShadow>
+        <boxGeometry args={[0.9, chimneyH, 0.9]} />
         <meshStandardMaterial color="#8f4534" roughness={0.88} />
       </mesh>
-      <mesh position={[width * 0.28, 0.5 + height + 2.94, -depth * 0.18]} castShadow>
-        <boxGeometry args={[0.98, 0.14, 0.98]} />
+      <mesh
+        position={[width * 0.28, roofBaseY + roofH * 0.68 + chimneyH / 2 + 0.07, -depth * 0.18]}
+        castShadow
+      >
+        <boxGeometry args={[1.08, 0.16, 1.08]} />
         <meshStandardMaterial color="#dfd6c3" roughness={0.8} />
       </mesh>
 
@@ -288,14 +316,15 @@ function UniversityBuilding({
         <meshStandardMaterial color={accentColor} roughness={0.48} />
       </mesh>
 
-      {/* Windows on ALL FOUR SIDES (front, back, left, right) */}
-      {[-3.6, 3.6].map((wx) =>
-        [2.2, 4.65].map((wy) => (
-          <DetailedWindow key={`f-${wx}-${wy}`} position={[wx, wy, frontZ + 0.05]} />
-        ))
-      )}
-      {[-3.6, 0, 3.6].map((wx) =>
-        [2.2, 4.65].map((wy) => (
+      {/* Windows on ALL FOUR SIDES (3-column front/back/side layout scaled to facade) */}
+      {frontColsLower.map((wx) => (
+        <DetailedWindow key={`fl-${wx}`} position={[wx, winY1, frontZ + 0.05]} />
+      ))}
+      {frontColsUpper.map((wx) => (
+        <DetailedWindow key={`fu-${wx}`} position={[wx, winY2, frontZ + 0.05]} />
+      ))}
+      {frontColsUpper.map((wx) =>
+        winRows.map((wy) => (
           <DetailedWindow
             key={`b-${wx}-${wy}`}
             position={[wx, wy, -frontZ - 0.05]}
@@ -304,8 +333,8 @@ function UniversityBuilding({
         ))
       )}
       {[-1, 1].map((side) =>
-        [-2.0, 2.0].map((wz) =>
-          [2.2, 4.65].map((wy) => (
+        sideCols.map((wz) =>
+          winRows.map((wy) => (
             <DetailedWindow
               key={`s-${side}-${wz}-${wy}`}
               position={[side * (sideX + 0.05), wy, wz]}
@@ -342,7 +371,7 @@ function UniversityBuilding({
       )}
 
       {/* Distance-culled crisp building sign */}
-      <NearHtml position={[0, 5.4, frontZ + 1.0]} maxDistance={46} distanceFactor={16}>
+      <NearHtml position={[0, height + 0.1, frontZ + 1.0]} maxDistance={46} distanceFactor={16}>
         <WorldSign
           icon={loc.icon}
           title={loc.buildingName}
@@ -468,19 +497,21 @@ export function UniversityQuad() {
     () => [
       // Central clock tower base
       { minX: -2.2, maxX: 2.2, minZ: -2.2, maxZ: 2.2 },
-      // Student Center building (just beyond entrance)
+      // Student Center building (14.5 x 9.5 centered at [STUDENT_CENTER.x, STUDENT_CENTER.z - 0.8])
       {
-        minX: STUDENT_CENTER.x - STUDENT_CENTER.w / 2 - 0.3,
-        maxX: STUDENT_CENTER.x + STUDENT_CENTER.w / 2 + 0.3,
-        minZ: STUDENT_CENTER.z - STUDENT_CENTER.d / 2 - 0.3,
-        maxZ: STUDENT_CENTER.z + STUDENT_CENTER.d / 2 + 0.4,
+        minX: STUDENT_CENTER.x - 14.5 / 2 - 0.3,
+        maxX: STUDENT_CENTER.x + 14.5 / 2 + 0.3,
+        minZ: STUDENT_CENTER.z - 0.8 - 9.5 / 2 - 0.3,
+        maxZ: STUDENT_CENTER.z - 0.8 + 9.5 / 2 + 0.4,
       },
-      // Humanities Hall (west)
-      { minX: -26, maxX: -17.2, minZ: -8, maxZ: 4 },
-      // Science Hall (east)
-      { minX: 17.2, maxX: 26, minZ: -8, maxZ: 4 },
-      // Engineering Hall (southeast)
-      { minX: 15.2, maxX: 24, minZ: 6.2, maxZ: 17.8 },
+      // Humanities Hall (west: 14 x 10 rotated 90°, centered at [-22.8, -2])
+      { minX: -28.1, maxX: -17.4, minZ: -9.3, maxZ: 5.3 },
+      // Science Hall (east: 14 x 10 rotated -90°, centered at [22.8, -2])
+      { minX: 17.4, maxX: 28.1, minZ: -9.3, maxZ: 5.3 },
+      // Engineering Hall (southeast: 13.2 x 9.5 rotated -90°, centered at [21.0, 12.2])
+      { minX: 15.85, maxX: 26.05, minZ: 5.3, maxZ: 19.1 },
+      // Recreation & Athletics Center (13.0 x 9.5 rotated -90°, centered at [42.0, 30.5])
+      { minX: 36.85, maxX: 47.05, minZ: 23.7, maxZ: 37.3 },
       // Everything on the wider grounds (library, pond, stream, hedges, south wall...)
       ...UNI_EXTRA_OBSTACLES,
       ...TRUNK_OBSTACLES,
@@ -552,55 +583,55 @@ export function UniversityQuad() {
       {/* Iconic Central Clock Tower */}
       <GlbProp model="clock-tower" position={[0, 0, 0]} scale={1.15} />
 
-      {/* 4 Enterable Brick University Buildings */}
+      {/* 5 Enterable Brick University Buildings */}
       <UniversityBuilding
         sceneId="uni-student-center"
-        position={[STUDENT_CENTER.x, 0, STUDENT_CENTER.z]}
+        position={[STUDENT_CENTER.x, 0, STUDENT_CENTER.z - 0.8]}
         rotationY={0}
-        width={STUDENT_CENTER.w}
-        depth={STUDENT_CENTER.d}
-        height={STUDENT_CENTER.h}
+        width={14.5}
+        depth={9.5}
+        height={7.4}
         accentColor="#d97706"
-        subtitle="Orientation & Student Life"
+        subtitle="Orientation, Scholarships & Clubs"
         hasPatio
       />
       <UniversityBuilding
         sceneId="uni-philosophy"
-        position={[-21.5, 0, -2]}
+        position={[-22.8, 0, -2]}
         rotationY={Math.PI / 2}
-        width={11}
-        depth={8}
-        height={6.0}
+        width={14}
+        depth={10}
+        height={7.2}
         accentColor="#7c3aed"
-        subtitle="Philosophy Seminar Room"
+        subtitle="Philosophy, History & Media Arts"
       />
       <UniversityBuilding
         sceneId="uni-biology"
-        position={[21.5, 0, -2]}
+        position={[22.8, 0, -2]}
         rotationY={-Math.PI / 2}
-        width={11}
-        depth={8}
-        height={6.0}
+        width={14}
+        depth={10}
+        height={7.2}
         accentColor="#059669"
-        subtitle="Cellular Biology Research Lab"
+        subtitle="Biology, Chemistry & Earth Science"
       />
       <UniversityBuilding
         sceneId="uni-engineering"
-        position={[19.5, 0, 12]}
+        position={[21.0, 0, 12.2]}
         rotationY={-Math.PI / 2}
-        width={10.5}
-        depth={7.5}
-        height={5.8}
+        width={13.2}
+        depth={9.5}
+        height={7.0}
         accentColor="#2563eb"
-        subtitle="Structural Engineering Lab"
+        subtitle="Engineering, CS & Robotics"
       />
       <UniversityBuilding
         sceneId="uni-rec-center"
-        position={[REC_CENTER.x, 0, REC_CENTER.z]}
+        position={[42.0, 0, 30.5]}
         rotationY={-Math.PI / 2}
-        width={REC_CENTER.w}
-        depth={REC_CENTER.d}
-        height={REC_CENTER.h}
+        width={13.0}
+        depth={9.5}
+        height={7.2}
         accentColor="#dc2626"
         subtitle="Sports, Fitness & Intramurals"
       />

@@ -1,36 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TOUR_START_POS, TOUR_STOPS } from '../data/tour';
 import { useGameStore } from '../store/gameStore';
 import { hudBus } from '../ui/hudBus';
 import { WorldSign } from '../ui/WorldSign';
+import { CastCharacter } from './CastCharacter';
 import { NearHtml } from './cc/NearHtml';
-
-const NPC_MODEL_URL = './models/npc-base.glb';
-
-interface Appearance {
-  skinColor: string;
-  outfitColor: string;
-  pantsColor: string;
-  hairColor: string;
-  accentColor: string;
-  hasGlasses?: boolean;
-}
-
-const SAM_LOOK: Appearance = {
-  skinColor: '#f1c27d',
-  outfitColor: '#f59e0b', // bright gold/amber tour polo
-  pantsColor: '#1e293b',
-  hairColor: '#451a03',
-  accentColor: '#b45309',
-  hasGlasses: false,
-};
 
 const TOUR_MATES: Array<{
   id: string;
-  look: Appearance;
+  model: 'ped_kid_a' | 'ped_adult_a' | 'ped_adult_c';
+  outfitTint: string;
   /** Offset in Sam's local frame while walking: [right, back] */
   walkOffset: [number, number];
   /** Offset in semicircle around Sam when stopped: [angleOffset, dist] */
@@ -40,14 +21,8 @@ const TOUR_MATES: Array<{
 }> = [
   {
     id: 'mate-1',
-    look: {
-      skinColor: '#8d5524',
-      outfitColor: '#2563eb',
-      pantsColor: '#334155',
-      hairColor: '#18181b',
-      accentColor: '#60a5fa',
-      hasGlasses: true,
-    },
+    model: 'ped_kid_a',
+    outfitTint: '#2563eb',
     walkOffset: [-1.15, 1.55],
     semiAngle: -0.78,
     semiDist: 1.75,
@@ -55,14 +30,8 @@ const TOUR_MATES: Array<{
   },
   {
     id: 'mate-2',
-    look: {
-      skinColor: '#ffdbac',
-      outfitColor: '#059669',
-      pantsColor: '#1f2937',
-      hairColor: '#92400e',
-      accentColor: '#34d399',
-      hasGlasses: false,
-    },
+    model: 'ped_adult_a',
+    outfitTint: '#059669',
     walkOffset: [1.15, 1.75],
     semiAngle: 0.78,
     semiDist: 1.75,
@@ -70,85 +39,14 @@ const TOUR_MATES: Array<{
   },
   {
     id: 'mate-3',
-    look: {
-      skinColor: '#c68642',
-      outfitColor: '#9333ea',
-      pantsColor: '#27272a',
-      hairColor: '#0f172a',
-      accentColor: '#c084fc',
-      hasGlasses: false,
-    },
+    model: 'ped_adult_c',
+    outfitTint: '#9333ea',
     walkOffset: [0.05, 2.55],
     semiAngle: 0.0,
     semiDist: 2.15,
     bobPhase: 3.3,
   },
 ];
-
-function ClonedNpcBody({ look }: { look: Appearance }) {
-  const { scene } = useGLTF(NPC_MODEL_URL);
-
-  const { clonedScene, clonedMaterials } = useMemo(() => {
-    const clone = scene.clone(true);
-    const createdMaterials: THREE.Material[] = [];
-
-    const colorMap: Record<string, string> = {
-      Skin: look.skinColor,
-      Outfit: look.outfitColor,
-      Pants: look.pantsColor,
-      Hair: look.hairColor,
-      Accent: look.accentColor,
-    };
-
-    clone.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-
-        if (mesh.name.toLowerCase().includes('glasses')) {
-          mesh.visible = Boolean(look.hasGlasses);
-        }
-
-        const applyRecolor = (mat: THREE.Material): THREE.Material => {
-          const matClone = mat.clone();
-          createdMaterials.push(matClone);
-          const matchedKey = Object.keys(colorMap).find(
-            (key) => matClone.name === key || matClone.name.startsWith(`${key}.`)
-          );
-          if (matchedKey && 'color' in matClone) {
-            (matClone as THREE.MeshStandardMaterial).color.set(colorMap[matchedKey]);
-          }
-          return matClone;
-        };
-
-        if (Array.isArray(mesh.material)) {
-          mesh.material = mesh.material.map(applyRecolor);
-        } else if (mesh.material) {
-          mesh.material = applyRecolor(mesh.material);
-        }
-      }
-    });
-
-    return { clonedScene: clone, clonedMaterials: createdMaterials };
-  }, [
-    scene,
-    look.skinColor,
-    look.outfitColor,
-    look.pantsColor,
-    look.hairColor,
-    look.accentColor,
-    look.hasGlasses,
-  ]);
-
-  useEffect(() => {
-    return () => {
-      clonedMaterials.forEach((m) => m.dispose());
-    };
-  }, [clonedMaterials]);
-
-  return <primitive object={clonedScene} />;
-}
 
 /** Small triangular Maplewood pennant flag held by Sam. */
 function MaplewoodPennant({ flagRef }: { flagRef: React.RefObject<THREE.Group | null> }) {
@@ -207,21 +105,28 @@ function lerpAngle(current: number, target: number, alpha: number): number {
 
 export function GuidedTourGroup() {
   const tourActive = useGameStore((s) => s.tourActive);
+  const tourCampus = useGameStore((s) => s.tourCampus);
   const tourStopIndex = useGameStore((s) => s.tourStopIndex);
   const tourPhase = useGameStore((s) => s.tourPhase);
   const lastScene = useGameStore((s) => s.lastScene);
   const startTour = useGameStore((s) => s.startTour);
   const setTourPhase = useGameStore((s) => s.setTourPhase);
 
+  const isUniTourActive = tourActive && tourCampus === 'university';
+
   const [hovered, setHovered] = useState(false);
   const [waitingForPlayer, setWaitingForPlayer] = useState(false);
   const waitingRef = useRef(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const isMovingRef = useRef(false);
 
   const stop = TOUR_STOPS[Math.min(Math.max(0, tourStopIndex), TOUR_STOPS.length - 1)];
 
   // Compute Sam's initial spawn position on mount
   const initialPos = useMemo<[number, number, number]>(() => {
-    if (!tourActive) return [...TOUR_START_POS];
+    if (!isUniTourActive || tourPhase === 'meet-guide' || tourPhase === 'opening') {
+      return [...TOUR_START_POS];
+    }
     if (tourPhase === 'arrived' || tourPhase === 'post-exit' || tourPhase === 'complete') {
       return [...stop.guidePos];
     }
@@ -251,9 +156,9 @@ export function GuidedTourGroup() {
   const samYawRef = useRef(0);
   const waypointIdxRef = useRef(0);
   const arrivedFiredForStopRef = useRef<number | null>(null);
+  const meetTriggeredRef = useRef(false);
 
   const mateGroupRefs = useRef<Array<THREE.Group | null>>([null, null, null]);
-  const mateBodyRefs = useRef<Array<THREE.Group | null>>([null, null, null]);
   const matePositionsRef = useRef<THREE.Vector3[]>(
     TOUR_MATES.map(
       (m) => new THREE.Vector3(initialPos[0] + m.walkOffset[0], 0, initialPos[2] + m.walkOffset[1])
@@ -261,22 +166,27 @@ export function GuidedTourGroup() {
   );
   const mateYawsRef = useRef<number[]>([0, 0, 0]);
 
-  // Reset waypoint tracker whenever stop index or tourActive changes
+  // Reset waypoint tracker whenever stop index or tour state changes
   useEffect(() => {
     waypointIdxRef.current = 0;
     arrivedFiredForStopRef.current = null;
+    if (tourPhase !== 'meet-guide') {
+      meetTriggeredRef.current = false;
+    }
     if (waitingRef.current) {
       waitingRef.current = false;
       setWaitingForPlayer(false);
     }
 
-    if (!tourActive) {
+    if (!isUniTourActive) {
       hudBus.beaconActive = false;
       hudBus.tourFocusTarget = null;
+    } else if (tourPhase === 'meet-guide' || tourPhase === 'opening') {
+      samPosRef.current.set(TOUR_START_POS[0], 0, TOUR_START_POS[2]);
     } else if (tourPhase === 'arrived' || tourPhase === 'post-exit' || tourPhase === 'complete') {
       samPosRef.current.set(stop.guidePos[0], 0, stop.guidePos[2]);
     }
-  }, [tourActive, tourStopIndex, tourPhase, stop.guidePos]);
+  }, [isUniTourActive, tourStopIndex, tourPhase, stop.guidePos]);
 
   // Cursor management
   useEffect(() => {
@@ -301,8 +211,9 @@ export function GuidedTourGroup() {
 
     let samMoving = false;
     let isWaiting = false;
+    let isGreeting = false;
 
-    if (!tourActive) {
+    if (!isUniTourActive) {
       // Idle welcome near front gate
       hudBus.beaconActive = false;
       hudBus.tourFocusTarget = null;
@@ -315,6 +226,47 @@ export function GuidedTourGroup() {
       const dzP = hudBus.playerZ - samPos.z;
       const desiredYaw = Math.hypot(dxP, dzP) < 12 ? Math.atan2(dxP, dzP) : 0;
       samYawRef.current = lerpAngle(samYawRef.current, desiredYaw, 1 - Math.exp(-delta * 4.5));
+    } else if (tourPhase === 'meet-guide') {
+      // Sam & group wait by the Main Gate, waving toward the shuttle bus / arriving player
+      isGreeting = true;
+      hudBus.tourFocusTarget = null;
+
+      samPos.x = THREE.MathUtils.lerp(samPos.x, TOUR_START_POS[0], 1 - Math.exp(-delta * 6));
+      samPos.z = THREE.MathUtils.lerp(samPos.z, TOUR_START_POS[2], 1 - Math.exp(-delta * 6));
+
+      const dxP = hudBus.playerX - samPos.x;
+      const dzP = hudBus.playerZ - samPos.z;
+      const distPlayerToStart = Math.hypot(
+        hudBus.playerX - TOUR_START_POS[0],
+        hudBus.playerZ - TOUR_START_POS[2]
+      );
+      const desiredYaw = distPlayerToStart < 28 ? Math.atan2(dxP, dzP) : 0;
+      samYawRef.current = lerpAngle(samYawRef.current, desiredYaw, 1 - Math.exp(-delta * 5.5));
+
+      hudBus.beaconActive = true;
+      hudBus.beaconX = TOUR_START_POS[0];
+      hudBus.beaconZ = TOUR_START_POS[2];
+      hudBus.beaconLabel = 'Meet Sam & the Tour Group';
+      hudBus.beaconColor = '#f5b84a';
+
+      if (distPlayerToStart <= 5.2 && !meetTriggeredRef.current) {
+        meetTriggeredRef.current = true;
+        setTourPhase('opening');
+      }
+    } else if (tourPhase === 'opening') {
+      // Sam welcomes the player at TOUR_START_POS with camera locked on Sam
+      samPos.x = THREE.MathUtils.lerp(samPos.x, TOUR_START_POS[0], 1 - Math.exp(-delta * 6));
+      samPos.z = THREE.MathUtils.lerp(samPos.z, TOUR_START_POS[2], 1 - Math.exp(-delta * 6));
+
+      const toPlayerYaw = Math.atan2(hudBus.playerX - samPos.x, hudBus.playerZ - samPos.z);
+      samYawRef.current = lerpAngle(samYawRef.current, toPlayerYaw, 1 - Math.exp(-delta * 6));
+
+      hudBus.tourFocusTarget = [TOUR_START_POS[0], 1.55, TOUR_START_POS[2]];
+      hudBus.beaconActive = true;
+      hudBus.beaconX = TOUR_START_POS[0];
+      hudBus.beaconZ = TOUR_START_POS[2];
+      hudBus.beaconLabel = 'Meet Sam & the Tour Group';
+      hudBus.beaconColor = '#f5b84a';
     } else if (tourPhase === 'walking') {
       hudBus.tourFocusTarget = null;
 
@@ -396,41 +348,39 @@ export function GuidedTourGroup() {
       hudBus.tourFocusTarget = null;
     }
 
-    // Update "Wait up!" UI badge only on state transition
+    // Update "Wait up!" UI badge & walking animation state only on transitions
     if (isWaiting !== waitingRef.current) {
       waitingRef.current = isWaiting;
       setWaitingForPlayer(isWaiting);
     }
+    if (samMoving !== isMovingRef.current) {
+      isMovingRef.current = samMoving;
+      setIsMoving(samMoving);
+    }
 
-    // Apply Sam's transform & bob/wave animations
+    // Apply Sam's transform & greeting/waiting sway (walk/idle handled by CastCharacter)
     if (samGroupRef.current) {
       samGroupRef.current.position.set(samPos.x, 0, samPos.z);
       samGroupRef.current.rotation.y = samYawRef.current;
     }
     if (samBodyRef.current) {
-      if (samMoving) {
-        samBodyRef.current.position.y = Math.abs(Math.sin(t * 9.5)) * 0.085;
-        samBodyRef.current.rotation.z = Math.sin(t * 9.5) * 0.035;
-        samBodyRef.current.scale.set(1, 1, 1);
-      } else {
-        const breathe = 1 + Math.sin(t * 2.2) * 0.012;
-        samBodyRef.current.scale.set(1, breathe, 1);
-        samBodyRef.current.position.y = THREE.MathUtils.lerp(
-          samBodyRef.current.position.y,
-          Math.sin(t * 1.5) * 0.012,
-          delta * 8
-        );
-        samBodyRef.current.rotation.z = THREE.MathUtils.lerp(
-          samBodyRef.current.rotation.z,
-          isWaiting ? Math.sin(t * 6.5) * 0.05 : 0,
-          delta * 8
-        );
-      }
+      const targetSway =
+        !samMoving && (isWaiting || isGreeting)
+          ? Math.sin(t * (isWaiting ? 6.5 : 4.2)) * (isWaiting ? 0.045 : 0.028)
+          : 0;
+      samBodyRef.current.rotation.z = THREE.MathUtils.lerp(
+        samBodyRef.current.rotation.z,
+        targetSway,
+        delta * 8
+      );
     }
     if (flagRef.current) {
-      // Gentle pennant sway, extra enthusiastic wave when waiting for player!
+      // Gentle pennant sway, extra enthusiastic wave when waiting or greeting!
+      const waving = isWaiting || isGreeting;
       flagRef.current.rotation.z =
-        -0.12 + Math.sin(t * (isWaiting ? 8.5 : samMoving ? 6.0 : 2.4)) * (isWaiting ? 0.24 : 0.06);
+        -0.12 +
+        Math.sin(t * (isWaiting ? 8.5 : isGreeting ? 5.8 : samMoving ? 6.0 : 2.4)) *
+          (waving ? (isWaiting ? 0.24 : 0.16) : 0.06);
     }
 
     // Animate beacon visuals above Sam
@@ -457,8 +407,15 @@ export function GuidedTourGroup() {
       let targetZ: number;
       let faceSam = false;
 
-      if (!tourActive || tourPhase === 'arrived' || tourPhase === 'post-exit' || tourPhase === 'complete') {
-        // Semicircle slightly behind Sam, facing Sam
+      if (
+        !isUniTourActive ||
+        tourPhase === 'meet-guide' ||
+        tourPhase === 'opening' ||
+        tourPhase === 'arrived' ||
+        tourPhase === 'post-exit' ||
+        tourPhase === 'complete'
+      ) {
+        // Semicircle slightly behind Sam, facing Sam & the arriving player
         const baseAngle = samYawRef.current + Math.PI + mate.semiAngle;
         targetX = samPos.x + Math.sin(baseAngle) * mate.semiDist;
         targetZ = samPos.z + Math.cos(baseAngle) * mate.semiDist;
@@ -496,48 +453,39 @@ export function GuidedTourGroup() {
         group.position.set(pos.x, 0, pos.z);
         group.rotation.y = mateYawsRef.current[i];
       }
-
-      const body = mateBodyRefs.current[i];
-      if (body) {
-        if (mateMoving) {
-          body.position.y = Math.abs(Math.sin(t * 9.0 + mate.bobPhase)) * 0.075;
-          body.rotation.z = Math.sin(t * 9.0 + mate.bobPhase) * 0.03;
-          body.scale.set(1, 1, 1);
-        } else {
-          const breathe = 1 + Math.sin(t * 2.0 + mate.bobPhase) * 0.011;
-          body.scale.set(1, breathe, 1);
-          body.position.y = THREE.MathUtils.lerp(
-            body.position.y,
-            Math.sin(t * 1.3 + mate.bobPhase) * 0.01,
-            delta * 8
-          );
-          body.rotation.z = THREE.MathUtils.lerp(body.rotation.z, 0, delta * 8);
-        }
-      }
     }
   });
 
   const handleClickSam = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (!tourActive) {
-      startTour(false);
+    if (!isUniTourActive) {
+      startTour(false, 'university');
+    } else if (tourPhase === 'meet-guide') {
+      meetTriggeredRef.current = true;
+      setTourPhase('opening');
     }
   };
 
-  const signSubtitle = !tourActive
+  const canClickSam = !isUniTourActive || tourPhase === 'meet-guide';
+
+  const signSubtitle = !isUniTourActive
     ? 'Click or press E to join tour'
-    : waitingForPlayer
-      ? 'Wait up! Come follow me!'
-      : tourPhase === 'walking'
-        ? `Heading to ${stop.title}`
-        : `Stop ${stop.stopNumber} of ${TOUR_STOPS.length}`;
+    : tourPhase === 'meet-guide'
+      ? 'Walk over to join the tour!'
+      : tourPhase === 'opening'
+        ? 'Welcome to Maplewood!'
+        : waitingForPlayer
+          ? 'Wait up! Come follow me!'
+          : tourPhase === 'walking'
+            ? `Heading to ${stop.title}`
+            : `Stop ${stop.stopNumber} of ${TOUR_STOPS.length}`;
 
   return (
     <group>
       {/* Sam the Tour Guide */}
       <group ref={samGroupRef} position={initialPos}>
         <group ref={samBodyRef}>
-          <ClonedNpcBody look={SAM_LOOK} />
+          <CastCharacter model="char_pilot" outfitTint="#d97706" walking={isMoving} />
           <MaplewoodPennant flagRef={flagRef} />
         </group>
 
@@ -547,7 +495,7 @@ export function GuidedTourGroup() {
           onClick={handleClickSam}
           onPointerOver={(e) => {
             e.stopPropagation();
-            if (!tourActive) setHovered(true);
+            if (canClickSam) setHovered(true);
           }}
           onPointerOut={(e) => {
             e.stopPropagation();
@@ -564,13 +512,13 @@ export function GuidedTourGroup() {
           <meshBasicMaterial
             color={hovered ? '#fde047' : '#f5b84a'}
             transparent
-            opacity={tourActive ? 0.78 : hovered ? 0.88 : 0.52}
+            opacity={isUniTourActive ? 0.78 : hovered ? 0.88 : 0.52}
             side={THREE.DoubleSide}
           />
         </mesh>
 
         {/* Active Tour Visual Beacon: tall translucent golden light pillar + floating diamond */}
-        {tourActive && (
+        {isUniTourActive && (
           <>
             <mesh position={[0, 6.2, 0]}>
               <cylinderGeometry args={[0.22, 0.52, 12.4, 16, 1, true]} />
@@ -620,13 +568,12 @@ export function GuidedTourGroup() {
             initialPos[2] + mate.walkOffset[1],
           ]}
         >
-          <group
-            ref={(el) => {
-              mateBodyRefs.current[idx] = el;
-            }}
-          >
-            <ClonedNpcBody look={mate.look} />
-          </group>
+          <CastCharacter
+            model={mate.model}
+            outfitTint={mate.outfitTint}
+            walking={isMoving}
+            phaseOffset={mate.bobPhase}
+          />
         </group>
       ))}
     </group>

@@ -550,4 +550,334 @@ export const POSTERS: Record<string, PosterData> = {
       },
     ],
   },
+
+  'poster-clubs-abroad': {
+    id: 'poster-clubs-abroad',
+    sceneId: 'uni-clubs',
+    title: 'Clubs, Study Abroad & Internships',
+    subtitle: 'Build Friendships, Travel the World & Try Real Careers',
+    rootTitle: 'Beyond Class',
+    rootLevel1:
+      'College is way more than homework — join fun clubs, earn scholarships to study in other countries, and try paid internships!',
+    rootLevel2:
+      'Co-curricular experiences like student organizations, funded study abroad programs, and credit-bearing internships build leadership, global fluency, and career readiness.',
+    accentColor: '#f59e0b',
+    branches: [
+      {
+        id: 'clubs-orgs',
+        title: '100+ Student Clubs',
+        emoji: '🎭',
+        level1:
+          'Find friends who love what you love — robotics, music, hiking, esports, cultural clubs, or start your own club!',
+        level2:
+          'Student-led organizations offer instant community, leadership roles, event budgets, and networking across every major on campus.',
+        exampleCareer: 'Club President, Event Planner, Community Organizer',
+      },
+      {
+        id: 'clubs-abroad',
+        title: 'Study Abroad',
+        emoji: '✈️',
+        level1:
+          'Take real college classes for a summer or semester in Japan, Spain, Ghana, or Costa Rica while earning credits!',
+        level2:
+          'Semester and summer exchange programs let students earn degree credits internationally, often taught in English and supported by scholarships.',
+        exampleCareer: 'International Educator, Diplomat, Global Program Manager',
+      },
+      {
+        id: 'clubs-travel-aid',
+        title: 'Travel Scholarships',
+        emoji: '🌟',
+        level1:
+          'You don\'t have to be rich to study abroad! Grants and special scholarships help first-gen students pay for flights and housing.',
+        level2:
+          'Federal Pell Grants carry over to approved study abroad terms, and awards like the Gilman Scholarship specifically fund underrepresented travelers.',
+        exampleCareer: 'Study Abroad Advisor, Global Nonprofit Coordinator',
+      },
+      {
+        id: 'clubs-internships',
+        title: 'Paid Internships',
+        emoji: '💼',
+        level1:
+          'Test-drive a real job over the summer — get paid, learn from pros, and build your resume before graduation!',
+        level2:
+          'Internships pair classroom knowledge with real-world workplace experience, frequently leading directly to full-time job offers after graduation.',
+        exampleCareer: 'Museum Intern, Software Intern, Hospital Research Fellow',
+      },
+    ],
+  },
+
+  'poster-history-arts': {
+    id: 'poster-history-arts',
+    sceneId: 'uni-history',
+    title: 'History, Media & Storytelling',
+    subtitle: 'Investigating the Past & Creating Digital Stories',
+    rootTitle: 'History & Media',
+    rootLevel1:
+      'Become a time-travel detective! Uncover real letters, photos, and maps, then turn discoveries into films, museums, and games.',
+    rootLevel2:
+      'History and Digital Media Arts combine primary-source archival research with documentary filmmaking, curation, and interactive storytelling.',
+    accentColor: '#b45309',
+    branches: [
+      {
+        id: 'hist-archives',
+        title: 'Primary Sources & Archives',
+        emoji: '📜',
+        level1:
+          'Skip boring memorization — examine real diaries, old newspapers, and historic maps to solve mysteries from the past!',
+        level2:
+          'Archival historians analyze firsthand documents, oral histories, and physical artifacts to reconstruct accurate, inclusive accounts of human events.',
+        exampleCareer: 'Archivist, Historical Researcher, Investigative Journalist',
+      },
+      {
+        id: 'hist-documentary',
+        title: 'Documentary Film & Audio',
+        emoji: '🎬',
+        level1:
+          'Use cameras, microphones, and editing software to turn true stories and community voices into films and podcasts.',
+        level2:
+          'Documentary and media production programs train students in cinematography, audio storytelling, scriptwriting, and ethical journalism.',
+        exampleCareer: 'Documentary Filmmaker, Podcast Producer, Video Editor',
+      },
+      {
+        id: 'hist-museums',
+        title: 'Museums & Public History',
+        emoji: '🏺',
+        level1:
+          'Design interactive museum exhibits, preserve rare treasures, and help families explore history up close!',
+        level2:
+          'Public historians and curators blend preservation science with exhibit design so museums, national parks, and heritage sites engage the public.',
+        exampleCareer: 'Museum Curator, Exhibit Designer, Park Historian',
+      },
+      {
+        id: 'hist-games',
+        title: 'Game & Interactive Design',
+        emoji: '🎮',
+        level1:
+          'Build rich worlds, characters, and storylines for video games, virtual reality tours, and digital art installations!',
+        level2:
+          'Digital media artists unite historical world-building, visual design, and narrative craft for gaming, animation, and interactive education.',
+        exampleCareer: 'Game Narrative Designer, 3D World Artist, UX Storyteller',
+      },
+    ],
+  },
+
+  'poster-chemistry': {
+    id: 'poster-chemistry',
+    sceneId: 'uni-chemistry',
+    title: 'Chemistry & Earth Science',
+    subtitle: 'Atoms, Clean Water, Climate & Future Energy',
+    rootTitle: 'Chemistry & Earth',
+    rootLevel1:
+      'Mix, test, and discover what the world is made of — from clean drinking water and rocks to electric-car batteries!',
+    rootLevel2:
+      'Chemistry and Earth Sciences investigate matter, chemical reactions, and planetary systems to solve environmental, energy, and health challenges.',
+    accentColor: '#0d9488',
+    branches: [
+      {
+        id: 'chem-water',
+        title: 'Clean Water & Environment',
+        emoji: '💧',
+        level1:
+          'Test rivers, soil, and air in the lab to spot pollution early and keep neighborhood water safe to drink!',
+        level2:
+          'Environmental chemists use spectroscopy and analytical testing to monitor water quality, remediate contaminants, and protect ecosystems.',
+        exampleCareer: 'Water Quality Scientist, Environmental Chemist, EPA Analyst',
+      },
+      {
+        id: 'chem-energy',
+        title: 'Batteries & Green Energy',
+        emoji: '🔋',
+        level1:
+          'Invent better batteries for electric cars, phones, and solar farms — plus new eco-friendly materials!',
+        level2:
+          'Materials chemists engineer high-capacity energy storage, solar photovoltaics, and biodegradable polymers to power a sustainable future.',
+        exampleCareer: 'Battery Chemist, Materials Scientist, Clean Energy Researcher',
+      },
+      {
+        id: 'chem-earth',
+        title: 'Earth & Climate Science',
+        emoji: '🌋',
+        level1:
+          'Study volcanoes, glaciers, weather patterns, and oceans to understand how our planet changes over time.',
+        level2:
+          'Geoscientists and climatologists analyze rock strata, atmospheric data, and satellite models to forecast hazards and guide climate resilience.',
+        exampleCareer: 'Geologist, Climate Scientist, Meteorologist',
+      },
+      {
+        id: 'chem-labs',
+        title: 'Lab Credits & Paid Research',
+        emoji: '🧪',
+        level1:
+          'Earn hands-on lab credits every week and even get paid as an undergrad to run real experiments with professors!',
+        level2:
+          'Weekly laboratory sections build precision instrumentation skills, preparing undergraduates for grant-funded research assistantships and STEM careers.',
+        exampleCareer: 'Analytical Lab Chemist, Pharmacist, Forensic Scientist',
+      },
+    ],
+  },
+
+  'poster-cs-robotics': {
+    id: 'poster-cs-robotics',
+    sceneId: 'uni-cs',
+    title: 'Computer Science & Robotics',
+    subtitle: 'Coding, AI, Autonomous Machines & Teamwork',
+    rootTitle: 'CS & Robotics',
+    rootLevel1:
+      'No coding experience needed! Learn to build apps, train helpful AI, and program smart robots that explore the real world.',
+    rootLevel2:
+      'Computer Science and Robotics unite algorithms, software engineering, artificial intelligence, and embedded sensors to build intelligent systems.',
+    accentColor: '#4f46e5',
+    branches: [
+      {
+        id: 'cs-beginner',
+        title: 'Start From Zero Coding',
+        emoji: '💡',
+        level1:
+          'Never written code before? Intro classes start at step one — teaching you how to turn creative ideas into working programs!',
+        level2:
+          'Foundational CS courses build algorithmic thinking and programming fluency from scratch, welcoming complete beginners from every background.',
+        exampleCareer: 'Software Developer, App Creator, Web Engineer',
+      },
+      {
+        id: 'cs-robotics',
+        title: 'Autonomous Robotics',
+        emoji: '🤖',
+        level1:
+          'Program rovers, drones, and robotic arms with cameras and sensors so they can navigate obstacles all on their own!',
+        level2:
+          'Robotics combines computer vision, control systems, and microcontroller programming to create machines for rescue, medicine, and space.',
+        exampleCareer: 'Robotics Software Engineer, Autonomous Vehicle Dev, Drone Engineer',
+      },
+      {
+        id: 'cs-ai',
+        title: 'AI & Data Science',
+        emoji: '🧠',
+        level1:
+          'Teach computers to recognize patterns — like spotting wildfires from satellites, translating languages, or helping doctors!',
+        level2:
+          'Machine learning and data science apply statistics and neural networks to extract insights and build responsible, human-centered AI tools.',
+        exampleCareer: 'AI Engineer, Data Scientist, Machine Learning Researcher',
+      },
+      {
+        id: 'cs-teamwork',
+        title: 'Team Projects & Internships',
+        emoji: '🚀',
+        level1:
+          'Code alongside teammates on apps and games, then land paid summer internships at tech companies and labs!',
+        level2:
+          'Collaborative software studios mirror real industry workflows — pairing agile teamwork with paid summer internships that launch high-demand careers.',
+        exampleCareer: 'Full-Stack Engineer, Game Programmer, Product Manager',
+      },
+    ],
+  },
+
+  'poster-allied-health': {
+    id: 'poster-allied-health',
+    sceneId: 'cc-allied-health',
+    title: 'Allied Health & Emergency Care',
+    subtitle: 'Fast, Hands-On Medical Careers in 1 Semester to 2 Years',
+    rootTitle: 'Allied Health',
+    rootLevel1:
+      'Help save lives and care for patients without 8 years of med school! Train fast for EMT, X-Ray, Ultrasound, or Dental careers.',
+    rootLevel2:
+      'Allied Health programs at community colleges pair high-tech clinical labs with real hospital rotations for rapid entry into essential healthcare roles.',
+    accentColor: '#f43f5e',
+    branches: [
+      {
+        id: 'ah-emt',
+        title: 'EMT & Paramedic',
+        emoji: '🚑',
+        level1:
+          'Become a certified EMT in just 1 semester! Respond to 911 calls, give emergency care, and help people when every second counts.',
+        level2:
+          'One-semester EMT certificates launch immediate careers in emergency response, with clear pathways into 2-year Paramedic and Fire Science degrees.',
+        exampleCareer: 'EMT, Flight Paramedic, Firefighter-Paramedic',
+      },
+      {
+        id: 'ah-imaging',
+        title: 'X-Ray & Ultrasound Tech',
+        emoji: '🩻',
+        level1:
+          'Use high-tech sound waves and medical scanners to peek inside the human body and help doctors spot injuries or check on babies!',
+        level2:
+          'Diagnostic medical sonography and radiologic technology programs train specialists in anatomy, imaging physics, and compassionate patient care.',
+        exampleCareer: 'Ultrasound Tech (Sonographer), X-Ray Tech, MRI Technologist',
+      },
+      {
+        id: 'ah-dental',
+        title: 'Dental Hygiene & Assisting',
+        emoji: '🦷',
+        level1:
+          'Keep community smiles bright! Clean teeth, take dental X-rays, and work steady daytime hours in friendly clinics.',
+        level2:
+          'Accredited dental programs combine campus clinic practice with preventive oral health science, leading to high-wage licensed careers in 1–2 years.',
+        exampleCareer: 'Dental Hygienist, Orthodontic Assistant, Oral Health Educator',
+      },
+      {
+        id: 'ah-clinicals',
+        title: 'Real Hospital Clinicals',
+        emoji: '🏥',
+        level1:
+          'Learn by doing! Practice on realistic training gear on campus, then shadow real paramedics and hospital pros.',
+        level2:
+          'Supervised clinical rotations at partner ambulances, clinics, and hospitals build real-world confidence and often connect students to their first employer.',
+        exampleCareer: 'Respiratory Therapist, Physical Therapist Assistant, ER Tech',
+      },
+    ],
+  },
+
+  'poster-cyber-it': {
+    id: 'poster-cyber-it',
+    sceneId: 'cc-cyber',
+    title: 'IT & Cybersecurity Operations',
+    subtitle: 'Defend Networks, Earn Industry Certs & Launch Tech Fast',
+    rootTitle: 'IT & Cyber',
+    rootLevel1:
+      'Be a digital bodyguard! Learn ethical hacking, build networks, and earn tech certifications that get you hired fast.',
+    rootLevel2:
+      'Applied IT and Cybersecurity programs focus on hands-on network defense, ethical hacking, cloud operations, and nationally recognized industry certifications.',
+    accentColor: '#0284c7',
+    branches: [
+      {
+        id: 'cyber-ethical',
+        title: 'Ethical Hacking & Defense',
+        emoji: '🕵️',
+        level1:
+          'Practice finding security weak spots in a safe lab so you can block real hackers and stop ransomware attacks!',
+        level2:
+          'Penetration testing and blue-team defense labs train students to detect intrusions, patch vulnerabilities, and respond to live security incidents.',
+        exampleCareer: 'Cybersecurity Analyst, Ethical Hacker, SOC Specialist',
+      },
+      {
+        id: 'cyber-certs',
+        title: 'Industry Certifications',
+        emoji: '🏅',
+        level1:
+          'Earn famous tech badges like CompTIA A+, Network+, and Security+ that employers recognize everywhere!',
+        level2:
+          'Coursework aligns directly with vendor-neutral certifications (CompTIA, Cisco, AWS) that validate job-ready technical mastery nationwide.',
+        exampleCareer: 'Network Administrator, Systems Technician, Cloud Support Tech',
+      },
+      {
+        id: 'cyber-community',
+        title: 'Defending Hospitals & Schools',
+        emoji: '🏥',
+        level1:
+          'Every hospital, school, bank, and city power grid needs IT pros to keep Wi-Fi running and private data locked tight.',
+        level2:
+          'Critical infrastructure organizations rely on trained cybersecurity defenders to safeguard patient records, student systems, and public utilities.',
+        exampleCareer: 'Hospital IT Defender, School Systems Admin, Grid Security Tech',
+      },
+      {
+        id: 'cyber-fast',
+        title: 'Fast, Debt-Smart Tech Path',
+        emoji: '⚡',
+        level1:
+          'Start working in IT in under 1 year with a certificate — or earn a 2-year degree without 4 years of university tuition!',
+        level2:
+          'Stackable IT certificates and Applied Associate degrees enable rapid tech employment, paid internships, and optional 2+2 university transfer.',
+        exampleCareer: 'IT Support Specialist, Junior Security Engineer, Help Desk Lead',
+      },
+    ],
+  },
 };

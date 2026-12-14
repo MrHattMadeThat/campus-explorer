@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Html, useGLTF } from '@react-three/drei';
+import { useEffect, useRef, useState } from 'react';
+import { Html } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { WorldSign } from '../ui/WorldSign';
 import type { NpcData } from '../types/game';
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
+import { CastCharacter } from './CastCharacter';
 
 export interface NpcCharacterProps {
   npc: NpcData;
@@ -14,88 +15,22 @@ export interface NpcCharacterProps {
   onInteract?: () => void;
 }
 
-const NPC_MODEL_URL = './models/npc-base.glb';
-
 export function NpcCharacter({
   npc,
   position = [0, 0, 0],
   rotationY = 0,
   onInteract,
 }: NpcCharacterProps) {
-  const { scene } = useGLTF(NPC_MODEL_URL);
   const openNpc = useGameStore((s) => s.openNpc);
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
   const [hovered, setHovered] = useState(false);
 
-  const bodyRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
 
   const talkTask =
     LOCATIONS[npc.sceneId]?.tasks.find((t) => t.type === 'talk' && t.npcId === npc.id) ??
     LOCATIONS[npc.sceneId]?.tasks.find((t) => t.type === 'talk' && !t.npcId);
   const hasTalked = talkTask ? completedTaskIds.includes(talkTask.id) : false;
-
-  // Clone scene and materials uniquely per NPC instance
-  const { clonedScene, clonedMaterials } = useMemo(() => {
-    const clone = scene.clone(true);
-    const createdMaterials: THREE.Material[] = [];
-
-    const colorMap: Record<string, string> = {
-      Skin: npc.skinColor,
-      Outfit: npc.outfitColor,
-      Pants: npc.pantsColor,
-      Hair: npc.hairColor,
-      Accent: npc.accentColor,
-    };
-
-    clone.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-
-        // Toggle glasses meshes
-        if (mesh.name.toLowerCase().includes('glasses')) {
-          mesh.visible = Boolean(npc.hasGlasses);
-        }
-
-        const applyRecolor = (mat: THREE.Material): THREE.Material => {
-          const matClone = mat.clone();
-          createdMaterials.push(matClone);
-          const matchedKey = Object.keys(colorMap).find(
-            (key) => matClone.name === key || matClone.name.startsWith(`${key}.`)
-          );
-          if (matchedKey && 'color' in matClone) {
-            (matClone as THREE.MeshStandardMaterial).color.set(colorMap[matchedKey]);
-          }
-          return matClone;
-        };
-
-        if (Array.isArray(mesh.material)) {
-          mesh.material = mesh.material.map(applyRecolor);
-        } else if (mesh.material) {
-          mesh.material = applyRecolor(mesh.material);
-        }
-      }
-    });
-
-    return { clonedScene: clone, clonedMaterials: createdMaterials };
-  }, [
-    scene,
-    npc.skinColor,
-    npc.outfitColor,
-    npc.pantsColor,
-    npc.hairColor,
-    npc.accentColor,
-    npc.hasGlasses,
-  ]);
-
-  // Dispose uniquely cloned materials on unmount
-  useEffect(() => {
-    return () => {
-      clonedMaterials.forEach((m) => m.dispose());
-    };
-  }, [clonedMaterials]);
 
   // Cursor management
   useEffect(() => {
@@ -109,14 +44,9 @@ export function NpcCharacter({
     };
   }, [hovered]);
 
-  // Gentle idle breathing + floor ring pulse
+  // Gentle floor ring pulse
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    if (bodyRef.current) {
-      const breathe = 1 + Math.sin(t * 2.1) * 0.012;
-      bodyRef.current.scale.set(1, breathe, 1);
-      bodyRef.current.position.y = Math.sin(t * 1.4) * 0.015;
-    }
     if (ringRef.current) {
       const pulse = 1 + Math.sin(t * 2.6) * 0.06;
       ringRef.current.scale.set(pulse, pulse, 1);
@@ -134,10 +64,11 @@ export function NpcCharacter({
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      {/* Animated character mesh */}
-      <group ref={bodyRef}>
-        <primitive object={clonedScene} />
-      </group>
+      {/* Stylized cast character mesh with built-in idle animation */}
+      <CastCharacter
+        model={npc.castModel ?? 'ped_adult_a'}
+        outfitTint={npc.outfitColor}
+      />
 
       {/* Forgiving invisible click hitbox */}
       <mesh
