@@ -9,7 +9,7 @@
  */
 import type { ObstacleBox, WorldBounds } from '../PlayerController';
 
-export const WALK_BOUNDS: WorldBounds = { minX: -48, maxX: 48, minZ: -44, maxZ: 54 };
+export const WALK_BOUNDS: WorldBounds = { minX: -52, maxX: 52, minZ: -48, maxZ: 54 };
 
 /** Sea surface height (the player always walks at y = 0). */
 export const WATER_Y = -0.7;
@@ -189,23 +189,24 @@ export interface Rect {
 
 /** Areas where no tree / tuft / rock may be scattered (buildings, paths, lots). */
 export const KEEP_CLEAR: Rect[] = [
-  // Expanded campus core: grand coastal plaza, 3 halls, compass fountain
-  { minX: -34, maxX: 34, minZ: -33, maxZ: 18 },
+  // Student Success Hall + outdoor study pergola & terrace (North)
+  { minX: -18, maxX: 18, minZ: -41, maxZ: -21 },
+  // Health Sciences + clinical ambulance bay (West)
+  { minX: -44, maxX: -22, minZ: -18, maxZ: 10 },
+  // Applied Tech Center + outdoor maker/fabrication yard (East)
+  { minX: 22, maxX: 45, minZ: -23, maxZ: 6 },
+  // Central Coastal Commons, walkways & grand arrival avenue
+  { minX: -24, maxX: 24, minZ: -22, maxZ: 16 },
   // Waterfront arrival avenue, archway, shuttle, café, boathouse & promenade strip
-  { minX: -18, maxX: 46, minZ: 17, maxZ: 34 },
-  // Parking lot
-  { minX: 22, maxX: 43, minZ: 4.5, maxZ: 21 },
-  // Picnic area
-  { minX: -40, maxX: -24, minZ: 4, maxZ: 19 },
+  { minX: -20, maxX: 48, minZ: 16, maxZ: 34 },
+  // Commuter Parking lot (East)
+  { minX: 30, maxX: 49, minZ: 5.5, maxZ: 21.5 },
+  // Picnic area (West)
+  { minX: -43, maxX: -24, minZ: 6, maxZ: 19 },
   // Dune path
   { minX: DUNE_PATH.minX - 1, maxX: DUNE_PATH.maxX + 1, minZ: 14, maxZ: 34 },
-  // North loop path
-  { minX: -38, maxX: 38, minZ: -38, maxZ: -33.5 },
-  { minX: -39.5, maxX: -35, minZ: -38, maxZ: 8 },
-  { minX: 35, maxX: 39.5, minZ: -38, maxZ: 6 },
-  // Plaza sides → loop, plaza → picnic walk
-  { minX: -38, maxX: 38, minZ: -12, maxZ: -7.5 },
-  { minX: -39, maxX: -18, minZ: 7, maxZ: 11.4 },
+  // Outer north loop path
+  { minX: -44, maxX: 44, minZ: -44, maxZ: -40 },
 ];
 
 export function inRect(x: number, z: number, r: Rect, pad = 0) {

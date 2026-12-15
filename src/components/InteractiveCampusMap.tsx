@@ -96,9 +96,9 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     label: 'Student Success Hall',
     shortLabel: 'Success Hall',
     x: 0,
-    z: -25.5,
-    w: 16,
-    d: 10,
+    z: -32.0,
+    w: 18,
+    d: 12,
     color: '#0891b2',
     icon: '🧭',
   },
@@ -106,10 +106,10 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     sceneId: 'cc-health-hall',
     label: 'Health Sciences Building',
     shortLabel: 'Health Sci',
-    x: -25.5,
-    z: -3,
-    w: 10,
-    d: 15,
+    x: -33.5,
+    z: -6.0,
+    w: 12,
+    d: 16,
     color: '#e11d48',
     icon: '🩺',
   },
@@ -117,10 +117,10 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     sceneId: 'cc-tech-hall',
     label: 'Applied Technology Center',
     shortLabel: 'Applied Tech',
-    x: 25.5,
-    z: -3,
-    w: 10,
-    d: 15,
+    x: 33.5,
+    z: -6.0,
+    w: 12,
+    d: 16,
     color: '#ea580c',
     icon: '⚡',
   },
@@ -128,10 +128,10 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     sceneId: 'cc-culinary',
     label: 'Harbour Café & Culinary',
     shortLabel: 'Culinary Café',
-    x: -10.5,
+    x: -12.5,
     z: 21.5,
-    w: 8.5,
-    d: 6,
+    w: 9,
+    d: 6.5,
     color: '#d97706',
     icon: '👨‍🍳',
   },
@@ -139,9 +139,9 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     sceneId: 'cc-marine',
     label: 'Marine Tech Boathouse',
     shortLabel: 'Boathouse',
-    x: 27,
+    x: 27.5,
     z: 24.75,
-    w: 9,
+    w: 9.5,
     d: 7,
     color: '#0369a1',
     icon: '⚓',
@@ -196,7 +196,7 @@ export function InteractiveCampusMap({ campus }: { campus: CampusId }) {
   const playerRootScene = currentLoc?.parentBuildingId ?? currentScene;
 
   // Map world coordinates -> SVG viewBox coordinates
-  const viewBox = isUni ? '-60 -52 122 118' : '-50 -44 102 102';
+  const viewBox = isUni ? '-60 -52 122 118' : '-54 -48 110 106';
 
   // Compute tour route polyline points
   const tourRoutePts = showTourOnThisCampus
@@ -356,45 +356,86 @@ export function InteractiveCampusMap({ campus }: { campus: CampusId }) {
           ) : (
             <>
               {/* Harborview Coastal Ocean */}
-              <rect x="-50" y="-44" width="102" height="102" fill="#0c4a6e" />
-              {/* Main Coastal Campus Landmass */}
+              <rect x="-54" y="-48" width="110" height="106" fill="#0c4a6e" />
+              {/* Main Coastal Campus Landmass (Lush Green Lawns) */}
               <path
-                d="M -48 -42 L 48 -42 L 48 33.2 L -13 33.2 L -13 39 Q -32 41 -48 39 Z"
-                fill="#3d6b52"
+                d="M -52 -45 L 52 -45 L 52 33.2 L -15 33.2 L -15 39.5 Q -34 42 -52 39.5 Z"
+                fill="#3a6b4c"
                 stroke="#cbd5e1"
                 strokeWidth="0.7"
               />
+              {/* Soft Inner Campus Lawn Quad Patches */}
+              <rect x="-25" y="-25" width="50" height="44" rx="5" fill="#447d57" opacity="0.55" />
               {/* Sandy Beach & Picnic Dunes (Southwest) */}
               <path
-                d="M -48 25 L -13 25 L -13 39 Q -32 41 -48 39 Z"
+                d="M -52 25.5 L -15 25.5 L -15 39.5 Q -34 42 -52 39.5 Z"
                 fill="#d9c698"
-                opacity="0.75"
+                opacity="0.78"
               />
-              <text x="-31" y="34.5" textAnchor="middle" fontSize="2.3" fontWeight="bold" fill="#57432a">
+              <text x="-33.5" y="34.8" textAnchor="middle" fontSize="2.3" fontWeight="bold" fill="#57432a">
                 Picnic Dunes &amp; Beach
               </text>
               {/* Wooden Seawall Promenade */}
-              <rect x="-13" y="28.5" width="59" height="4.8" fill="#a8845c" />
+              <rect x="-15" y="28.5" width="66" height="4.8" fill="#a8845c" />
               {/* Wooden Pier extending out into the Harbour */}
               <rect x="16" y="29" width="3.2" height="23" fill="#b48a5a" stroke="#78532a" strokeWidth="0.4" />
               <text x="17.6" y="55.2" textAnchor="middle" fontSize="2.3" fontWeight="bold" fill="#bae6fd">
                 Harbour Pier
               </text>
-              {/* Commuter Parking Lot (East) */}
-              <rect x="25" y="6" width="16" height="14" rx="1.2" fill="#475569" stroke="#94a3b8" strokeWidth="0.5" />
-              <text x="33" y="13.8" textAnchor="middle" fontSize="2.2" fill="#e2e8f0" opacity="0.85">
+              {/* Ambulance Bay beside Health Sciences */}
+              <rect x="-38.5" y="4.2" width="10.5" height="5.8" rx="1.0" fill="#475569" stroke="#f43f5e" strokeWidth="0.5" />
+              <rect x="-36.5" y="5.7" width="3.6" height="2.4" rx="0.4" fill="#f8fafc" stroke="#e11d48" strokeWidth="0.35" />
+              <text x="-33.2" y="12.5" textAnchor="middle" fontSize="2.0" fontWeight="bold" fill="#fecdd3">
+                Ambulance Bay
+              </text>
+              {/* Maker Yard beside Applied Tech */}
+              <rect x="41.2" y="-12.5" width="8.6" height="13" rx="1.0" fill="#64748b" stroke="#fb923c" strokeWidth="0.5" />
+              <line x1="43" y1="-9" x2="48" y2="-9" stroke="#fdba74" strokeWidth="0.45" opacity="0.8" />
+              <line x1="43" y1="-5.5" x2="48" y2="-5.5" stroke="#fdba74" strokeWidth="0.45" opacity="0.8" />
+              <text x="45.5" y="3.1" textAnchor="middle" fontSize="2.0" fontWeight="bold" fill="#fed7aa">
+                Maker Yard
+              </text>
+              {/* Commuter Parking Lot (East: x 32..47, z 7..20) */}
+              <rect x="32" y="7" width="15" height="13" rx="1.2" fill="#475569" stroke="#94a3b8" strokeWidth="0.5" />
+              <line x1="34" y1="11.5" x2="45" y2="11.5" stroke="#cbd5e1" strokeWidth="0.35" strokeDasharray="1.2 1.2" opacity="0.6" />
+              <line x1="34" y1="15.8" x2="45" y2="15.8" stroke="#cbd5e1" strokeWidth="0.35" strokeDasharray="1.2 1.2" opacity="0.6" />
+              <text x="39.5" y="14.3" textAnchor="middle" fontSize="2.1" fontWeight="bold" fill="#e2e8f0" opacity="0.9">
                 Parking Lot
               </text>
-              {/* Expanded Paved Coastal Plaza */}
-              <rect x="-21" y="-20" width="42" height="36" rx="2.5" fill="#cbd5e1" opacity="0.88" />
-              {/* Grand Waterfront Arrival Avenue */}
-              <rect x="-3.2" y="16" width="6.4" height="13" fill="#e2e8f0" />
-              {/* Teal Axis Strips */}
-              <rect x="-1.4" y="-20" width="2.8" height="36" fill="#bae6fd" opacity="0.65" />
-              <rect x="-19" y="-4.2" width="38" height="2.4" fill="#bae6fd" opacity="0.65" />
-              {/* Centerpiece Coastal Compass Fountain */}
-              <circle cx="0" cy="-2.5" r="4.8" fill="#e2e8f0" stroke="#0891b2" strokeWidth="0.7" />
-              <circle cx="0" cy="-2.5" r="2.7" fill="#38bdf8" />
+              {/* Crisp Crisscrossing Campus Walkways */}
+              {/* North-South Central Spine (Student Success -> Coastal Commons -> Seawall) */}
+              <line x1="0" y1="-26.5" x2="0" y2="28.8" stroke="#e2e8f0" strokeWidth="3.6" />
+              <line x1="0" y1="-26.5" x2="0" y2="28.8" stroke="#bae6fd" strokeWidth="1.2" opacity="0.55" />
+              {/* East-West Main Axis (Health Sciences <-> Coastal Commons <-> Applied Tech) */}
+              <line x1="-27.5" y1="-6.0" x2="27.5" y2="-6.0" stroke="#e2e8f0" strokeWidth="3.2" />
+              <line x1="-27.5" y1="-6.0" x2="27.5" y2="-6.0" stroke="#bae6fd" strokeWidth="1.0" opacity="0.5" />
+              {/* Diagonal & Perimeter Scenic Walkways */}
+              <polyline points="-25.5,-6 -12,-17 0,-23.5" fill="none" stroke="#dce4ec" strokeWidth="2.0" strokeLinejoin="round" />
+              <polyline points="25.5,-6 12,-17 0,-23.5" fill="none" stroke="#dce4ec" strokeWidth="2.0" strokeLinejoin="round" />
+              <polyline points="-25.5,-6 -15,8 -7.8,21.5 0,21.5" fill="none" stroke="#dce4ec" strokeWidth="2.0" strokeLinejoin="round" />
+              <polyline points="25.5,-6 17,8 32,13.5" fill="none" stroke="#dce4ec" strokeWidth="2.0" strokeLinejoin="round" />
+              <polyline points="0,21.5 14,24.75 22.5,24.75" fill="none" stroke="#dce4ec" strokeWidth="2.2" strokeLinejoin="round" />
+              <line x1="-15" y1="8" x2="-25" y2="17" stroke="#dce4ec" strokeWidth="1.6" />
+              {/* Coastal Commons & Shade-Sail Pavilion at [0, -5.0] */}
+              <circle cx="0" cy="-5.0" r="8.4" fill="#e2e8f0" stroke="#0891b2" strokeWidth="0.65" />
+              <circle cx="0" cy="-5.0" r="6.2" fill="#d1fae5" opacity="0.55" />
+              {/* Shade-Sail Canopy Triangles */}
+              <polygon points="0,-10.2 5.2,-4.6 -0.4,-4.4" fill="#f8fafc" stroke="#0284c7" strokeWidth="0.35" opacity="0.95" />
+              <polygon points="-5.2,-5.4 0,-0.2 0.4,-5.4" fill="#e0f2fe" stroke="#0284c7" strokeWidth="0.35" opacity="0.95" />
+              <circle cx="0" cy="-5.0" r="1.2" fill="#0891b2" />
+              <text
+                x="0"
+                y="6.2"
+                textAnchor="middle"
+                fontSize="2.2"
+                fontWeight="800"
+                fill="#e0f2fe"
+                stroke="#0f172a"
+                strokeWidth="0.45"
+                paintOrder="stroke"
+              >
+                Coastal Commons
+              </text>
               {/* Waterfront Welcome Archway */}
               <rect x="-3.8" y="22.4" width="7.6" height="1.2" rx="0.4" fill="#0891b2" />
               <text x="0" y="45" textAnchor="middle" fontSize="2.8" fontWeight="bold" fill="#bae6fd" opacity="0.9">
@@ -405,8 +446,8 @@ export function InteractiveCampusMap({ campus }: { campus: CampusId }) {
                 className="cursor-pointer"
                 onClick={() => travelTo('uni-quad')}
               >
-                <rect x="9.5" y="24.6" width="7.4" height="3.6" rx="0.9" fill="#d97706" stroke="#fde68a" strokeWidth="0.45" />
-                <text x="13.2" y="31.2" textAnchor="middle" fontSize="2.2" fontWeight="bold" fill="#fde68a">
+                <rect x="7.5" y="24.6" width="7.4" height="3.6" rx="0.9" fill="#d97706" stroke="#fde68a" strokeWidth="0.45" />
+                <text x="11.2" y="31.2" textAnchor="middle" fontSize="2.2" fontWeight="bold" fill="#fde68a">
                   🚌 Shuttle → Uni
                 </text>
               </g>

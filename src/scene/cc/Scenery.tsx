@@ -25,28 +25,29 @@ import {
 
 // ================================================================= layout data
 
-/** Footpaths (flat, path texture). Expanded plaza is x -21..21, z -20..16. */
+/** Footpaths (flat, path texture) weaving through lush green coastal lawns. */
 const PATHS: Rect[] = [
-  // Grand Waterfront Arrival Avenue: Promenade → Archway → Courtyard Plaza
-  { minX: -3.2, maxX: 3.2, minZ: 15.8, maxZ: 29.0 },
+  // Grand Waterfront Arrival Avenue: Promenade → Archway → Central Coastal Commons → Student Success Hall
+  { minX: -3.2, maxX: 3.2, minZ: -26.5, maxZ: 29.0 },
+  // East-West Campus Spine: Health Sciences ↔ Central Coastal Commons ↔ Applied Tech Center
+  { minX: -28.0, maxX: 28.0, minZ: -8.6, maxZ: -3.4 },
+  // Student Success Hall front terrace apron
+  { minX: -12.5, maxX: 12.5, minZ: -26.8, maxZ: -21.5 },
   // Spur to Harbour Café east entrance
-  { minX: -6.8, maxX: -3.0, minZ: 20.0, maxZ: 23.0 },
-  // Plaza → parking lot
-  { minX: 19, maxX: 26, minZ: 14.8, maxZ: 17.8 },
-  // Plaza → picnic area and the west loop
-  { minX: -37, maxX: -20, minZ: 8, maxZ: 10.6 },
+  { minX: -8.6, maxX: -3.0, minZ: 19.8, maxZ: 23.2 },
+  // Promenade → Parking Lot & Applied Tech south walkway
+  { minX: 14, maxX: 33, minZ: 13.5, maxZ: 16.5 },
+  { minX: 22.5, maxX: 25.5, minZ: -4.0, maxZ: 16.5 },
+  // West walkway: Health Sciences → Picnic area → Dune boardwalk
+  { minX: -26.5, maxX: -23.5, minZ: -4.0, maxZ: 12.5 },
+  { minX: -37, maxX: -23.5, minZ: 9.5, maxZ: 12.2 },
   // Picnic area → dune boardwalk
   { minX: DUNE_PATH.minX, maxX: DUNE_PATH.maxX, minZ: 10.4, maxZ: DUNES.minZ - 1 },
-  // Expanded north loop around the campus
-  { minX: -37, maxX: 37, minZ: -37, maxZ: -34.4 },
-  { minX: -37, maxX: -34.4, minZ: -34.4, maxZ: 8 },
-  { minX: 34.4, maxX: 37, minZ: -34.4, maxZ: 6 },
-  // Plaza sides → loop
-  { minX: 20, maxX: 34.4, minZ: -11, maxZ: -8.6 },
-  { minX: -34.4, maxX: -20, minZ: -11, maxZ: -8.6 },
+  // Outer north scenic trail
+  { minX: -43, maxX: 43, minZ: -43, maxZ: -40.5 },
 ];
 
-const LOT: Rect = { minX: 25, maxX: 41, minZ: 6, maxZ: 20 };
+const LOT: Rect = { minX: 32, maxX: 47, minZ: 7, maxZ: 20 };
 const STALL_W = 2.7;
 const LOT_ROWS = [
   { z0: 6.4, z1: 11.2, facing: 0 },
@@ -69,13 +70,13 @@ function carTransform(c: (typeof CARS)[number]) {
   return { x, z, rotY: row.facing };
 }
 
-const CAFE = { x: -10.5, z: 21.5, w: 8.2, d: 5.6, h: 3.8 };
+const CAFE = { x: -12.5, z: 21.5, w: 8.2, d: 5.6, h: 3.8 };
 const CAFE_TABLES: [number, number][] = [
-  [-12.6, 26.2],
-  [-9.6, 26.5],
-  [-6.6, 26.0],
+  [-14.4, 26.2],
+  [-11.2, 26.5],
+  [-8.0, 26.0],
 ];
-const BOATHOUSE = { x: 27, z: 24.75, w: 8.6, d: 6.8, h: 4.2 };
+const BOATHOUSE = { x: 27.5, z: 24.75, w: 8.6, d: 6.8, h: 4.2 };
 const PICNIC_TABLES: { x: number; z: number; r: number }[] = [
   { x: -34, z: 5.2, r: 0.2 },
   { x: -31.4, z: 13.6, r: -0.35 },
@@ -437,6 +438,36 @@ function Cafe() {
         </mesh>
       </group>
       <Instanced geometry={unitBox} material={M.white} items={awning} />
+      {/* Raised Culinary Herb & Vegetable Planter Boxes beside the Kitchen */}
+      {[-2.4, 0.2].map((ox, i) => (
+        <group key={i} position={[x + ox, 0, z - d / 2 - 1.15]}>
+          <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.1, 0.64, 0.95]} />
+            <meshStandardMaterial color="#8c5a32" roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 0.65, 0]}>
+            <boxGeometry args={[1.9, 0.06, 0.78]} />
+            <meshStandardMaterial color="#3f2b1d" roughness={0.95} />
+          </mesh>
+          {[-0.6, 0, 0.6].map((gx, gi) => (
+            <mesh key={gi} position={[gx, 0.84, 0]} castShadow>
+              <dodecahedronGeometry args={[0.24, 0]} />
+              <meshStandardMaterial color={gi % 2 === 0 ? '#15803d' : '#22c55e'} roughness={0.8} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* Chalkboard Menu A-Frame Sign beside the East Entrance */}
+      <group position={[x + w / 2 + 1.05, 0, z + 1.85]} rotation={[0, 0.35, 0]}>
+        <mesh position={[0, 0.52, 0.14]} rotation={[-0.2, 0, 0]} castShadow>
+          <boxGeometry args={[0.68, 1.0, 0.05]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.52, -0.14]} rotation={[0.2, 0, 0]} castShadow>
+          <boxGeometry args={[0.68, 1.0, 0.05]} />
+          <meshStandardMaterial color="#78350f" roughness={0.8} />
+        </mesh>
+      </group>
       {/* Patio */}
       <Instanced geometry={unitCyl} material={M.dark} items={patio.poles} />
       <Instanced geometry={unitCyl} material={M.white} items={patio.tops} />
@@ -555,6 +586,43 @@ function Boathouse() {
         </mesh>
       ))}
       <Instanced geometry={kayakGeo} material={M.kayak} items={kayaks} />
+      {/* Working Boat-Repair Cradle & Skiff Hull + Marine Hoist behind the Boathouse */}
+      <group position={[x - 1.2, 0, z - d / 2 - 2.2]}>
+        {/* Wooden sawhorse cradle */}
+        {[-1.2, 1.2].map((cx) => (
+          <mesh key={cx} position={[cx, 0.36, 0]} castShadow>
+            <boxGeometry args={[0.18, 0.72, 1.3]} />
+            <meshStandardMaterial color="#78532a" roughness={0.88} />
+          </mesh>
+        ))}
+        {/* Skiff hull resting on cradle */}
+        <mesh position={[0, 0.82, 0]} castShadow>
+          <boxGeometry args={[3.8, 0.52, 1.45]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 1.08, 0]}>
+          <boxGeometry args={[3.9, 0.1, 1.52]} />
+          <meshStandardMaterial color="#0369a1" roughness={0.5} />
+        </mesh>
+        {/* Marine buoys & coiled rope */}
+        <mesh position={[2.6, 0.25, 0.3]} castShadow>
+          <sphereGeometry args={[0.25, 10, 10]} />
+          <meshStandardMaterial color="#f97316" roughness={0.5} />
+        </mesh>
+        <mesh position={[2.9, 0.22, -0.25]} castShadow>
+          <sphereGeometry args={[0.22, 10, 10]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.55} />
+        </mesh>
+        {/* Small steel marine davit hoist */}
+        <mesh position={[-2.6, 1.4, 0]} castShadow>
+          <cylinderGeometry args={[0.09, 0.11, 2.8, 8]} />
+          <meshStandardMaterial color="#0284c7" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[-2.0, 2.75, 0]} rotation={[0, 0, -0.25]} castShadow>
+          <boxGeometry args={[1.5, 0.14, 0.14]} />
+          <meshStandardMaterial color="#0284c7" metalness={0.5} roughness={0.4} />
+        </mesh>
+      </group>
       <NearHtml position={[x - w / 2 - 0.3, h + 1.4, z]} maxDistance={44}>
         <WorldSign
           icon="⚓"
