@@ -142,6 +142,41 @@ const ROOM_THEMES: Record<string, RoomTheme> = {
     ceilingColor: '#ffffff',
     lightTint: '#f0f9ff',
   },
+  'cc-transfer': {
+    floorTex: './textures/wood-floor.jpg',
+    wallColor: '#f0f9ff',
+    wainscotColor: '#0891b2',
+    ceilingColor: '#ffffff',
+    lightTint: '#f0f9ff',
+  },
+  'cc-aid': {
+    floorTex: './textures/wood-floor.jpg',
+    wallColor: '#fefce8',
+    wainscotColor: '#0f766e',
+    ceilingColor: '#fffef7',
+    lightTint: '#fffbeb',
+  },
+  'cc-career': {
+    floorTex: './textures/wood-floor.jpg',
+    wallColor: '#f8fafc',
+    wainscotColor: '#0369a1',
+    ceilingColor: '#ffffff',
+    lightTint: '#f0f9ff',
+  },
+  'cc-culinary': {
+    floorTex: './textures/lab-tile.jpg',
+    wallColor: '#fffbeb',
+    wainscotColor: '#b45309',
+    ceilingColor: '#fffdf7',
+    lightTint: '#fff7ed',
+  },
+  'cc-marine': {
+    floorTex: './textures/wood-floor.jpg',
+    wallColor: '#f0f9ff',
+    wainscotColor: '#0e7490',
+    ceilingColor: '#f8fafc',
+    lightTint: '#ecfeff',
+  },
   'cc-nursing': {
     floorTex: './textures/lab-tile.jpg',
     wallColor: '#f8fafc',
@@ -196,6 +231,9 @@ const RUG_ROOMS = new Set<SceneId>([
   'uni-history',
   'uni-literature',
   'cc-student-center',
+  'cc-transfer',
+  'cc-aid',
+  'cc-career',
 ]);
 
 const ACTIVITY_LABELS: Record<MinigameId, { title: string; subtitle: string; icon: string }> = {
@@ -223,6 +261,11 @@ const ACTIVITY_LABELS: Record<MinigameId, { title: string; subtitle: string; ico
     title: 'Circuit Breaker Puzzle',
     subtitle: '40-Amp Panel Lab',
     icon: '⚡',
+  },
+  'cyber-defense': {
+    title: 'Cyber Phishing Defense',
+    subtitle: 'Security Ops Challenge',
+    icon: '🛡️',
   },
 };
 
@@ -771,6 +814,70 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
 
           {sceneId === 'cc-trades' && (
             <GlbProp model="workbench" position={[0, 0, 0]} rotation={[0, -0.3, 0]} scale={1.05} />
+          )}
+
+          {sceneId === 'cc-cyber' && (
+            <group rotation={[0, -0.32, 0]}>
+              {/* Sleek dark security console desk */}
+              <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
+                <boxGeometry args={[1.95, 0.08, 0.96]} />
+                <meshStandardMaterial color="#0f172a" roughness={0.35} metalness={0.45} />
+              </mesh>
+              {/* Glowing cyan desk edge trim */}
+              <mesh position={[0, 0.78, 0.485]}>
+                <boxGeometry args={[1.92, 0.035, 0.02]} />
+                <meshStandardMaterial
+                  color="#22d3ee"
+                  emissive="#06b6d4"
+                  emissiveIntensity={0.85}
+                />
+              </mesh>
+              {/* Pedestal legs */}
+              {[-0.84, 0.84].map((lx) => (
+                <mesh key={lx} position={[lx, 0.39, 0]} castShadow>
+                  <boxGeometry args={[0.12, 0.78, 0.84]} />
+                  <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.4} />
+                </mesh>
+              ))}
+              {/* Central glowing security ops terminal & angled side monitors */}
+              {[
+                { x: -0.62, z: -0.14, rotY: 0.28, col: '#0ea5e9' },
+                { x: 0, z: -0.24, rotY: 0, col: '#22d3ee' },
+                { x: 0.62, z: -0.14, rotY: -0.28, col: '#10b981' },
+              ].map((mon, idx) => (
+                <group key={idx} position={[mon.x, 1.18, mon.z]} rotation={[0, mon.rotY, 0]}>
+                  <mesh castShadow>
+                    <boxGeometry args={[0.62, 0.44, 0.05]} />
+                    <meshStandardMaterial color="#0f172a" roughness={0.35} />
+                  </mesh>
+                  <mesh position={[0, 0, 0.03]}>
+                    <boxGeometry args={[0.55, 0.37, 0.015]} />
+                    <meshStandardMaterial
+                      color="#083344"
+                      emissive={mon.col}
+                      emissiveIntensity={0.85}
+                      roughness={0.2}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.28, -0.02]}>
+                    <boxGeometry args={[0.07, 0.16, 0.06]} />
+                    <meshStandardMaterial color="#475569" />
+                  </mesh>
+                </group>
+              ))}
+              {/* Illuminated keyboard & alert LED strip */}
+              <mesh position={[0, 0.835, 0.18]}>
+                <boxGeometry args={[0.72, 0.03, 0.24]} />
+                <meshStandardMaterial
+                  color="#1e293b"
+                  emissive="#0284c7"
+                  emissiveIntensity={0.45}
+                />
+              </mesh>
+              <BlinkingLed position={[-0.65, 0.84, 0.34]} color="#22d3ee" speed={3.2} phase={0.2} />
+              <BlinkingLed position={[-0.52, 0.84, 0.34]} color="#34d399" speed={2.6} phase={1.1} />
+              <BlinkingLed position={[0.65, 0.84, 0.34]} color="#f59e0b" speed={4.0} phase={2.0} />
+            </group>
           )}
 
           {/* Forgiving click hitbox for activity */}
@@ -2035,6 +2142,621 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
         </>
       )}
 
+      {sceneId === 'cc-transfer' && (
+        <>
+          {/* Bright Coastal Teal Advising Desk */}
+          <group position={[-3.0, 0, -3.5]}>
+            <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.9, 0.96, 0.92]} />
+              <meshStandardMaterial color="#0891b2" roughness={0.48} />
+            </mesh>
+            <mesh position={[0, 0.99, 0]} castShadow>
+              <boxGeometry args={[3.05, 0.08, 1.04]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.35} />
+            </mesh>
+            {/* Advisor desktop monitor */}
+            <mesh position={[-0.45, 1.32, -0.15]} castShadow>
+              <boxGeometry args={[0.72, 0.46, 0.05]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.4} />
+            </mesh>
+            <mesh position={[-0.45, 1.32, -0.12]}>
+              <boxGeometry args={[0.64, 0.38, 0.015]} />
+              <meshStandardMaterial color="#0e7490" emissive="#38bdf8" emissiveIntensity={0.45} />
+            </mesh>
+            {/* Stacked transfer articulation binders */}
+            <mesh position={[0.75, 1.08, 0.05]} castShadow>
+              <boxGeometry args={[0.38, 0.1, 0.46]} />
+              <meshStandardMaterial color="#0284c7" roughness={0.6} />
+            </mesh>
+            <mesh position={[0.77, 1.17, 0.03]} rotation={[0, 0.12, 0]} castShadow>
+              <boxGeometry args={[0.34, 0.08, 0.42]} />
+              <meshStandardMaterial color="#f59e0b" roughness={0.6} />
+            </mesh>
+          </group>
+
+          {/* 2+2 Transfer Path Wall Banner on East Wall */}
+          <group position={[ROOM_W / 2 - 0.14, 2.45, 1.4]} rotation={[0, -Math.PI / 2, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[3.4, 1.4, 0.08]} />
+              <meshStandardMaterial color="#0e7490" roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0.54, 0.05]}>
+              <boxGeometry args={[3.16, 0.14, 0.02]} />
+              <meshStandardMaterial color="#67e8f9" roughness={0.35} />
+            </mesh>
+            <Html position={[0, -0.05, 0.12]} center distanceFactor={9} zIndexRange={[10, 0]}>
+              <WorldSign
+                size="sm"
+                tone="cc"
+                icon="🎓"
+                title="2+2 Transfer Path"
+                subtitle="2 yrs Harborview → 2 yrs University"
+              />
+            </Html>
+          </group>
+
+          {/* Partner University Pennants on West Wall */}
+          <group position={[-ROOM_W / 2 + 0.14, 2.55, 1.4]} rotation={[0, Math.PI / 2, 0]}>
+            {[
+              { x: -0.9, col: '#991b1b' },
+              { x: 0, col: '#1d4ed8' },
+              { x: 0.9, col: '#047857' },
+            ].map((p, idx) => (
+              <mesh key={idx} position={[p.x, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
+                <coneGeometry args={[0.36, 0.95, 3]} />
+                <meshStandardMaterial color={p.col} roughness={0.65} />
+              </mesh>
+            ))}
+          </group>
+
+          <GlbProp model="bookshelf" position={[-5.8, 0, -5.5]} />
+          <GlbProp model="bookshelf" position={[5.8, 0, -5.5]} />
+          <GlbProp model="bench" position={[5.2, 0, 2.2]} rotation={[0, -Math.PI / 2, 0]} />
+        </>
+      )}
+
+      {sceneId === 'cc-aid' && (
+        <>
+          {/* Warm Welcoming Financial Aid Counselor Desk */}
+          <group position={[-3.0, 0, -3.5]}>
+            <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.9, 0.96, 0.94]} />
+              <meshStandardMaterial color="#8c5a35" roughness={0.58} />
+            </mesh>
+            <mesh position={[0, 0.99, 0]} castShadow>
+              <boxGeometry args={[3.04, 0.08, 1.06]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.42} />
+            </mesh>
+            {/* Teal privacy front accent panel */}
+            <mesh position={[0, 0.5, 0.48]}>
+              <boxGeometry args={[2.5, 0.68, 0.03]} />
+              <meshStandardMaterial color="#0f766e" roughness={0.55} />
+            </mesh>
+            {/* Counselor computer & warm desk lamp */}
+            <mesh position={[-0.4, 1.32, -0.15]} castShadow>
+              <boxGeometry args={[0.7, 0.44, 0.05]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.4} />
+            </mesh>
+            <mesh position={[-0.4, 1.32, -0.12]}>
+              <boxGeometry args={[0.62, 0.36, 0.015]} />
+              <meshStandardMaterial color="#065f46" emissive="#34d399" emissiveIntensity={0.45} />
+            </mesh>
+            <group position={[0.92, 1.03, -0.1]}>
+              <mesh position={[0, 0.18, 0]}>
+                <cylinderGeometry args={[0.035, 0.08, 0.36, 10]} />
+                <meshStandardMaterial color="#d97706" metalness={0.55} roughness={0.35} />
+              </mesh>
+              <mesh position={[0, 0.42, 0]}>
+                <cylinderGeometry args={[0.14, 0.22, 0.22, 14]} />
+                <meshStandardMaterial color="#fef3c7" emissive="#fde68a" emissiveIntensity={0.65} />
+              </mesh>
+            </group>
+          </group>
+
+          {/* Framed "Pell Grants & Promise Aid" Wall Board on East Wall */}
+          <group position={[ROOM_W / 2 - 0.14, 2.45, 1.4]} rotation={[0, -Math.PI / 2, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[3.4, 1.65, 0.09]} />
+              <meshStandardMaterial color="#78350f" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 0, 0.05]}>
+              <boxGeometry args={[3.12, 1.38, 0.02]} />
+              <meshStandardMaterial color="#f0fdfa" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.54, 0.065]}>
+              <boxGeometry args={[2.95, 0.2, 0.015]} />
+              <meshStandardMaterial color="#0f766e" roughness={0.45} />
+            </mesh>
+            <Html position={[0, -0.06, 0.12]} center distanceFactor={9} zIndexRange={[10, 0]}>
+              <WorldSign
+                size="sm"
+                tone="cc"
+                icon="💚"
+                title="Pell Grants & Promise Aid"
+                subtitle="Free FAFSA help · Zero-debt pathways"
+              />
+            </Html>
+          </group>
+
+          {/* Tiered Brochure Display Stand */}
+          <group position={[5.6, 0, -4.8]}>
+            <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.35, 1.7, 0.48]} />
+              <meshStandardMaterial color="#0f766e" roughness={0.55} />
+            </mesh>
+            {[0.55, 1.02, 1.48].map((by, rowIdx) => (
+              <group key={rowIdx} position={[0, by, 0.26]}>
+                {[-0.38, 0, 0.38].map((bx, cIdx) => {
+                  const cols = ['#bae6fd', '#bbf7d0', '#fef08a', '#fed7aa', '#fecdd3'];
+                  return (
+                    <mesh key={cIdx} position={[bx, 0, 0]} rotation={[-0.18, 0, 0]}>
+                      <boxGeometry args={[0.28, 0.36, 0.04]} />
+                      <meshStandardMaterial color={cols[(rowIdx * 3 + cIdx) % cols.length]} roughness={0.65} />
+                    </mesh>
+                  );
+                })}
+              </group>
+            ))}
+          </group>
+
+          {/* Cozy Waiting Area: Bench + Side Table */}
+          <GlbProp model="bench" position={[5.0, 0, 2.2]} rotation={[0, -Math.PI / 2, 0]} />
+          <group position={[5.1, 0, 4.1]}>
+            <mesh position={[0, 0.52, 0]} castShadow>
+              <cylinderGeometry args={[0.42, 0.42, 0.06, 16]} />
+              <meshStandardMaterial color="#8c5a35" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 0.26, 0]} castShadow>
+              <cylinderGeometry args={[0.06, 0.12, 0.52, 10]} />
+              <meshStandardMaterial color="#5c3a21" roughness={0.65} />
+            </mesh>
+            {/* Small potted succulent */}
+            <mesh position={[0, 0.65, 0]}>
+              <cylinderGeometry args={[0.12, 0.09, 0.18, 10]} />
+              <meshStandardMaterial color="#ea580c" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.8, 0]}>
+              <dodecahedronGeometry args={[0.14, 0]} />
+              <meshStandardMaterial color="#16a34a" roughness={0.75} />
+            </mesh>
+          </group>
+          <GlbProp model="bookshelf" position={[-5.8, 0, -5.5]} />
+        </>
+      )}
+
+      {sceneId === 'cc-career' && (
+        <>
+          {/* Crisp Job-Board Wall with Colorful Job Postings on East Wall */}
+          <group position={[ROOM_W / 2 - 0.14, 2.4, 1.3]} rotation={[0, -Math.PI / 2, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[3.8, 1.85, 0.09]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0, 0.05]}>
+              <boxGeometry args={[3.56, 1.62, 0.02]} />
+              <meshStandardMaterial color="#c49a6c" roughness={0.9} />
+            </mesh>
+            {[
+              { x: -1.2, y: 0.36, col: '#fef08a', rot: 0.04 },
+              { x: -0.4, y: 0.4, col: '#bae6fd', rot: -0.05 },
+              { x: 0.45, y: 0.34, col: '#bbf7d0', rot: 0.03 },
+              { x: 1.22, y: 0.38, col: '#fed7aa', rot: -0.04 },
+              { x: -0.95, y: -0.32, col: '#fecdd3', rot: -0.03 },
+              { x: 0.0, y: -0.3, col: '#e0e7ff', rot: 0.05 },
+              { x: 0.98, y: -0.34, col: '#cffafe', rot: -0.04 },
+            ].map((post, idx) => (
+              <group key={idx} position={[post.x, post.y, 0.075]} rotation={[0, 0, post.rot]}>
+                <mesh>
+                  <planeGeometry args={[0.62, 0.52]} />
+                  <meshStandardMaterial color={post.col} roughness={0.7} />
+                </mesh>
+                <mesh position={[0, 0.21, 0.01]}>
+                  <sphereGeometry args={[0.028, 8, 8]} />
+                  <meshStandardMaterial color="#0369a1" roughness={0.4} />
+                </mesh>
+              </group>
+            ))}
+            <Html position={[0, 1.18, 0.12]} center distanceFactor={9} zIndexRange={[10, 0]}>
+              <WorldSign
+                size="sm"
+                tone="cc"
+                icon="💼"
+                title="Local Job & Internship Board"
+                subtitle="Hiring Harborview Grads"
+              />
+            </Html>
+          </group>
+
+          {/* Interview Practice Desk with Laptop & Resume Portfolio */}
+          <group position={[4.1, 0, -1.4]}>
+            <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.5, 0.08, 1.15]} />
+              <meshStandardMaterial color="#d6b48c" roughness={0.48} />
+            </mesh>
+            {[-1.12, 1.12].map((lx) => (
+              <mesh key={lx} position={[lx, 0.37, 0]} castShadow>
+                <boxGeometry args={[0.1, 0.74, 0.98]} />
+                <meshStandardMaterial color="#334155" roughness={0.45} metalness={0.4} />
+              </mesh>
+            ))}
+            {/* Open laptop */}
+            <mesh position={[-0.35, 0.8, 0.05]} castShadow>
+              <boxGeometry args={[0.52, 0.03, 0.36]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.35} />
+            </mesh>
+            <mesh position={[-0.35, 0.98, -0.12]} rotation={[-0.22, 0, 0]} castShadow>
+              <boxGeometry args={[0.52, 0.36, 0.025]} />
+              <meshStandardMaterial color="#0f172a" emissive="#38bdf8" emissiveIntensity={0.45} />
+            </mesh>
+            {/* Resume folders */}
+            <mesh position={[0.55, 0.8, 0.1]} rotation={[0, -0.18, 0]}>
+              <boxGeometry args={[0.36, 0.04, 0.48]} />
+              <meshStandardMaterial color="#0369a1" roughness={0.6} />
+            </mesh>
+            <mesh position={[0.6, 0.84, 0.08]} rotation={[0, 0.08, 0]}>
+              <boxGeometry args={[0.32, 0.02, 0.42]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.7} />
+            </mesh>
+          </group>
+
+          {/* Apprenticeship Display Stand (Tri-fold Showcase) */}
+          <group position={[5.8, 0, -5.0]}>
+            <mesh position={[0, 0.44, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.9, 0.88, 0.72]} />
+              <meshStandardMaterial color="#0369a1" roughness={0.48} />
+            </mesh>
+            {/* Center & angled display panels */}
+            <mesh position={[0, 1.48, -0.18]} castShadow>
+              <boxGeometry args={[1.05, 1.15, 0.06]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.6} />
+            </mesh>
+            <mesh position={[-0.78, 1.48, 0.02]} rotation={[0, 0.52, 0]} castShadow>
+              <boxGeometry args={[0.62, 1.15, 0.06]} />
+              <meshStandardMaterial color="#e0f2fe" roughness={0.6} />
+            </mesh>
+            <mesh position={[0.78, 1.48, 0.02]} rotation={[0, -0.52, 0]} castShadow>
+              <boxGeometry args={[0.62, 1.15, 0.06]} />
+              <meshStandardMaterial color="#e0f2fe" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 1.92, -0.14]}>
+              <boxGeometry args={[0.96, 0.16, 0.02]} />
+              <meshStandardMaterial color="#0284c7" />
+            </mesh>
+          </group>
+
+          <GlbProp model="bookshelf" position={[-5.8, 0, -5.5]} />
+          <GlbProp model="bench" position={[-5.4, 0, 2.2]} rotation={[0, Math.PI / 2, 0]} />
+        </>
+      )}
+
+      {sceneId === 'cc-culinary' && (
+        <>
+          {/* Warm Bistro Pendant Lights over the Prep Island & Café Counter */}
+          {[
+            [2.8, 0.4],
+            [4.8, 0.4],
+            [-5.4, 1.6],
+          ].map(([px, pz], idx) => (
+            <group key={`pendant-${idx}`} position={[px, ROOM_H - 0.85, pz]}>
+              <mesh position={[0, 0.42, 0]}>
+                <cylinderGeometry args={[0.015, 0.015, 0.84, 8]} />
+                <meshStandardMaterial color="#292524" />
+              </mesh>
+              <mesh>
+                <coneGeometry args={[0.24, 0.22, 14]} />
+                <meshStandardMaterial color="#b45309" metalness={0.55} roughness={0.35} />
+              </mesh>
+              <mesh position={[0, -0.09, 0]}>
+                <sphereGeometry args={[0.09, 10, 10]} />
+                <meshStandardMaterial
+                  color="#fef3c7"
+                  emissive="#fbbf24"
+                  emissiveIntensity={0.95}
+                />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Stainless-Steel Prep Island Counter */}
+          <group position={[3.8, 0, 0.4]}>
+            <mesh position={[0, 0.44, 0]} castShadow receiveShadow>
+              <boxGeometry args={[3.4, 0.88, 1.35]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.65} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, 0.91, 0]} castShadow>
+              <boxGeometry args={[3.52, 0.07, 1.44]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.78} roughness={0.22} />
+            </mesh>
+            {/* Butcher-block cutting board */}
+            <mesh position={[-0.95, 0.97, 0.15]} castShadow>
+              <boxGeometry args={[0.78, 0.05, 0.56]} />
+              <meshStandardMaterial color="#b47b44" roughness={0.65} />
+            </mesh>
+            {/* Stainless mixing bowls */}
+            <mesh position={[0.1, 1.05, -0.15]} castShadow>
+              <cylinderGeometry args={[0.24, 0.14, 0.2, 16]} />
+              <meshStandardMaterial color="#f1f5f9" metalness={0.8} roughness={0.2} />
+            </mesh>
+            {/* Commercial stove burner grates & copper sauté pan */}
+            <mesh position={[1.05, 0.96, 0]}>
+              <boxGeometry args={[0.92, 0.04, 0.86]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.6} />
+            </mesh>
+            <mesh position={[1.05, 1.03, 0]} castShadow>
+              <cylinderGeometry args={[0.22, 0.2, 0.1, 16]} />
+              <meshStandardMaterial color="#d97706" metalness={0.72} roughness={0.28} />
+            </mesh>
+            <mesh position={[1.38, 1.05, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.02, 0.02, 0.36, 8]} />
+              <meshStandardMaterial color="#334155" metalness={0.6} />
+            </mesh>
+          </group>
+
+          {/* Commercial Stainless-Steel Range Hood Overhead */}
+          <group position={[3.8, 3.25, 0.4]}>
+            <mesh castShadow>
+              <boxGeometry args={[3.35, 0.45, 1.45]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
+            </mesh>
+            {/* Exhaust duct up to ceiling */}
+            <mesh position={[0, 0.78, 0]}>
+              <boxGeometry args={[0.82, 1.15, 0.62]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.7} roughness={0.3} />
+            </mesh>
+            {/* Warm under-hood task light strip */}
+            <mesh position={[0, -0.23, 0]}>
+              <boxGeometry args={[2.8, 0.03, 0.32]} />
+              <meshStandardMaterial
+                color="#fffbeb"
+                emissive="#fde68a"
+                emissiveIntensity={0.85}
+              />
+            </mesh>
+          </group>
+
+          {/* Harbour Café Glass Pastry Display Case */}
+          <group position={[-5.4, 0, 1.6]} rotation={[0, Math.PI / 2, 0]}>
+            {/* Warm wood bistro counter base */}
+            <mesh position={[0, 0.46, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.5, 0.92, 0.92]} />
+              <meshStandardMaterial color="#7c4d2b" roughness={0.62} />
+            </mesh>
+            {/* Glass showcase vitrine */}
+            <mesh position={[0, 1.24, 0]}>
+              <boxGeometry args={[2.42, 0.64, 0.84]} />
+              <meshStandardMaterial
+                color="#e0f2fe"
+                transparent
+                opacity={0.3}
+                roughness={0.12}
+              />
+            </mesh>
+            {/* Interior pastry shelf */}
+            <mesh position={[0, 1.22, 0]}>
+              <boxGeometry args={[2.3, 0.04, 0.72]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.4} />
+            </mesh>
+            {/* Colorful pastries (croissants, berry tarts, cupcakes) */}
+            {[-0.82, -0.4, 0.02, 0.44, 0.84].map((px, idx) => {
+              const pastryCols = ['#d97706', '#f43f5e', '#fbbf24', '#ec4899', '#92400e'];
+              return (
+                <group key={idx}>
+                  <mesh position={[px, 1.0, 0.08]} castShadow>
+                    <cylinderGeometry args={[0.13, 0.11, 0.12, 12]} />
+                    <meshStandardMaterial color={pastryCols[idx]} roughness={0.55} />
+                  </mesh>
+                  <mesh position={[px, 1.32, -0.04]} castShadow>
+                    <sphereGeometry args={[0.11, 10, 10]} />
+                    <meshStandardMaterial color={pastryCols[(idx + 2) % pastryCols.length]} roughness={0.55} />
+                  </mesh>
+                </group>
+              );
+            })}
+          </group>
+
+          {/* Shelving Unit of Pans & Colorful Ingredient Jars */}
+          <group position={[5.8, 0, -5.0]}>
+            <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.2, 2.3, 0.68]} />
+              <meshStandardMaterial color="#475569" metalness={0.5} roughness={0.4} />
+            </mesh>
+            {[0.58, 1.12, 1.66].map((sy, rowIdx) => (
+              <group key={rowIdx} position={[0, sy, 0.18]}>
+                <mesh>
+                  <boxGeometry args={[2.04, 0.05, 0.38]} />
+                  <meshStandardMaterial color="#cbd5e1" metalness={0.65} roughness={0.3} />
+                </mesh>
+                {[-0.72, -0.24, 0.24, 0.72].map((jx, jIdx) => {
+                  const jarCols = ['#f59e0b', '#dc2626', '#16a34a', '#eab308'];
+                  return (
+                    <mesh key={jIdx} position={[jx, 0.15, 0.04]} castShadow>
+                      <cylinderGeometry args={[0.1, 0.1, 0.24, 12]} />
+                      <meshStandardMaterial color={jarCols[(rowIdx + jIdx) % jarCols.length]} roughness={0.35} />
+                    </mesh>
+                  );
+                })}
+              </group>
+            ))}
+          </group>
+          <GlbProp model="bookshelf" position={[-5.8, 0, -5.5]} />
+        </>
+      )}
+
+      {sceneId === 'cc-marine' && (
+        <>
+          {/* Wooden Boathouse Exposed Timber Rafters & Knee Braces */}
+          {[-3.4, 1.0, 5.4].map((bz) => (
+            <group key={`boathouse-truss-${bz}`} position={[0, ROOM_H - 0.42, bz]}>
+              <mesh>
+                <boxGeometry args={[ROOM_W - 0.24, 0.26, 0.28]} />
+                <meshStandardMaterial color="#7c4d2b" roughness={0.78} />
+              </mesh>
+              <mesh position={[-ROOM_W / 2 + 0.95, -0.58, 0]} rotation={[0, 0, 0.72]}>
+                <boxGeometry args={[1.45, 0.18, 0.2]} />
+                <meshStandardMaterial color="#6b442b" roughness={0.78} />
+              </mesh>
+              <mesh position={[ROOM_W / 2 - 0.95, -0.58, 0]} rotation={[0, 0, -0.72]}>
+                <boxGeometry args={[1.45, 0.18, 0.2]} />
+                <meshStandardMaterial color="#6b442b" roughness={0.78} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Sleek Colorful Kayak Resting on Wooden Sawhorses */}
+          <group position={[4.1, 0, 1.4]} rotation={[0, -0.22, 0]}>
+            {/* Two wooden sawhorses */}
+            {[-0.95, 0.95].map((sx, idx) => (
+              <group key={idx} position={[sx, 0, 0]}>
+                <mesh position={[0, 0.72, 0]} castShadow>
+                  <boxGeometry args={[0.14, 0.1, 0.95]} />
+                  <meshStandardMaterial color="#8c5a35" roughness={0.75} />
+                </mesh>
+                <mesh position={[0, 0.36, -0.34]} rotation={[0.18, 0, 0]} castShadow>
+                  <boxGeometry args={[0.09, 0.76, 0.09]} />
+                  <meshStandardMaterial color="#784826" roughness={0.78} />
+                </mesh>
+                <mesh position={[0, 0.36, 0.34]} rotation={[-0.18, 0, 0]} castShadow>
+                  <boxGeometry args={[0.09, 0.76, 0.09]} />
+                  <meshStandardMaterial color="#784826" roughness={0.78} />
+                </mesh>
+              </group>
+            ))}
+            {/* Coastal-teal kayak hull */}
+            <mesh position={[0, 0.92, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.5, 0.28, 0.72]} />
+              <meshStandardMaterial color="#0891b2" roughness={0.38} />
+            </mesh>
+            <mesh position={[1.68, 0.93, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[0.42, 1, 1.1]} castShadow>
+              <coneGeometry args={[0.32, 0.92, 8]} />
+              <meshStandardMaterial color="#0891b2" roughness={0.38} />
+            </mesh>
+            <mesh position={[-1.68, 0.93, 0]} rotation={[0, 0, Math.PI / 2]} scale={[0.42, 1, 1.1]} castShadow>
+              <coneGeometry args={[0.32, 0.92, 8]} />
+              <meshStandardMaterial color="#0891b2" roughness={0.38} />
+            </mesh>
+            {/* Bright yellow cockpit rim & paddle */}
+            <mesh position={[0, 1.07, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.35, 0.72, 1]}>
+              <torusGeometry args={[0.36, 0.042, 8, 18]} />
+              <meshStandardMaterial color="#facc15" roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 1.02, 0]}>
+              <boxGeometry args={[0.88, 0.1, 0.44]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.75} />
+            </mesh>
+            <mesh position={[0, 1.12, 0.18]} rotation={[0, 0.15, Math.PI / 2]}>
+              <cylinderGeometry args={[0.02, 0.02, 2.2, 8]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.5} roughness={0.35} />
+            </mesh>
+          </group>
+
+          {/* Outboard Motor Test Stand & Water Tank */}
+          <group position={[5.8, 0, -4.8]}>
+            {/* Blue water test barrel */}
+            <mesh position={[0, 0.48, 0.15]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.48, 0.44, 0.96, 16]} />
+              <meshStandardMaterial color="#0284c7" roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0.94, 0.15]}>
+              <cylinderGeometry args={[0.44, 0.44, 0.04, 16]} />
+              <meshStandardMaterial color="#38bdf8" roughness={0.18} />
+            </mesh>
+            {/* Wooden transom stand */}
+            <mesh position={[0, 0.62, -0.34]} castShadow>
+              <boxGeometry args={[0.92, 1.24, 0.12]} />
+              <meshStandardMaterial color="#784826" roughness={0.75} />
+            </mesh>
+            {/* Outboard motor cowling & shaft */}
+            <mesh position={[0, 1.38, -0.18]} castShadow>
+              <boxGeometry args={[0.44, 0.48, 0.56]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.35} metalness={0.4} />
+            </mesh>
+            <mesh position={[0, 1.46, -0.18]}>
+              <boxGeometry args={[0.46, 0.09, 0.52]} />
+              <meshStandardMaterial color="#f97316" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.85, -0.12]}>
+              <boxGeometry args={[0.14, 0.72, 0.18]} />
+              <meshStandardMaterial color="#475569" metalness={0.6} roughness={0.35} />
+            </mesh>
+          </group>
+
+          {/* Marine Charts & Classic Red-and-White Life-Ring on East Wall */}
+          <group position={[ROOM_W / 2 - 0.14, 2.45, 1.4]} rotation={[0, -Math.PI / 2, 0]}>
+            {/* Framed nautical bathymetry chart */}
+            <group position={[-0.75, 0, 0]}>
+              <mesh castShadow>
+                <boxGeometry args={[2.1, 1.45, 0.07]} />
+                <meshStandardMaterial color="#5c3a21" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, 0, 0.04]}>
+                <boxGeometry args={[1.9, 1.25, 0.02]} />
+                <meshStandardMaterial color="#e0f2fe" roughness={0.75} />
+              </mesh>
+              <mesh position={[-0.35, 0.12, 0.055]}>
+                <boxGeometry args={[0.85, 0.62, 0.015]} />
+                <meshStandardMaterial color="#7dd3fc" roughness={0.7} />
+              </mesh>
+              <mesh position={[0.45, -0.2, 0.055]}>
+                <boxGeometry args={[0.68, 0.52, 0.015]} />
+                <meshStandardMaterial color="#fde68a" roughness={0.75} />
+              </mesh>
+            </group>
+            {/* Classic Life-Ring */}
+            <group position={[1.15, 0.05, 0.08]}>
+              <mesh castShadow>
+                <torusGeometry args={[0.44, 0.11, 12, 24]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.55} />
+              </mesh>
+              {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((ang, idx) => (
+                <mesh
+                  key={idx}
+                  position={[Math.cos(ang) * 0.44, Math.sin(ang) * 0.44, 0]}
+                  rotation={[0, 0, ang]}
+                >
+                  <boxGeometry args={[0.24, 0.16, 0.24]} />
+                  <meshStandardMaterial color="#dc2626" roughness={0.5} />
+                </mesh>
+              ))}
+            </group>
+          </group>
+
+          {/* Water-Testing Coastal Science Lab Bench */}
+          <group position={[-5.5, 0, 2.0]} rotation={[0, Math.PI / 2, 0]}>
+            <mesh position={[0, 0.44, 0]} castShadow receiveShadow>
+              <boxGeometry args={[2.6, 0.88, 1.08]} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.48} />
+            </mesh>
+            <mesh position={[0, 0.91, 0]} castShadow>
+              <boxGeometry args={[2.72, 0.07, 1.15]} />
+              <meshStandardMaterial color="#0e7490" roughness={0.38} />
+            </mesh>
+            {/* Water sample beakers & salinity testing jars */}
+            {[
+              { x: -0.78, col: '#38bdf8' },
+              { x: -0.45, col: '#22d3ee' },
+              { x: -0.12, col: '#2dd4bf' },
+              { x: 0.22, col: '#0ea5e9' },
+            ].map((b, idx) => (
+              <mesh key={idx} position={[b.x, 1.08, 0.08]} castShadow>
+                <cylinderGeometry args={[0.09, 0.09, 0.26, 12]} />
+                <meshStandardMaterial color={b.col} transparent opacity={0.78} roughness={0.2} />
+              </mesh>
+            ))}
+            {/* Digital salinity & dissolved-oxygen meter */}
+            <mesh position={[0.78, 1.08, -0.1]} castShadow>
+              <boxGeometry args={[0.42, 0.28, 0.34]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.4} />
+            </mesh>
+            <mesh position={[0.78, 1.12, 0.08]}>
+              <boxGeometry args={[0.3, 0.14, 0.02]} />
+              <meshStandardMaterial color="#0f172a" emissive="#22d3ee" emissiveIntensity={0.7} />
+            </mesh>
+          </group>
+
+          <GlbProp model="bookshelf" position={[-5.8, 0, -5.5]} />
+        </>
+      )}
+
       {sceneId === 'cc-student-center' && (
         <>
           {/* Modern Advising Desk */}
@@ -2278,8 +3000,8 @@ export function InteriorRoom({ sceneId }: InteriorRoomProps) {
 
       {sceneId === 'cc-cyber' && (
         <>
-          {/* Cybersecurity Command Desk with Triple Glowing Monitors */}
-          <group position={[4.2, 0, -1.5]}>
+          {/* Secondary Cybersecurity Monitoring Desk on West Wall (clear of activity console) */}
+          <group position={[-5.5, 0, 2.2]} rotation={[0, Math.PI / 2, 0]}>
             {/* Sleek dark command desk */}
             <mesh position={[0, 0.74, 0]} castShadow receiveShadow>
               <boxGeometry args={[2.9, 0.08, 1.2]} />

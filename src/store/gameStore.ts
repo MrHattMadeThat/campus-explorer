@@ -24,6 +24,8 @@ export const CC_TOUR_STOP_IDS: SceneId[] = [
   'cc-student-center',
   'cc-health-hall',
   'cc-tech-hall',
+  'cc-culinary',
+  'cc-marine',
 ];
 
 export function getTourStopsForCampus(campus: CampusId): SceneId[] {

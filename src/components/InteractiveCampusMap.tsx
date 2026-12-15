@@ -93,36 +93,58 @@ const UNI_BUILDINGS: MapBuildingPin[] = [
 const CC_BUILDINGS: MapBuildingPin[] = [
   {
     sceneId: 'cc-student-center',
-    label: 'Transfer Center',
-    shortLabel: 'Transfer Ctr',
+    label: 'Student Success Hall',
+    shortLabel: 'Success Hall',
     x: 0,
-    z: -17.5,
-    w: 12,
-    d: 7.5,
+    z: -25.5,
+    w: 16,
+    d: 10,
     color: '#0891b2',
     icon: '🧭',
   },
   {
     sceneId: 'cc-health-hall',
-    label: 'Health Sciences',
+    label: 'Health Sciences Building',
     shortLabel: 'Health Sci',
-    x: -18.5,
-    z: 0,
-    w: 7.5,
-    d: 11.5,
+    x: -25.5,
+    z: -3,
+    w: 10,
+    d: 15,
     color: '#e11d48',
     icon: '🩺',
   },
   {
     sceneId: 'cc-tech-hall',
-    label: 'Applied Tech Center',
+    label: 'Applied Technology Center',
     shortLabel: 'Applied Tech',
-    x: 18.5,
-    z: 0,
-    w: 7.5,
-    d: 11.5,
+    x: 25.5,
+    z: -3,
+    w: 10,
+    d: 15,
     color: '#ea580c',
     icon: '⚡',
+  },
+  {
+    sceneId: 'cc-culinary',
+    label: 'Harbour Café & Culinary',
+    shortLabel: 'Culinary Café',
+    x: -10.5,
+    z: 21.5,
+    w: 8.5,
+    d: 6,
+    color: '#d97706',
+    icon: '👨‍🍳',
+  },
+  {
+    sceneId: 'cc-marine',
+    label: 'Marine Tech Boathouse',
+    shortLabel: 'Boathouse',
+    x: 27,
+    z: 24.75,
+    w: 9,
+    d: 7,
+    color: '#0369a1',
+    icon: '⚓',
   },
 ];
 
@@ -174,7 +196,7 @@ export function InteractiveCampusMap({ campus }: { campus: CampusId }) {
   const playerRootScene = currentLoc?.parentBuildingId ?? currentScene;
 
   // Map world coordinates -> SVG viewBox coordinates
-  const viewBox = isUni ? '-60 -52 122 118' : '-32 -30 64 56';
+  const viewBox = isUni ? '-60 -52 122 118' : '-50 -44 102 102';
 
   // Compute tour route polyline points
   const tourRoutePts = showTourOnThisCampus
@@ -333,32 +355,58 @@ export function InteractiveCampusMap({ campus }: { campus: CampusId }) {
             </>
           ) : (
             <>
-              {/* Harborview Coastal Water & Courtyard */}
-              <rect x="-32" y="-30" width="64" height="56" fill="#0e4f6e" />
-              {/* Harbour coastline land */}
-              <rect
-                x="-27"
-                y="-26"
-                width="54"
-                height="44"
-                rx="6"
+              {/* Harborview Coastal Ocean */}
+              <rect x="-50" y="-44" width="102" height="102" fill="#0c4a6e" />
+              {/* Main Coastal Campus Landmass */}
+              <path
+                d="M -48 -42 L 48 -42 L 48 33.2 L -13 33.2 L -13 39 Q -32 41 -48 39 Z"
                 fill="#3d6b52"
                 stroke="#cbd5e1"
                 strokeWidth="0.7"
               />
-              {/* Central Paved Plaza */}
-              <rect x="-15" y="-14.5" width="30" height="30" rx="2" fill="#cbd5e1" opacity="0.85" />
-              <rect x="-1.2" y="-13" width="2.4" height="24" fill="#bae6fd" opacity="0.7" />
-              <text x="0" y="22.8" textAnchor="middle" fontSize="2.4" fontWeight="bold" fill="#bae6fd">
-                🌊 Harborview Waterfront
+              {/* Sandy Beach & Picnic Dunes (Southwest) */}
+              <path
+                d="M -48 25 L -13 25 L -13 39 Q -32 41 -48 39 Z"
+                fill="#d9c698"
+                opacity="0.75"
+              />
+              <text x="-31" y="34.5" textAnchor="middle" fontSize="2.3" fontWeight="bold" fill="#57432a">
+                Picnic Dunes &amp; Beach
               </text>
-              {/* Shuttle Bus Marker */}
+              {/* Wooden Seawall Promenade */}
+              <rect x="-13" y="28.5" width="59" height="4.8" fill="#a8845c" />
+              {/* Wooden Pier extending out into the Harbour */}
+              <rect x="16" y="29" width="3.2" height="23" fill="#b48a5a" stroke="#78532a" strokeWidth="0.4" />
+              <text x="17.6" y="55.2" textAnchor="middle" fontSize="2.3" fontWeight="bold" fill="#bae6fd">
+                Harbour Pier
+              </text>
+              {/* Commuter Parking Lot (East) */}
+              <rect x="25" y="6" width="16" height="14" rx="1.2" fill="#475569" stroke="#94a3b8" strokeWidth="0.5" />
+              <text x="33" y="13.8" textAnchor="middle" fontSize="2.2" fill="#e2e8f0" opacity="0.85">
+                Parking Lot
+              </text>
+              {/* Expanded Paved Coastal Plaza */}
+              <rect x="-21" y="-20" width="42" height="36" rx="2.5" fill="#cbd5e1" opacity="0.88" />
+              {/* Grand Waterfront Arrival Avenue */}
+              <rect x="-3.2" y="16" width="6.4" height="13" fill="#e2e8f0" />
+              {/* Teal Axis Strips */}
+              <rect x="-1.4" y="-20" width="2.8" height="36" fill="#bae6fd" opacity="0.65" />
+              <rect x="-19" y="-4.2" width="38" height="2.4" fill="#bae6fd" opacity="0.65" />
+              {/* Centerpiece Coastal Compass Fountain */}
+              <circle cx="0" cy="-2.5" r="4.8" fill="#e2e8f0" stroke="#0891b2" strokeWidth="0.7" />
+              <circle cx="0" cy="-2.5" r="2.7" fill="#38bdf8" />
+              {/* Waterfront Welcome Archway */}
+              <rect x="-3.8" y="22.4" width="7.6" height="1.2" rx="0.4" fill="#0891b2" />
+              <text x="0" y="45" textAnchor="middle" fontSize="2.8" fontWeight="bold" fill="#bae6fd" opacity="0.9">
+                🌊 Harborview Bay
+              </text>
+              {/* Waterfront Shuttle Bus Marker */}
               <g
                 className="cursor-pointer"
                 onClick={() => travelTo('uni-quad')}
               >
-                <rect x="8.5" y="9.5" width="6.5" height="3.4" rx="0.8" fill="#d97706" stroke="#fde68a" strokeWidth="0.4" />
-                <text x="11.8" y="15.8" textAnchor="middle" fontSize="2.1" fontWeight="bold" fill="#fde68a">
+                <rect x="9.5" y="24.6" width="7.4" height="3.6" rx="0.9" fill="#d97706" stroke="#fde68a" strokeWidth="0.45" />
+                <text x="13.2" y="31.2" textAnchor="middle" fontSize="2.2" fontWeight="bold" fill="#fde68a">
                   🚌 Shuttle → Uni
                 </text>
               </g>

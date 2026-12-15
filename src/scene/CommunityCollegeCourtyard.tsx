@@ -3,7 +3,7 @@ import { Sky } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LOCATIONS } from '../data/campuses';
-import { CASUAL_STUDENTS } from '../data/casualStudents';
+import { CASUAL_STUDENTS, CC_BULLETIN_BOARD_ID } from '../data/casualStudents';
 import { CC_TOUR_START_POS } from '../data/ccTour';
 import { useGameStore } from '../store/gameStore';
 import type { SceneId } from '../types/game';
@@ -263,14 +263,81 @@ function CommunityCollegeBuilding({
   );
 }
 
-/** Oaks around the courtyard: [x, z, scale]. */
+/** Oaks framing the expanded coastal courtyard: [x, z, scale]. */
 const PERIMETER_OAKS: [number, number, number][] = [
-  [-13, -13, 1.1],
-  [13, -13, 1.05],
-  [-17, 12, 1.15],
-  [17, 14, 1.1],
-  [-14, 17.5, 1.05],
+  [-17.5, -18.5, 1.15],
+  [17.5, -18.5, 1.1],
+  [-19, 13.5, 1.15],
+  [19, 13.5, 1.1],
+  [-6.2, 16.5, 0.95],
+  [6.2, 16.5, 0.95],
 ];
+
+/** Centerpiece Coastal Compass Fountain in the heart of Harborview Courtyard. */
+function CoastalCompassFountain() {
+  const sprayRef = useRef<THREE.Mesh>(null);
+  useFrame((state) => {
+    if (sprayRef.current) {
+      const t = state.clock.getElapsedTime();
+      sprayRef.current.scale.y = 0.9 + Math.sin(t * 4.5) * 0.14;
+      sprayRef.current.rotation.y = t * 0.6;
+    }
+  });
+
+  return (
+    <group position={[0, 0, -2.5]}>
+      {/* Circular sandstone & brass compass apron */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} receiveShadow>
+        <circleGeometry args={[5.4, 36]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.82} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.036, 0]}>
+        <ringGeometry args={[4.95, 5.25, 36]} />
+        <meshStandardMaterial color="#0891b2" roughness={0.5} />
+      </mesh>
+      {/* Stone fountain rim */}
+      <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[3.15, 3.35, 0.72, 28]} />
+        <meshStandardMaterial color="#f1f5f9" roughness={0.72} />
+      </mesh>
+      {/* Shimmering coastal turquoise basin water */}
+      <mesh position={[0, 0.62, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[2.8, 28]} />
+        <meshStandardMaterial
+          color="#38bdf8"
+          emissive="#0284c7"
+          emissiveIntensity={0.28}
+          roughness={0.14}
+          metalness={0.25}
+        />
+      </mesh>
+      {/* Center pedestal & tiered bowl */}
+      <mesh position={[0, 1.05, 0]} castShadow>
+        <cylinderGeometry args={[0.38, 0.55, 1.35, 16]} />
+        <meshStandardMaterial color="#cbd5e1" roughness={0.65} />
+      </mesh>
+      <mesh position={[0, 1.65, 0]} castShadow>
+        <cylinderGeometry args={[1.15, 0.45, 0.28, 20]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.6} />
+      </mesh>
+      {/* Brass compass finial & animated water spray */}
+      <mesh position={[0, 2.05, 0]} castShadow>
+        <octahedronGeometry args={[0.26, 0]} />
+        <meshStandardMaterial color="#eab308" metalness={0.75} roughness={0.25} />
+      </mesh>
+      <mesh ref={sprayRef} position={[0, 2.15, 0]}>
+        <coneGeometry args={[0.75, 0.95, 12, 1, true]} />
+        <meshStandardMaterial
+          color="#e0f2fe"
+          transparent
+          opacity={0.48}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
 
 /** Shadow half-size around the player (m). */
 const SHADOW_EXTENT = 38;
@@ -335,31 +402,55 @@ export function CommunityCollegeCourtyard() {
     () => [
       {
         id: 'door-cc-student-center',
-        position: [0, 0, -13],
-        radius: 3.2,
-        label: 'Enter Student & Transfer Center',
-        sublabel: 'Meet Samira Morales & 2+2 Transfer Guide',
+        position: [0, 0, -19.5],
+        radius: 3.4,
+        label: 'Enter Student Success Hall',
+        sublabel: '2+2 Transfer, Financial Aid & Career Center',
         action: () => travelTo('cc-student-center'),
       },
       {
         id: 'door-cc-health-hall',
-        position: [-14, 0, 0],
-        radius: 3.2,
+        position: [-19.5, 0, -3],
+        radius: 3.4,
         label: 'Enter Health Sciences Building',
         sublabel: 'Nursing, EMT & Medical Lab',
         action: () => travelTo('cc-health-hall'),
       },
       {
         id: 'door-cc-tech-hall',
-        position: [14, 0, 0],
-        radius: 3.2,
+        position: [19.5, 0, -3],
+        radius: 3.4,
         label: 'Enter Applied Technology Center',
         sublabel: 'Electrical, Cyber & CNC Fab',
         action: () => travelTo('cc-tech-hall'),
       },
       {
+        id: 'door-cc-culinary',
+        position: [-6.0, 0, 21.5],
+        radius: 3.0,
+        label: 'Enter Harbour Café & Culinary Arts',
+        sublabel: 'Student-Run Kitchen & Hospitality',
+        action: () => travelTo('cc-culinary'),
+      },
+      {
+        id: 'door-cc-marine',
+        position: [21.8, 0, 24.75],
+        radius: 3.2,
+        label: 'Enter Harborview Boathouse',
+        sublabel: 'Marine Tech & Coastal Science',
+        action: () => travelTo('cc-marine'),
+      },
+      {
+        id: 'cc-noticeboard',
+        position: [6.5, 0, 14.5],
+        radius: 2.6,
+        label: 'Read Harborview Noticeboard',
+        sublabel: 'Job Fairs, Tutoring & Community Events',
+        action: () => openCasual(CC_BULLETIN_BOARD_ID),
+      },
+      {
         id: 'shuttle-to-uni',
-        position: [9.8, 0, 10.5],
+        position: [10.8, 0, 26.5],
         radius: 4.0,
         label: 'Board Campus Shuttle',
         sublabel: 'Travel to Maplewood University',
@@ -391,23 +482,25 @@ export function CommunityCollegeCourtyard() {
 
   const obstacles = useMemo<ObstacleBox[]>(
     () => [
-      // Student & Transfer Center (north: 15 x 9.5 centered at [0, -18.5])
-      { minX: -7.8, maxX: 7.8, minZ: -23.6, maxZ: -13.5 },
-      // Health Sciences (west: 14.5 x 9.5 rotated 90°, centered at [-19.5, 0])
-      { minX: -24.6, maxX: -14.5, minZ: -7.6, maxZ: 7.6 },
-      // Applied Tech (east: 14.5 x 9.5 rotated -90°, centered at [19.5, 0])
-      { minX: 14.5, maxX: 24.6, minZ: -7.6, maxZ: 7.6 },
-      // Raised planter beds
-      { minX: -6.3, maxX: -2.7, minZ: -5.3, maxZ: -1.7 },
-      { minX: 2.7, maxX: 6.3, minZ: -5.3, maxZ: -1.7 },
-      // Shuttle bus
-      { minX: 9.5, maxX: 14.8, minZ: 8.5, maxZ: 14.2 },
+      // Student Success Hall (north: 16 x 10 centered at [0, -25.5])
+      { minX: -8.3, maxX: 8.3, minZ: -30.8, maxZ: -20.2 },
+      // Health Sciences (west: 15 x 10 rotated 90°, centered at [-25.5, -3])
+      { minX: -30.8, maxX: -20.2, minZ: -10.8, maxZ: 4.8 },
+      // Applied Tech (east: 15 x 10 rotated -90°, centered at [25.5, -3])
+      { minX: 20.2, maxX: 30.8, minZ: -10.8, maxZ: 4.8 },
+      // Centerpiece Coastal Compass Fountain at [0, -2.5]
+      { minX: -3.4, maxX: 3.4, minZ: -5.9, maxZ: 0.9 },
+      // Raised planter beds flanking the grand quad
+      { minX: -12.2, maxX: -8.6, minZ: -13.2, maxZ: -9.6 },
+      { minX: 8.6, maxX: 12.2, minZ: -13.2, maxZ: -9.6 },
+      // Waterfront Shuttle Bus at [13.0, 26.5]
+      { minX: 10.6, maxX: 16.4, minZ: 24.4, maxZ: 28.6 },
+      // Waterfront Welcome Archway pillars at [±3.4, 23.0]
+      { minX: -4.0, maxX: -2.8, minZ: 22.4, maxZ: 23.6 },
+      { minX: 2.8, maxX: 4.0, minZ: 22.4, maxZ: 23.6 },
       // Perimeter oak trunks
       ...PERIMETER_OAKS.map(([x, z]) => ({ minX: x - 0.45, maxX: x + 0.45, minZ: z - 0.45, maxZ: z + 0.45 })),
-      // Archway pillars
-      { minX: -11.7, maxX: -10.85, minZ: 11.2, maxZ: 12.05 },
-      { minX: -8.15, maxX: -7.3, minZ: 8.95, maxZ: 9.8 },
-      // The harbour (sea, seawall, dunes) and the new scenery
+      // The harbour (sea, seawall, dunes) and the scenery
       ...SHORE_OBSTACLES,
       ...SCENERY_OBSTACLES,
     ],
@@ -443,21 +536,28 @@ export function CommunityCollegeCourtyard() {
       <Harbour />
       <Scenery />
 
-      {/* Modern accessible paved central courtyard plaza */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.5]} receiveShadow>
-        <planeGeometry args={[30, 30]} />
+      {/* Expanded grand paved coastal courtyard plaza */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -2]} receiveShadow>
+        <planeGeometry args={[42, 36]} />
         <meshStandardMaterial map={plazaTex} roughness={0.85} />
       </mesh>
 
-      {/* Decorative teal accent strip running through plaza */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, -1]} receiveShadow>
-        <planeGeometry args={[2.2, 24]} />
+      {/* Decorative coastal teal axis strips connecting the Waterfront Archway to all 3 halls */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, -2]} receiveShadow>
+        <planeGeometry args={[2.8, 36]} />
+        <meshStandardMaterial color="#e0f2fe" roughness={0.8} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, -3]} receiveShadow>
+        <planeGeometry args={[38, 2.4]} />
         <meshStandardMaterial color="#e0f2fe" roughness={0.8} />
       </mesh>
 
-      {/* Two manicured raised grass planter beds with modern concrete curbs */}
-      {[-4.5, 4.5].map((px) => (
-        <group key={px} position={[px, 0, -3.5]}>
+      {/* Centerpiece Coastal Compass Fountain */}
+      <CoastalCompassFountain />
+
+      {/* Two manicured raised grass planter beds framing the north quad */}
+      {[-10.4, 10.4].map((px) => (
+        <group key={px} position={[px, 0, -11.4]}>
           <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
             <boxGeometry args={[3.4, 0.44, 3.4]} />
             <meshStandardMaterial color="#e2e8f0" roughness={0.7} />
@@ -466,70 +566,90 @@ export function CommunityCollegeCourtyard() {
             <boxGeometry args={[2.9, 0.06, 2.9]} />
             <meshStandardMaterial map={planterGrassTex} roughness={0.9} />
           </mesh>
-          <GlbProp model="tree-oak" position={[0, 0.46, 0]} scale={0.78} />
+          <GlbProp model="tree-oak" position={[0, 0.46, 0]} scale={0.82} />
         </group>
       ))}
 
-      {/* Welcoming Modern Campus Archway behind/near entrance */}
-      <group position={[-9.5, 0, 10.5]} rotation={[0, Math.PI * 0.18, 0]}>
-        <mesh position={[-2.1, 1.9, 0]} castShadow>
-          <boxGeometry args={[0.45, 3.8, 0.45]} />
-          <meshStandardMaterial color="#0891b2" roughness={0.45} />
-        </mesh>
-        <mesh position={[2.1, 1.9, 0]} castShadow>
-          <boxGeometry args={[0.45, 3.8, 0.45]} />
-          <meshStandardMaterial color="#0891b2" roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 3.8, 0]} castShadow>
-          <boxGeometry args={[5.2, 0.65, 0.55]} />
+      {/* Grand Waterfront Welcome Archway framing the breathtaking arrival vista */}
+      <group position={[0, 0, 23.0]}>
+        {[-3.4, 3.4].map((px) => (
+          <group key={px} position={[px, 0, 0]}>
+            {/* Stone base plinth */}
+            <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.05, 0.9, 1.05]} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.78} />
+            </mesh>
+            {/* Coastal teal architectural pier */}
+            <mesh position={[0, 2.65, 0]} castShadow>
+              <boxGeometry args={[0.62, 3.8, 0.62]} />
+              <meshStandardMaterial color="#0891b2" roughness={0.45} />
+            </mesh>
+            {/* Warm brass coastal lantern */}
+            <mesh position={[0, 4.75, 0]}>
+              <sphereGeometry args={[0.24, 12, 12]} />
+              <meshStandardMaterial
+                color="#fef9c3"
+                emissive="#fbbf24"
+                emissiveIntensity={0.8}
+              />
+            </mesh>
+          </group>
+        ))}
+        {/* Spanning coastal white beam & timber pergola */}
+        <mesh position={[0, 4.45, 0]} castShadow>
+          <boxGeometry args={[8.4, 0.72, 0.82]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.5} />
         </mesh>
-        <NearHtml position={[0, 3.85, 0.35]} distanceFactor={14} maxDistance={40}>
+        <mesh position={[0, 4.9, 0]} castShadow>
+          <boxGeometry args={[8.8, 0.16, 1.05]} />
+          <meshStandardMaterial color="#0e7490" roughness={0.45} />
+        </mesh>
+        <NearHtml position={[0, 4.55, 0.5]} distanceFactor={16} maxDistance={55}>
           <WorldSign
             icon="🌊"
             title="Harborview Community College"
-            subtitle="Hands-On Careers • 2+2 University Transfer"
+            subtitle="Coastal Campus • Hands-On Careers • 2+2 Transfer"
             tone="cc"
           />
         </NearHtml>
       </group>
 
-      {/* 3 Modern Community College Buildings */}
+      {/* 3 Grand Multi-Room Community College Halls */}
       <CommunityCollegeBuilding
         sceneId="cc-student-center"
-        position={[0, 0, -18.5]}
+        position={[0, 0, -25.5]}
         rotationY={0}
-        width={15}
-        depth={9.5}
-        height={6.6}
+        width={16}
+        depth={10}
+        height={7.2}
         accentColor="#0891b2"
-        subtitle="Advising & 2+2 Transfer Center"
+        subtitle="2+2 Transfer, Aid & Career Center"
       />
       <CommunityCollegeBuilding
         sceneId="cc-health-hall"
-        position={[-19.5, 0, 0]}
+        position={[-25.5, 0, -3]}
         rotationY={Math.PI / 2}
-        width={14.5}
-        depth={9.5}
-        height={6.4}
+        width={15}
+        depth={10}
+        height={6.8}
         accentColor="#e11d48"
         subtitle="Nursing, EMT & Medical Lab"
       />
       <CommunityCollegeBuilding
         sceneId="cc-tech-hall"
-        position={[19.5, 0, 0]}
+        position={[25.5, 0, -3]}
         rotationY={-Math.PI / 2}
-        width={14.5}
-        depth={9.5}
-        height={6.4}
+        width={15}
+        depth={10}
+        height={6.8}
         accentColor="#ea580c"
         subtitle="Electrical, Cyber & CNC Fab"
       />
 
-      {/* Campus Shuttle Bus (Southeast) */}
+      {/* Waterfront Campus Shuttle Bus (parked by the promenade east of the archway) */}
       <group
-        position={[11.8, 0, 11.2]}
-        rotation={[0, -Math.PI * 0.28, 0]}
+        position={[13.2, 0, 26.5]}
+        rotation={[0, -Math.PI / 2, 0]}
         onClick={(e) => {
           e.stopPropagation();
           travelTo('uni-quad');
@@ -546,7 +666,7 @@ export function CommunityCollegeCourtyard() {
         <GlbProp model="shuttle-bus" position={[0, 0, 0]} scale={1.1} />
 
         {/* Glowing boarding pad */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-2.2, 0.03, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 2.3]}>
           <ringGeometry args={[0.9, 1.25, 32]} />
           <meshBasicMaterial
             color={shuttleHovered ? '#fde047' : '#f59e0b'}
@@ -557,16 +677,16 @@ export function CommunityCollegeCourtyard() {
         </mesh>
 
         {/* Shuttle signpost */}
-        <mesh position={[-2.4, 1.4, -1.6]} castShadow>
+        <mesh position={[2.6, 1.4, 2.0]} castShadow>
           <cylinderGeometry args={[0.06, 0.06, 2.8, 8]} />
           <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.4} />
         </mesh>
-        <mesh position={[-2.4, 2.6, -1.6]} castShadow>
+        <mesh position={[2.6, 2.6, 2.0]} castShadow>
           <boxGeometry args={[0.12, 0.8, 1.1]} />
           <meshStandardMaterial color="#d97706" roughness={0.4} />
         </mesh>
 
-        <NearHtml position={[-0.3, 3.6, 0]} maxDistance={50}>
+        <NearHtml position={[0, 3.8, 0]} maxDistance={55}>
           <WorldSign
             icon="🚌"
             title="Campus Shuttle"
@@ -577,16 +697,18 @@ export function CommunityCollegeCourtyard() {
         </NearHtml>
       </group>
 
-      {/* Modern courtyard benches & lamp posts */}
-      <GlbProp model="bench" position={[-4.5, 0, 2.2]} rotation={[0, 0, 0]} />
-      <GlbProp model="bench" position={[4.5, 0, 2.2]} rotation={[0, 0, 0]} />
-      <GlbProp model="bench" position={[-8.8, 0, -7.8]} rotation={[0, Math.PI * 0.25, 0]} />
-      <GlbProp model="bench" position={[8.8, 0, -7.8]} rotation={[0, -Math.PI * 0.25, 0]} />
+      {/* Modern courtyard benches & lamp posts along the expanded quad */}
+      <GlbProp model="bench" position={[-6.8, 0, 5.5]} rotation={[0, 0, 0]} />
+      <GlbProp model="bench" position={[6.8, 0, 5.5]} rotation={[0, 0, 0]} />
+      <GlbProp model="bench" position={[-11.5, 0, -14.5]} rotation={[0, Math.PI * 0.25, 0]} />
+      <GlbProp model="bench" position={[11.5, 0, -14.5]} rotation={[0, -Math.PI * 0.25, 0]} />
 
-      <GlbProp model="lamp-post" position={[-7.5, 0, 7.5]} />
-      <GlbProp model="lamp-post" position={[7.5, 0, 7.5]} />
-      <GlbProp model="lamp-post" position={[-7.5, 0, -9.5]} />
-      <GlbProp model="lamp-post" position={[7.5, 0, -9.5]} />
+      <GlbProp model="lamp-post" position={[-4.8, 0, 17.5]} />
+      <GlbProp model="lamp-post" position={[4.8, 0, 17.5]} />
+      <GlbProp model="lamp-post" position={[-11.5, 0, 8.5]} />
+      <GlbProp model="lamp-post" position={[11.5, 0, 8.5]} />
+      <GlbProp model="lamp-post" position={[-11.5, 0, -14.5]} />
+      <GlbProp model="lamp-post" position={[11.5, 0, -14.5]} />
 
       {/* Perimeter coastal oak trees */}
       {PERIMETER_OAKS.map(([x, z, s]) => (

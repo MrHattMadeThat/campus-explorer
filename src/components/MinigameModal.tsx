@@ -6,9 +6,12 @@ import {
   CheckCircle2,
   Cpu,
   HeartPulse,
+  Mail,
   Microscope,
   Play,
   RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Thermometer,
   Truck,
@@ -20,6 +23,7 @@ import { LOCATION_LIST } from '../data/campuses';
 import {
   BRIDGE_CHALLENGES,
   CIRCUIT_PUZZLE,
+  CYBER_DEFENSE_CASES,
   MICROSCOPE_SPECIMENS,
   SYLLOGISM_QUESTIONS,
   VITALS_CASES,
@@ -1291,6 +1295,228 @@ function CircuitGame({ onComplete, onClose }: MinigameProps) {
 }
 
 /* ============================================================================
+   6. CYBER PHISHING DEFENSE SIMULATOR
+============================================================================ */
+function CyberDefenseGame({ onComplete, onClose }: MinigameProps) {
+  const [index, setIndex] = useState(0);
+  const [selectedPhishing, setSelectedPhishing] = useState<boolean | null>(null);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  const currentCase = CYBER_DEFENSE_CASES[index];
+  const answered = selectedPhishing !== null;
+  const isCorrect = answered && selectedPhishing === currentCase.isPhishing;
+  const passed = correctCount >= 3;
+
+  const handleDecision = (guessIsPhishing: boolean) => {
+    if (answered) return;
+    setSelectedPhishing(guessIsPhishing);
+    if (guessIsPhishing === currentCase.isPhishing) {
+      setCorrectCount((c) => c + 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (index + 1 < CYBER_DEFENSE_CASES.length) {
+      setIndex((i) => i + 1);
+      setSelectedPhishing(null);
+    } else {
+      setFinished(true);
+      if (correctCount >= 3) {
+        onComplete('Completed Cyber Phishing Defense!');
+      }
+    }
+  };
+
+  const handleReplay = () => {
+    setIndex(0);
+    setSelectedPhishing(null);
+    setCorrectCount(0);
+    setFinished(false);
+  };
+
+  if (finished) {
+    return (
+      <div className="flex flex-col items-center text-center py-6 space-y-5">
+        <div
+          className={`flex h-20 w-20 items-center justify-center rounded-3xl border-2 shadow-lg ${
+            passed
+              ? 'bg-sky-500/20 border-sky-400 text-sky-300'
+              : 'bg-amber-500/20 border-amber-400 text-amber-300'
+          }`}
+        >
+          {passed ? (
+            <ShieldCheck className="h-10 w-10" />
+          ) : (
+            <ShieldAlert className="h-10 w-10" />
+          )}
+        </div>
+        <div>
+          <span
+            className={`rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${
+              passed
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                : 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+            }`}
+          >
+            {passed ? 'Network Defended!' : 'Need 3+ Correct to Pass'}
+          </span>
+          <h3 className="mt-2 text-2xl sm:text-3xl font-black text-white">
+            {passed ? 'Junior Cyber Defender Certified!' : 'Almost There — Try Again!'}
+          </h3>
+          <p className="mt-2 max-w-md text-sm sm:text-base text-slate-300">
+            You correctly classified{' '}
+            <span className="font-black text-sky-300">
+              {correctCount} / {CYBER_DEFENSE_CASES.length}
+            </span>{' '}
+            campus &amp; hospital inbox messages!
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={handleReplay}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-700 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+            {passed ? 'Play Again' : 'Try Again'}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="g-btn g-btn-cc"
+          >
+            Return to Cyber Lab
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-300">
+        <span>
+          Alert {index + 1} of {CYBER_DEFENSE_CASES.length} (Pass with 3+)
+        </span>
+        <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-3 py-0.5 text-sky-200">
+          Score: {correctCount}
+        </span>
+      </div>
+
+      {/* SOC Email Inspection Console */}
+      <div className="rounded-3xl border-2 border-sky-500/50 bg-gradient-to-br from-slate-950 via-sky-950/35 to-slate-950 p-5 sm:p-6 shadow-2xl space-y-4">
+        <div className="flex items-center justify-between gap-2 border-b border-sky-500/25 pb-3">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-sky-300">
+            <Mail className="h-4 w-4" />
+            Harborview Security Operations Inbox
+          </div>
+          <span className="rounded-md bg-slate-900 border border-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-slate-300">
+            Inspect Carefully
+          </span>
+        </div>
+
+        <div className="space-y-2.5 text-sm sm:text-base">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 w-20 shrink-0">
+              From:
+            </span>
+            <code className="rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1 text-xs sm:text-sm font-bold text-amber-200 break-all">
+              {currentCase.sender}
+            </code>
+          </div>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 w-20 shrink-0">
+              Subject:
+            </span>
+            <span className="font-black text-white">{currentCase.subject}</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-700/80 bg-slate-900/85 p-4 text-sm sm:text-[15px] leading-relaxed text-slate-100">
+          {currentCase.preview}
+        </div>
+
+        <div className="rounded-xl border border-sky-400/30 bg-sky-950/45 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sky-200">
+          🔍 <span className="font-extrabold text-sky-100">Security Clue:</span>{' '}
+          {currentCase.clue}
+        </div>
+      </div>
+
+      {/* Decision Buttons */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => handleDecision(false)}
+          disabled={answered}
+          className={`inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-5 py-4 text-base font-black transition-all cursor-pointer ${
+            answered
+              ? !currentCase.isPhishing
+                ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
+                : selectedPhishing === false
+                ? 'border-rose-400 bg-rose-500/20 text-rose-200'
+                : 'border-slate-700 bg-slate-900/50 text-slate-500'
+              : 'border-emerald-500/50 bg-emerald-600/20 text-emerald-100 hover:bg-emerald-600/35 hover:scale-[1.01] active:scale-95'
+          }`}
+        >
+          <ShieldCheck className="h-5 w-5" />
+          Safe Message
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleDecision(true)}
+          disabled={answered}
+          className={`inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-5 py-4 text-base font-black transition-all cursor-pointer ${
+            answered
+              ? currentCase.isPhishing
+                ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
+                : selectedPhishing === true
+                ? 'border-rose-400 bg-rose-500/20 text-rose-200'
+                : 'border-slate-700 bg-slate-900/50 text-slate-500'
+              : 'border-rose-500/50 bg-rose-600/20 text-rose-100 hover:bg-rose-600/35 hover:scale-[1.01] active:scale-95'
+          }`}
+        >
+          <ShieldAlert className="h-5 w-5" />
+          Block Phishing!
+        </button>
+      </div>
+
+      {/* Feedback Box */}
+      {answered && (
+        <div
+          className={`rounded-2xl border p-4 sm:p-5 ${
+            isCorrect
+              ? 'border-emerald-400/50 bg-emerald-950/50'
+              : 'border-amber-400/50 bg-amber-950/40'
+          }`}
+        >
+          <div className="text-sm font-black">
+            <span className={isCorrect ? 'text-emerald-300' : 'text-amber-300'}>
+              {isCorrect ? '🛡️ Spot on, Defender!' : '💡 Good catch to learn from:'}
+            </span>
+          </div>
+          <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-100">
+            {currentCase.explanation}
+          </p>
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={handleNext}
+              className="g-btn g-btn-cc"
+            >
+              {index + 1 < CYBER_DEFENSE_CASES.length
+                ? 'Next Alert →'
+                : 'Finish Cyber Defense ✓'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================
    MAIN MINIGAME MODAL SHELL
 ============================================================================ */
 const MINIGAME_META: Record<
@@ -1321,6 +1547,11 @@ const MINIGAME_META: Record<
     title: '40-Amp Circuit Breaker Panel',
     subtitle: 'Applied Technology Center • Trades Workshop',
     accent: '#ea580c',
+  },
+  'cyber-defense': {
+    title: 'Cyber Phishing Defense',
+    subtitle: 'Applied Technology Center • IT & Cybersecurity Lab',
+    accent: '#0284c7',
   },
 };
 
@@ -1364,6 +1595,8 @@ export function MinigameModal() {
         return <Activity className="h-5 w-5 text-teal-300" />;
       case 'circuit':
         return <Zap className="h-5 w-5 text-orange-300" />;
+      case 'cyber-defense':
+        return <ShieldCheck className="h-5 w-5 text-sky-300" />;
     }
   };
 
@@ -1446,6 +1679,13 @@ export function MinigameModal() {
           )}
           {activeMinigameId === 'circuit' && (
             <CircuitGame
+              onComplete={handleComplete}
+              onClose={closeAllModals}
+              isAlreadyCompleted={isAlreadyCompleted}
+            />
+          )}
+          {activeMinigameId === 'cyber-defense' && (
+            <CyberDefenseGame
               onComplete={handleComplete}
               onClose={closeAllModals}
               isAlreadyCompleted={isAlreadyCompleted}

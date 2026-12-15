@@ -22,6 +22,9 @@ export type SceneId =
   | 'uni-rec-center'
   | 'cc-courtyard'
   | 'cc-student-center'
+  | 'cc-transfer'
+  | 'cc-aid'
+  | 'cc-career'
   | 'cc-health-hall'
   | 'cc-nursing'
   | 'cc-allied-health'
@@ -29,7 +32,9 @@ export type SceneId =
   | 'cc-tech-hall'
   | 'cc-trades'
   | 'cc-cyber'
-  | 'cc-fab';
+  | 'cc-fab'
+  | 'cc-culinary'
+  | 'cc-marine';
 
 export type DisciplineGroup =
   | 'Orientation'
@@ -57,7 +62,8 @@ export type MinigameId =
   | 'microscope'
   | 'bridge'
   | 'vitals'
-  | 'circuit';
+  | 'circuit'
+  | 'cyber-defense';
 
 export type ReadingLevel = 'level1' | 'level2';
 
@@ -231,6 +237,16 @@ export interface CircuitChallenge {
   circuits: CircuitBreakerItem[];
   successExplanation: string;
   overloadMessage: string;
+}
+
+export interface CyberDefenseCase {
+  id: string;
+  sender: string;
+  subject: string;
+  preview: string;
+  clue: string;
+  isPhishing: boolean;
+  explanation: string;
 }
 
 export type GlossaryCategory = 'Degrees' | 'People' | 'Campus Life' | 'Pathways';

@@ -185,4 +185,36 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'Industry certifications are earned by passing standardized hands-on or technical exams — such as CompTIA A+, Network+, Security+, AWS Cloud, or National Registry EMT. Employers across the country trust these credentials, helping community college students get hired quickly.',
     category: 'Degrees',
   },
+  {
+    id: 'pell-grant',
+    term: 'Pell Grant',
+    shortDef: 'Free federal money for college based on family income — you never pay it back!',
+    fullDef:
+      'The Federal Pell Grant is need-based aid awarded by the U.S. government after you submit the free FAFSA. At community colleges, a Pell Grant often covers 100% of tuition and leaves extra money for textbooks, lab gear, and transportation.',
+    category: 'Pathways',
+  },
+  {
+    id: 'apprenticeship',
+    term: 'Paid Apprenticeship',
+    shortDef: 'Get paid to learn a skilled trade on the job while taking college classes!',
+    fullDef:
+      'A registered apprenticeship pairs you with an employer and an experienced mentor so you earn a real hourly paycheck while learning hands-on skills — in fields like electrical work, marine tech, IT, or culinary arts. Many employers also pay your community college tuition!',
+    category: 'Pathways',
+  },
+  {
+    id: 'culinary-arts',
+    term: 'Culinary Arts & Hospitality',
+    shortDef: 'Hands-on training in commercial kitchens, baking, food safety, and café management.',
+    fullDef:
+      'Community college Culinary Arts programs train future chefs, bakers, and restaurant owners in real teaching kitchens and student-run cafés. You earn industry certifications like ServSafe and a 1- or 2-year credential without taking on $60,000+ in private culinary school debt.',
+    category: 'Degrees',
+  },
+  {
+    id: 'marine-tech',
+    term: 'Marine Tech & Coastal Science',
+    shortDef: 'Hands-on training in boat engine repair, boatbuilding, and coastal water science.',
+    fullDef:
+      'Marine Technology and Coastal Science programs train students right on the waterfront to rebuild marine diesel and outboard engines, repair boat hulls, monitor bay water quality, and launch careers in marinas, aquaculture, or marine biology.',
+    category: 'Degrees',
+  },
 ];

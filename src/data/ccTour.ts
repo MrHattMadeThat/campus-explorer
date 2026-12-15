@@ -1,64 +1,99 @@
 import type { TourStopInfo } from './tour';
 
-export const CC_TOUR_START_POS: [number, number, number] = [-6.2, 0, 8.6];
+export const CC_TOUR_START_POS: [number, number, number] = [0, 0, 21.5];
 
 export const CC_TOUR_OPENING_SPIEL =
-  "Welcome to Harborview Community College! Thanks for hopping off the shuttle. I'm Alex, a student ambassador here. Harborview is all about small classes, hands-on labs, and smart pathways — whether you want a 2-year career degree or the 2+2 Transfer Path to university. Follow our group and we'll check out the Transfer Center, Nursing Lab, and Trades Workshop together!";
+  "Welcome to Harborview Community College! Feel that ocean breeze off the harbour behind you? Thanks for hopping off the waterfront shuttle — I'm Alex, a student ambassador here. Harborview is all about small classes, hands-on coastal labs, and debt-smart pathways. Follow our group and we'll explore all 5 stops together: Student Success Hall, Health Sciences, Applied Tech, the Harbour Café & Culinary Kitchen, and our Marine Tech Boathouse!";
 
 export const CC_TOUR_STOPS: TourStopInfo[] = [
   {
     sceneId: 'cc-student-center',
     stopNumber: 1,
-    title: 'Harborview Student & Transfer Center',
-    guidePos: [2.2, 0, -11.2],
+    title: 'Harborview Student Success Hall',
+    guidePos: [2.5, 0, -17.0],
     waypointsFromPrev: [
-      [-3, 4],
-      [0, -6],
-      [2.2, -11.2],
+      [0, 15],
+      [0, 4],
+      [0, -10],
+      [2.5, -17.0],
     ],
     arrivalPitch:
-      "Stop 1: Welcome to the Harborview Student & Transfer Center! Inside you'll meet Advisor Samira Morales to learn how affordable 2-year degrees, career certificates, and the 2+2 Transfer Path work, plus explore our Community College Pathways Poster. Head on in!",
+      "Stop 1: Welcome to Harborview Student Success Hall! Step inside to explore 3 advising wings off the lobby — 2+2 Transfer Advising (with Samira Morales), Financial Aid & Promise Grants (with Marcus Bell), and the Career & Apprenticeship Center (with Keiko Tanaka). Head on in!",
     insideHint:
-      'Talk to Advisor Samira Morales and explore the Community College Pathways Poster!',
+      'Explore all 3 wings inside Student Success Hall: 2+2 Transfer, Financial Aid & Promise Grants, and Career & Apprenticeships!',
     postExitIncompletePitch:
-      "Great first look! You can pop back in to chat with Samira Morales and check out the Pathways Poster — or click 'Continue tour' to head over to the Nursing Lab!",
+      "Great start! You can pop back into Student Success Hall to check out any remaining advising wings — or click 'Continue tour' to head over to the Health Sciences Building!",
   },
   {
     sceneId: 'cc-health-hall',
     stopNumber: 2,
     title: 'Health Sciences Building',
-    guidePos: [-12.0, 0, -2.2],
+    guidePos: [-17.0, 0, -5.2],
     waypointsFromPrev: [
-      [0, -8],
-      [-8, -4],
-      [-12.0, -2.2],
+      [0, -14],
+      [-10, -8],
+      [-17.0, -5.2],
     ],
     arrivalPitch:
-      "Stop 2: Our Health Sciences Building! Step inside to find 3 rooms off the middle hallway — the Clinical Nursing Lab (with Prof. Devon Brooks & the Vitals Checkup), Allied Health & EMT, and the Medical Lab!",
+      "Stop 2: Our Health Sciences Building! Step inside to find 3 clinical rooms off the middle hallway — the Nursing Simulation Lab (with Prof. Devon Brooks & the Vitals Checkup), Allied Health & EMT, and Medical Lab & Pharmacy Tech!",
     insideHint:
       'Explore all 3 rooms off the Health Sciences hallway: Nursing Lab, EMT & Allied Health, and Medical Lab!',
     postExitIncompletePitch:
-      "Still have a room or patient checkup waiting in Health Sciences? Feel free to head back inside, or let's walk across the courtyard to the Applied Technology Center!",
+      "Still have a room or patient checkup waiting in Health Sciences? Feel free to head back inside, or let's walk across the plaza to the Applied Technology Center!",
   },
   {
     sceneId: 'cc-tech-hall',
     stopNumber: 3,
     title: 'Applied Technology Center',
-    guidePos: [12.0, 0, -2.2],
+    guidePos: [17.0, 0, -5.2],
     waypointsFromPrev: [
-      [-8, 0],
-      [0, 0],
-      [8, -1],
-      [12.0, -2.2],
+      [-12, -3],
+      [0, -3],
+      [12, -3],
+      [17.0, -5.2],
     ],
     arrivalPitch:
-      "Stop 3 — our final stop! Welcome to the Applied Technology Center. Inside there are 3 rooms off the middle hallway — Electrical Trades (with Instructor Carlos Reyes & the 40-Amp Circuit Panel), IT & Cybersecurity, and CNC Fabrication!",
+      "Stop 3: Welcome to the Applied Technology Center! Inside there are 3 hands-on labs — Electrical Trades (with the 40-Amp Circuit Panel), IT & Cybersecurity (with the Cyber Phishing Defense challenge!), and Welding, CNC & Robotics Fab!",
     insideHint:
-      'Explore all 3 rooms off the Applied Tech hallway: Electrical Trades, Cybersecurity, and CNC Fabrication!',
+      'Explore all 3 labs in Applied Tech: Electrical Trades, IT & Cybersecurity (with Cyber Phishing Defense!), and Welding & CNC!',
     postExitIncompletePitch:
-      "Still have a workshop room or the 40-Amp Circuit Panel to wrap up inside? Feel free to pop back in, or finish the Harborview tour whenever you're ready!",
+      "Still have a workshop lab, circuit panel, or phishing defense challenge to wrap up? Pop back in anytime, or click 'Continue tour' to stroll down to the Harbour Café & Culinary Kitchen!",
+  },
+  {
+    sceneId: 'cc-culinary',
+    stopNumber: 4,
+    title: 'Harbour Café & Culinary Kitchen',
+    guidePos: [-4.2, 0, 19.5],
+    waypointsFromPrev: [
+      [12, 4],
+      [4, 14],
+      [-4.2, 19.5],
+    ],
+    arrivalPitch:
+      "Stop 4: Smell that fresh sourdough and espresso? Welcome to the student-run Harbour Café & Culinary Kitchen! Step inside to meet Chef Dante Moretti and learn how culinary students train in a real waterfront restaurant without $60k culinary school debt!",
+    insideHint:
+      'Talk to Chef Dante Moretti and explore the "Culinary Arts & Hospitality" Poster inside!',
+    postExitIncompletePitch:
+      "Want to pop back inside Harbour Café to chat with Chef Dante or check the Culinary poster? Otherwise, let's head over to our final stop right on the water — the Harborview Boathouse!",
+  },
+  {
+    sceneId: 'cc-marine',
+    stopNumber: 5,
+    title: 'Marine Tech & Coastal Science Boathouse',
+    guidePos: [20.0, 0, 22.8],
+    waypointsFromPrev: [
+      [0, 22],
+      [12, 24],
+      [20.0, 22.8],
+    ],
+    arrivalPitch:
+      "Stop 5 — our final waterfront stop! Welcome to the Harborview Boathouse, home to Marine Tech & Coastal Science. Step inside to meet Capt. Hannah Lindqvist and discover boatbuilding, marine engine repair, and coastal bay science!",
+    insideHint:
+      'Talk to Capt. Hannah Lindqvist and explore the "Marine Tech & Coastal Science" Poster inside!',
+    postExitIncompletePitch:
+      "Still want to chat with Capt. Hannah or inspect the Marine Tech poster inside the Boathouse? Go right ahead, or finish the Harborview tour whenever you're ready!",
   },
 ];
 
 export const CC_TOUR_COMPLETE_PITCH =
-  "You finished the Harborview Community College Guided Tour — awesome job! Feel free to keep exploring our coastal harbour, or hop on the Campus Shuttle right here to ride back to Maplewood University and compare both pathways!";
+  "You finished the Harborview Community College Guided Tour — awesome job! Feel free to stroll out on the wooden pier, chat with students by the dunes, or hop on the Campus Shuttle right here to ride back to Maplewood University and compare both pathways!";

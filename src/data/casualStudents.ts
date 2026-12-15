@@ -1,6 +1,7 @@
 import type { CampusFlyerItem, CasualStudentData } from '../types/game';
 
 export const BULLETIN_BOARD_ID = 'uni-bulletin-board';
+export const CC_BULLETIN_BOARD_ID = 'cc-bulletin-board';
 
 export const CASUAL_STUDENTS: CasualStudentData[] = [
   // ============ MAPLEWOOD UNIVERSITY STUDENTS ============
@@ -108,7 +109,7 @@ export const CASUAL_STUDENTS: CasualStudentData[] = [
     name: 'Hannah',
     majorOrYear: '2nd Year · Nursing (ADN)',
     campus: 'community-college',
-    position: [-7.5, 0, -6.5],
+    position: [-12.5, 0, -10.5],
     rotationY: 0.6,
     outfitColor: '#0f766e',
     pantsColor: '#115e59',
@@ -127,7 +128,7 @@ export const CASUAL_STUDENTS: CasualStudentData[] = [
     name: 'Mateo',
     majorOrYear: '2nd Year · 2+2 Engineering Transfer',
     campus: 'community-college',
-    position: [7.5, 0, -6.5],
+    position: [10.5, 0, -11.5],
     rotationY: -0.6,
     outfitColor: '#0284c7',
     pantsColor: '#1e293b',
@@ -140,6 +141,83 @@ export const CASUAL_STUDENTS: CasualStudentData[] = [
     replyPrompt: 'Why did you start at community college first?',
     followUpLine:
       "My classes only have 18 students so I got tons of help in Calculus and Physics, AND I saved over $25,000 compared to starting at a 4-year school! When I graduate from Maplewood, my Bachelor's diploma will be 100% identical.",
+  },
+  {
+    id: 'student-sofia',
+    name: 'Sofia',
+    majorOrYear: '1st Year · Culinary Arts & Baking',
+    campus: 'community-college',
+    position: [-5.5, 0, 25.5],
+    rotationY: 0.85,
+    outfitColor: '#d97706',
+    pantsColor: '#1e293b',
+    hairColor: '#27170d',
+    skinColor: '#d9a077',
+    accentColor: '#fef3c7',
+    vibeTag: 'Harbour Café Shift',
+    openingLine:
+      "Grabbing a quick iced espresso before my afternoon pastry shift in the Harbour Café! Nothing beats baking warm croissants with an ocean view right outside the kitchen.",
+    replyPrompt: 'Do students really cook for real customers here?',
+    followUpLine:
+      "Every single day! Chef Dante has us running the espresso bar, plating seasonal specials, and managing real kitchen prep — and I'm earning my culinary degree without $60,000 in private culinary school debt!",
+  },
+  {
+    id: 'student-ray',
+    name: 'Ray',
+    majorOrYear: '2nd Year · Coastal Science & Marine Tech',
+    campus: 'community-college',
+    position: [17.5, 0, 38.5],
+    rotationY: -2.4,
+    outfitColor: '#0369a1',
+    pantsColor: '#334155',
+    hairColor: '#18181b',
+    skinColor: '#e8be9e',
+    accentColor: '#bae6fd',
+    hasGlasses: true,
+    vibeTag: 'Harbour Sketching & Bay Science',
+    openingLine:
+      "Hey! I love coming out to the end of the wooden pier to sketch the fishing boats after my Coastal Science lab. Earlier today we took the research skiff out to test bay water oxygen levels!",
+    replyPrompt: 'What is it like taking marine classes right on the water?',
+    followUpLine:
+      "It's the best classroom in the world! Capt. Hannah teaches us how to run water-quality sensors, repair outboard motors, and protect local kelp beds — and next year I can either jump into a marina job or transfer into Marine Biology!",
+  },
+  {
+    id: 'student-carmen',
+    name: 'Carmen',
+    majorOrYear: 'Career-Changer (Age 32) · Cybersecurity',
+    campus: 'community-college',
+    position: [23.5, 0, 12.5],
+    rotationY: -1.35,
+    outfitColor: '#0e7490',
+    pantsColor: '#1f2937',
+    hairColor: '#111827',
+    skinColor: '#c68652',
+    accentColor: '#cffafe',
+    vibeTag: 'Adult Career-Changer',
+    openingLine:
+      "Just parked in the commuter lot after dropping my kids at school! I worked in retail for ten years, and at 32 I came back to Harborview to switch into Cybersecurity!",
+    replyPrompt: 'Was it scary coming back to college as an adult?',
+    followUpLine:
+      "Only on the very first day! Half my Cybersecurity classmates are career-changers too, Tanya Kowalski makes ethical hacking super approachable, and evening classes let me earn my CompTIA cert while still paying the bills.",
+  },
+  {
+    id: 'student-tyler',
+    name: 'Tyler',
+    majorOrYear: '1st Year · Business Transfer (Commuter)',
+    campus: 'community-college',
+    position: [-24.5, 0, 16.5],
+    rotationY: 1.15,
+    outfitColor: '#0d9488',
+    pantsColor: '#1e293b',
+    hairColor: '#78350f',
+    skinColor: '#f5d0b5',
+    accentColor: '#ccfbf1',
+    vibeTag: 'Debt-Free Commuter Life',
+    openingLine:
+      "Love eating lunch out here by the dunes! Living at home and taking the free student bus to Harborview means I don't have to borrow a single dollar for dorms or meal plans.",
+    replyPrompt: 'How are you paying for college without loans?',
+    followUpLine:
+      "My state Promise Grant covers 100% of my Harborview tuition, and Marcus Bell in Student Success Hall helped me stack a Pell Grant for books and my laptop! Graduating with zero debt is such a huge relief.",
   },
 
   // ============ INDOOR HALLWAY STUDENTS (2 PER BUILDING LOBBY) ============
@@ -315,6 +393,49 @@ export const CASUAL_STUDENTS: CasualStudentData[] = [
       "Nadia in the Clubs & Abroad Lounge helped me apply for the Gilman Scholarship, and my regular Pell Grant carried right over! It ended up costing almost the exact same as a normal semester here.",
   },
 
+  // --- Student Success Hall Lobby (Harborview CC) ---
+  {
+    id: 'student-cc-devon',
+    name: 'Devon',
+    majorOrYear: '2nd Year · 2+2 Computer Science Transfer',
+    campus: 'community-college',
+    sceneId: 'cc-student-center',
+    position: [-4.6, 0, 4.5],
+    rotationY: 1.35,
+    outfitColor: '#0891b2',
+    pantsColor: '#1e293b',
+    hairColor: '#18181b',
+    skinColor: '#7c4a2d',
+    accentColor: '#cffafe',
+    vibeTag: '2+2 Transfer Guarantee',
+    openingLine:
+      "Just finished my transfer checklist with Samira in the left wing! Because of Harborview's 2+2 transfer guarantee, every single one of my 60 credits transfers straight into Maplewood University!",
+    replyPrompt: 'How do you make sure all your credits transfer?',
+    followUpLine:
+      "You meet with a transfer advisor right in your first semester and follow a clear 2+2 pathway map! No guesswork, no wasted classes — and I'm starting university as a junior with half the cost!",
+  },
+  {
+    id: 'student-cc-nora',
+    name: 'Nora',
+    majorOrYear: '2nd Year · Paid Marine & Electrical Apprentice',
+    campus: 'community-college',
+    sceneId: 'cc-student-center',
+    position: [4.6, 0, 5.7],
+    rotationY: -1.4,
+    outfitColor: '#0284c7',
+    pantsColor: '#334155',
+    hairColor: '#5c3a21',
+    skinColor: '#f3cfb3',
+    accentColor: '#e0f2fe',
+    hasGlasses: true,
+    vibeTag: 'Paid Apprenticeship',
+    openingLine:
+      "Heading into Keiko's Career Center to sign my apprenticeship paperwork! A local harbour shipyard hired me full-time AND they're paying my Harborview tuition while I finish my degree!",
+    replyPrompt: 'How did you land a paid apprenticeship?',
+    followUpLine:
+      "I went to the Career Center right behind that right-hand door! Keiko helped me build my first resume, practiced interview questions with me, and introduced me to three local employers hiring apprentices on the spot!",
+  },
+
   // --- Health Sciences Building Lobby ---
   {
     id: 'student-brianna',
@@ -441,5 +562,43 @@ export const CAMPUS_FLYERS: CampusFlyerItem[] = [
     blurb:
       'Take a study break! Professors and campus staff serve free hot pancakes, fruit, and cocoa to cheer you on through exams.',
     color: '#7c3aed',
+  },
+];
+
+export const CC_FLYERS: CampusFlyerItem[] = [
+  {
+    title: 'Local Employer & Apprenticeship Job Fair',
+    when: 'Thursday · 1:00 PM – 5:00 PM · Student Success Plaza',
+    blurb:
+      'Meet 45+ local hospitals, tech firms, marinas, and electrical contractors hiring Harborview students for paid apprenticeships and full-time roles!',
+    color: '#0284c7',
+  },
+  {
+    title: 'Free Drop-In Math & Writing Tutoring',
+    when: 'Mon–Sat · 9:00 AM – 7:00 PM · Student Success Hall',
+    blurb:
+      'Need help with Algebra, Anatomy, Calculus, or a transfer essay? Friendly faculty and peer tutors are ready to help 100% FREE — walk right in!',
+    color: '#0d9488',
+  },
+  {
+    title: 'Evening, Weekend & Hybrid Classes',
+    when: 'Registration Open Now · Flexible Schedules',
+    blurb:
+      'Working a day job or helping family? Harborview offers evening labs, Saturday workshops, and hybrid online classes built around real life!',
+    color: '#ea580c',
+  },
+  {
+    title: 'Campus Food Pantry & Free Bus Pass',
+    when: 'Open Daily · Student Success Hall Aid Desk',
+    blurb:
+      'Pick up free groceries, fresh Harbour Café produce, a semester transit pass, or borrow a free laptop — every student deserves support to thrive!',
+    color: '#059669',
+  },
+  {
+    title: '2+2 University Transfer Workshop',
+    when: 'Wednesday · 3:30 PM · 2+2 Transfer Office',
+    blurb:
+      'Planning to transfer to Maplewood University or another 4-year school? Samira Morales will help map your guaranteed-credit 2+2 plan!',
+    color: '#0891b2',
   },
 ];

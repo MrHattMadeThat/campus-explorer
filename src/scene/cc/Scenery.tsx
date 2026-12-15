@@ -1,6 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { LOCATIONS } from '../../data/campuses';
+import { useGameStore } from '../../store/gameStore';
 import { WorldSign } from '../../ui/WorldSign';
 import type { ObstacleBox } from '../PlayerController';
 import { useRepeatingTexture } from '../useTextures';
@@ -23,26 +25,28 @@ import {
 
 // ================================================================= layout data
 
-/** Footpaths (flat, path texture). Plaza is x -15..15, z -14.5..15.5. */
+/** Footpaths (flat, path texture). Expanded plaza is x -21..21, z -20..16. */
 const PATHS: Rect[] = [
-  // Plaza → promenade (the walk to the sea)
-  { minX: -2, maxX: 2, minZ: 15.4, maxZ: 28.5 },
+  // Grand Waterfront Arrival Avenue: Promenade → Archway → Courtyard Plaza
+  { minX: -3.2, maxX: 3.2, minZ: 15.8, maxZ: 29.0 },
+  // Spur to Harbour Café east entrance
+  { minX: -6.8, maxX: -3.0, minZ: 20.0, maxZ: 23.0 },
   // Plaza → parking lot
-  { minX: 14, maxX: 24, minZ: 15.2, maxZ: 17.8 },
+  { minX: 19, maxX: 26, minZ: 14.8, maxZ: 17.8 },
   // Plaza → picnic area and the west loop
-  { minX: -30, maxX: -15, minZ: 8, maxZ: 10.4 },
+  { minX: -37, maxX: -20, minZ: 8, maxZ: 10.6 },
   // Picnic area → dune boardwalk
   { minX: DUNE_PATH.minX, maxX: DUNE_PATH.maxX, minZ: 10.4, maxZ: DUNES.minZ - 1 },
-  // North loop around the campus
-  { minX: -30, maxX: 30, minZ: -30, maxZ: -27.6 },
-  { minX: -30, maxX: -27.6, minZ: -27.6, maxZ: 8 },
-  { minX: 27.6, maxX: 30, minZ: -27.6, maxZ: 6 },
+  // Expanded north loop around the campus
+  { minX: -37, maxX: 37, minZ: -37, maxZ: -34.4 },
+  { minX: -37, maxX: -34.4, minZ: -34.4, maxZ: 8 },
+  { minX: 34.4, maxX: 37, minZ: -34.4, maxZ: 6 },
   // Plaza sides → loop
-  { minX: 15, maxX: 27.6, minZ: -10, maxZ: -7.8 },
-  { minX: -27.6, maxX: -15, minZ: -10, maxZ: -7.8 },
+  { minX: 20, maxX: 34.4, minZ: -11, maxZ: -8.6 },
+  { minX: -34.4, maxX: -20, minZ: -11, maxZ: -8.6 },
 ];
 
-const LOT: Rect = { minX: 24, maxX: 40, minZ: 6, maxZ: 20 };
+const LOT: Rect = { minX: 25, maxX: 41, minZ: 6, maxZ: 20 };
 const STALL_W = 2.7;
 const LOT_ROWS = [
   { z0: 6.4, z1: 11.2, facing: 0 },
@@ -65,13 +69,13 @@ function carTransform(c: (typeof CARS)[number]) {
   return { x, z, rotY: row.facing };
 }
 
-const CAFE = { x: -7.5, z: 22, w: 7, d: 5, h: 3.2 };
+const CAFE = { x: -10.5, z: 21.5, w: 8.2, d: 5.6, h: 3.8 };
 const CAFE_TABLES: [number, number][] = [
-  [-9.6, 26.4],
-  [-6.6, 26.7],
-  [-3.6, 26.2],
+  [-12.6, 26.2],
+  [-9.6, 26.5],
+  [-6.6, 26.0],
 ];
-const BOATHOUSE = { x: 27, z: 24.75, w: 8, d: 6.5, h: 3.8 };
+const BOATHOUSE = { x: 27, z: 24.75, w: 8.6, d: 6.8, h: 4.2 };
 const PICNIC_TABLES: { x: number; z: number; r: number }[] = [
   { x: -34, z: 5.2, r: 0.2 },
   { x: -31.4, z: 13.6, r: -0.35 },
@@ -319,6 +323,21 @@ function ParkingLot() {
 
 function Cafe() {
   const { x, z, w, d, h } = CAFE;
+  const travelTo = useGameStore((s) => s.travelTo);
+  const completedTaskIds = useGameStore((s) => s.completedTaskIds);
+  const [hovered, setHovered] = useState(false);
+
+  const loc = LOCATIONS['cc-culinary'];
+  const doneCount = loc ? loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length : 0;
+  const totalCount = loc ? loc.tasks.length : 0;
+
+  useEffect(() => {
+    if (hovered) document.body.style.cursor = 'pointer';
+    return () => {
+      if (hovered) document.body.style.cursor = 'auto';
+    };
+  }, [hovered]);
+
   const awning = useMemo<InstanceSpec[]>(() => {
     const out: InstanceSpec[] = [];
     const n = 10;
@@ -361,35 +380,77 @@ function Cafe() {
         <boxGeometry args={[w, h, d]} />
         <primitive object={M.cafeWall} attach="material" />
       </mesh>
-      {/* Flat roof with a teal parapet */}
-      <mesh position={[x, h + 0.15, z]} castShadow>
-        <boxGeometry args={[w + 0.4, 0.3, d + 0.4]} />
+      {/* Flat roof with a warm amber-teal parapet */}
+      <mesh position={[x, h + 0.16, z]} castShadow>
+        <boxGeometry args={[w + 0.45, 0.34, d + 0.45]} />
         <primitive object={M.cafeTrim} attach="material" />
       </mesh>
-      {/* Shop windows + door on the sea side */}
-      {[-2.2, 2.2].map((wx) => (
-        <mesh key={wx} position={[x + wx, 1.45, z + d / 2 + 0.03]}>
-          <boxGeometry args={[2.0, 1.6, 0.08]} />
+      {/* Shop windows on the sea side */}
+      {[-2.4, 2.4].map((wx) => (
+        <mesh key={wx} position={[x + wx, 1.65, z + d / 2 + 0.03]}>
+          <boxGeometry args={[2.2, 1.8, 0.08]} />
           <primitive object={M.window} attach="material" />
         </mesh>
       ))}
-      <mesh position={[x, 1.1, z + d / 2 + 0.03]}>
-        <boxGeometry args={[1.1, 2.2, 0.1]} />
+      <mesh position={[x, 1.25, z + d / 2 + 0.03]}>
+        <boxGeometry args={[1.2, 2.4, 0.1]} />
         <primitive object={M.cafeTrim} attach="material" />
       </mesh>
-      {/* Side window toward the campus path */}
-      <mesh position={[x + w / 2 + 0.03, 1.6, z]}>
-        <boxGeometry args={[0.08, 1.3, 2.6]} />
-        <primitive object={M.window} attach="material" />
-      </mesh>
+      {/* Clickable Glowing East Entrance Door facing the Grand Arrival Avenue */}
+      <group
+        position={[x + w / 2 + 0.05, 0, z]}
+        rotation={[0, Math.PI / 2, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          travelTo('cc-culinary');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHovered(false);
+        }}
+      >
+        <mesh position={[0, 1.35, 0]}>
+          <boxGeometry args={[2.2, 2.7, 0.16]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 1.3, 0.06]}>
+          <boxGeometry args={[1.9, 2.5, 0.08]} />
+          <meshStandardMaterial
+            color={hovered ? '#fef3c7' : '#fed7aa'}
+            emissive={hovered ? '#f59e0b' : '#d97706'}
+            emissiveIntensity={hovered ? 0.85 : 0.42}
+            roughness={0.25}
+          />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 1.25]}>
+          <ringGeometry args={[0.7, 0.98, 28]} />
+          <meshBasicMaterial
+            color={hovered ? '#fde047' : '#d97706'}
+            transparent
+            opacity={hovered ? 0.9 : 0.58}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
       <Instanced geometry={unitBox} material={M.white} items={awning} />
       {/* Patio */}
       <Instanced geometry={unitCyl} material={M.dark} items={patio.poles} />
       <Instanced geometry={unitCyl} material={M.white} items={patio.tops} />
       <Instanced geometry={umbrellaGeo} material={M.umbrella} items={patio.canopies} />
       <Instanced geometry={unitBox} material={M.woodLight} items={patio.chairs} />
-      <NearHtml position={[x, h + 1.1, z + d / 2]} maxDistance={30}>
-        <WorldSign icon="☕" title="Tide & Bean Café" size="sm" />
+      <NearHtml position={[x + w / 2 + 0.3, h + 1.15, z]} maxDistance={44}>
+        <WorldSign
+          icon="👨‍🍳"
+          title="Harbour Café & Culinary"
+          subtitle="Student-Run Kitchen & Hospitality"
+          tone="cc"
+          progress={totalCount > 0 ? { done: doneCount, total: totalCount } : undefined}
+          hovered={hovered}
+        />
       </NearHtml>
     </group>
   );
@@ -399,6 +460,21 @@ function Cafe() {
 
 function Boathouse() {
   const { x, z, w, d, h } = BOATHOUSE;
+  const travelTo = useGameStore((s) => s.travelTo);
+  const completedTaskIds = useGameStore((s) => s.completedTaskIds);
+  const [hovered, setHovered] = useState(false);
+
+  const loc = LOCATIONS['cc-marine'];
+  const doneCount = loc ? loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length : 0;
+  const totalCount = loc ? loc.tasks.length : 0;
+
+  useEffect(() => {
+    if (hovered) document.body.style.cursor = 'pointer';
+    return () => {
+      if (hovered) document.body.style.cursor = 'auto';
+    };
+  }, [hovered]);
+
   const kayaks = useMemo<InstanceSpec[]>(() => {
     const colors = ['#f97316', '#facc15', '#22c55e', '#e11d48'];
     return colors.map((c, i) => ({
@@ -426,12 +502,51 @@ function Boathouse() {
         <boxGeometry args={[3.7, h - 0.8, 0.06]} />
         <primitive object={M.dark} attach="material" />
       </mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[x + s * (w / 2 + 0.02), 1.9, z]}>
-          <boxGeometry args={[0.08, 1.0, 1.6]} />
-          <primitive object={M.window} attach="material" />
+      {/* East window */}
+      <mesh position={[x + w / 2 + 0.02, 2.1, z]}>
+        <boxGeometry args={[0.08, 1.1, 1.8]} />
+        <primitive object={M.window} attach="material" />
+      </mesh>
+      {/* Clickable Glowing West Entrance Door facing the Pier & Promenade */}
+      <group
+        position={[x - w / 2 - 0.05, 0, z]}
+        rotation={[0, -Math.PI / 2, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          travelTo('cc-marine');
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHovered(false);
+        }}
+      >
+        <mesh position={[0, 1.35, 0]}>
+          <boxGeometry args={[2.2, 2.7, 0.16]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.45} />
         </mesh>
-      ))}
+        <mesh position={[0, 1.3, 0.06]}>
+          <boxGeometry args={[1.9, 2.5, 0.08]} />
+          <meshStandardMaterial
+            color={hovered ? '#e0f2fe' : '#bae6fd'}
+            emissive={hovered ? '#38bdf8' : '#0369a1'}
+            emissiveIntensity={hovered ? 0.85 : 0.42}
+            roughness={0.25}
+          />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 1.25]}>
+          <ringGeometry args={[0.7, 0.98, 28]} />
+          <meshBasicMaterial
+            color={hovered ? '#fde047' : '#0369a1'}
+            transparent
+            opacity={hovered ? 0.9 : 0.58}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
       {/* Kayak rack */}
       {[-1.4, 0.4].map((oz) => (
         <mesh key={oz} position={[x + w / 2 + 1.2, 0.9, z - 0.5 + oz]} castShadow>
@@ -440,8 +555,15 @@ function Boathouse() {
         </mesh>
       ))}
       <Instanced geometry={kayakGeo} material={M.kayak} items={kayaks} />
-      <NearHtml position={[x, h + 2.8, z + d / 2]} maxDistance={30}>
-        <WorldSign icon="⛵" title="Harborview Boathouse" size="sm" />
+      <NearHtml position={[x - w / 2 - 0.3, h + 1.4, z]} maxDistance={44}>
+        <WorldSign
+          icon="⚓"
+          title="Harborview Boathouse"
+          subtitle="Marine Tech & Coastal Science"
+          tone="cc"
+          progress={totalCount > 0 ? { done: doneCount, total: totalCount } : undefined}
+          hovered={hovered}
+        />
       </NearHtml>
     </group>
   );

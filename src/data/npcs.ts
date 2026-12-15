@@ -201,7 +201,7 @@ export const NPCS: Record<string, NpcData> = {
     title: 'Transfer & Career Pathway Advisor',
     roleBadge: 'CC Advisor',
     campus: 'community-college',
-    sceneId: 'cc-student-center',
+    sceneId: 'cc-transfer',
     introGreeting:
       "Hey there! Welcome to Harborview Community College! I'm Samira, and I help students plan their futures without going broke. Community college is one of the best-kept secrets in education — let me show you why!",
     outfitColor: '#0e7490',
@@ -967,6 +967,200 @@ export const NPCS: Record<string, NpcData> = {
         answer:
           "Most students walk in on day one having never touched a torch or mill! We start with safety, practice on virtual simulators, and coach you step by step in small classes. If you like building real things with your hands and brain, you'll thrive here!",
         unlocksGlossary: ['cte', 'associates'],
+      },
+    ],
+  },
+
+  'counselor-marcus': {
+    id: 'counselor-marcus',
+    name: 'Marcus Bell',
+    title: 'Financial Aid & Promise Advisor',
+    roleBadge: 'Promise & Aid',
+    campus: 'community-college',
+    sceneId: 'cc-aid',
+    introGreeting:
+      "Welcome in! I'm Marcus Bell — my favorite sentence to tell students is: 'Your tuition bill is $0.' Between federal Pell Grants, state Promise programs, and campus scholarships, tons of Harborview students graduate completely debt-free!",
+    outfitColor: '#0d9488',
+    pantsColor: '#1e293b',
+    hairColor: '#111827',
+    skinColor: '#7c4a2d',
+    accentColor: '#ccfbf1',
+    hasGlasses: true,
+    castModel: 'ped_adult_b',
+    unlocksGlossary: ['pell-grant', 'fafsa', 'grant'],
+    qa: [
+      {
+        id: 'marcus-pell-grants',
+        question: 'How do federal Pell Grants work at a community college?',
+        answer:
+          "A federal Pell Grant is FREE money from the government based on family income — you never pay a single penny back! Because community college tuition is so much lower than a university's, a Pell Grant often covers 100% of your Harborview classes AND leaves money left over for textbooks, tools, and bus passes!",
+        unlocksGlossary: ['pell-grant', 'fafsa', 'grant'],
+      },
+      {
+        id: 'marcus-promise-program',
+        question: 'What is a State "Promise" free community college program?',
+        answer:
+          "Over 30 states and hundreds of local cities now offer 'College Promise' programs that pay 100% of your community college tuition for your first two years — right out of high school! All you usually need to do is fill out the free FAFSA form and enroll full-time.",
+        unlocksGlossary: ['fafsa', 'scholarship'],
+      },
+      {
+        id: 'marcus-zero-debt',
+        question: 'Can you really graduate from college with ZERO student loan debt?',
+        answer:
+          "100% YES! Thousands of students finish a 2-year Nursing, Cyber, or Trades degree here with zero loans — or complete their first two years free at Harborview and save their scholarships for years 3 and 4 at a university. Avoiding big loans gives you total freedom after graduation!",
+        unlocksGlossary: ['pell-grant', 'transfer'],
+      },
+      {
+        id: 'marcus-emergency-aid',
+        question: 'What if something unexpected happens — like a flat tire or broken laptop?',
+        answer:
+          "Community colleges have your back in real life, not just in class! Harborview offers free laptop loans, an Emergency Micro-Grant fund if a bill hits out of nowhere, a free campus food pantry, and discounted transit passes so one rough week never derails your degree.",
+        unlocksGlossary: ['grant', 'office-hours'],
+      },
+    ],
+  },
+
+  'advisor-keiko': {
+    id: 'advisor-keiko',
+    name: 'Keiko Tanaka',
+    title: 'Career & Apprenticeship Coordinator',
+    roleBadge: 'Careers & Jobs',
+    campus: 'community-college',
+    sceneId: 'cc-career',
+    introGreeting:
+      "Hi there! I'm Keiko Tanaka — I connect Harborview students directly with local hospitals, tech firms, and master trades employers. Whether you want a paid apprenticeship where your boss pays your tuition or help writing your very first resume, my door is always open!",
+    outfitColor: '#0284c7',
+    pantsColor: '#1e293b',
+    hairColor: '#18181b',
+    skinColor: '#f3cfb3',
+    accentColor: '#e0f2fe',
+    castModel: 'ped_adult_c',
+    unlocksGlossary: ['apprenticeship', 'internship', 'cte'],
+    qa: [
+      {
+        id: 'keiko-paid-apprenticeships',
+        question: 'How does a paid apprenticeship actually work?',
+        answer:
+          "It's the ultimate earn-while-you-learn pathway! A local employer — like an electrical contractor, hospital lab, or maritime shop — hires you at a real hourly wage, pairs you with an experienced mentor, AND pays your Harborview tuition while you take classes toward your credential!",
+        unlocksGlossary: ['apprenticeship', 'cte'],
+      },
+      {
+        id: 'keiko-hiring-pipelines',
+        question: 'Do local hospitals and tech companies really recruit right here?',
+        answer:
+          "Every single semester! Local healthcare networks, cybersecurity teams, aerospace shops, and harbour marinas actually sit on our advisory boards to help design our classes — and they show up at our Employer Job Fair ready to interview Harborview students before graduation!",
+        unlocksGlossary: ['internship', 'industry-cert'],
+      },
+      {
+        id: 'keiko-resume-interviews',
+        question: "What if I've never had a real job or written a resume before?",
+        answer:
+          "That's literally what we're here for — and it's 100% free! We help you turn class labs, volunteering, babysitting, or club projects into a sharp one-page resume, practice mock interviews together, and even lend out free professional outfits from our Career Closet!",
+        unlocksGlossary: ['office-hours', 'internship'],
+      },
+      {
+        id: 'keiko-career-changers',
+        question: 'Is community college only for 18-year-olds right out of high school?',
+        answer:
+          "Not at all! In the same classroom you'll meet 18-year-old high school grads, parents returning to finish a degree, and 35-year-old career changers pivoting into Cybersecurity or Nursing. Everyone learns from each other's real-world experience!",
+        unlocksGlossary: ['apprenticeship', 'certificate'],
+      },
+    ],
+  },
+
+  'chef-dante': {
+    id: 'chef-dante',
+    name: 'Chef Dante Moretti',
+    title: 'Culinary Arts & Hospitality Instructor',
+    roleBadge: 'Culinary Chef',
+    campus: 'community-college',
+    sceneId: 'cc-culinary',
+    introGreeting:
+      "Buongiorno — smell that fresh sourdough and espresso! I'm Chef Dante Moretti. After 18 years running restaurant kitchens and coastal bakeries, I came to Harborview to teach students how to cook, bake, and run real food businesses right here in our student-operated Harbour Café!",
+    outfitColor: '#f8fafc',
+    pantsColor: '#1e293b',
+    hairColor: '#27170d',
+    skinColor: '#e5b894',
+    accentColor: '#fef3c7',
+    castModel: 'ped_adult_a',
+    unlocksGlossary: ['culinary-arts', 'cte', 'certificate'],
+    qa: [
+      {
+        id: 'dante-harbour-cafe',
+        question: 'Wait — students actually run the Harbour Café here on campus?',
+        answer:
+          "Every morning! Instead of just cooking tiny practice plates that get thrown away, our students prep real seasonal menus, pull espresso shots, bake pastries, manage food budgets, and serve real hungry classmates and waterfront visitors!",
+        unlocksGlossary: ['culinary-arts', 'cte'],
+      },
+      {
+        id: 'dante-no-debt',
+        question: 'How is community college culinary school different from private culinary institutes?',
+        answer:
+          "Huge difference: private culinary schools can cost $60,000 or more in loans! Here at Harborview, you learn the exact same classic knife skills, food science, and sanitation certifications (like ServSafe) for a tiny fraction of the cost — so you can save up to open your own bakery or food truck instead of paying off massive debt!",
+        unlocksGlossary: ['culinary-arts', 'pell-grant'],
+      },
+      {
+        id: 'dante-careers',
+        question: 'What careers can a Culinary Arts or Hospitality degree lead to?',
+        answer:
+          "Way beyond just line cook! Graduates become Pastry Chefs, Executive Restaurant Chefs, Food Truck & Café Owners, Hotel & Event Managers, Food Photographers, Test-Kitchen Recipe Developers, and Nutrition Specialists!",
+        unlocksGlossary: ['culinary-arts', 'associates'],
+      },
+      {
+        id: 'dante-fast-certs',
+        question: 'How long does it take to earn a culinary credential here?',
+        answer:
+          "You can earn a Baking & Pastry or Line Cook Career Certificate in just 1 year, or complete a full 2-year Associate's degree in Culinary Arts & Hospitality Management — including a paid externship at a top local restaurant or coastal hotel!",
+        unlocksGlossary: ['certificate', 'associates', 'apprenticeship'],
+      },
+    ],
+  },
+
+  'capt-hannah': {
+    id: 'capt-hannah',
+    name: 'Capt. Hannah Lindqvist',
+    title: 'Marine Tech & Coastal Science Instructor',
+    roleBadge: 'Marine Tech',
+    campus: 'community-college',
+    sceneId: 'cc-marine',
+    introGreeting:
+      "Ahoy and welcome to the Harborview Boathouse! I'm Captain Hannah Lindqvist — licensed merchant mariner and marine diesel mechanic. Out here on the water, our students rebuild boat engines, craft wooden hulls, and monitor the health of our coastal bay!",
+    outfitColor: '#0369a1',
+    pantsColor: '#1e293b',
+    hairColor: '#9ca3af',
+    skinColor: '#f5d0b5',
+    accentColor: '#bae6fd',
+    hasGlasses: true,
+    castModel: 'ped_elder_a',
+    unlocksGlossary: ['marine-tech', 'cte', 'industry-cert'],
+    qa: [
+      {
+        id: 'hannah-engines-repair',
+        question: 'What do Marine Tech students actually build and fix in the Boathouse?',
+        answer:
+          "Everything that keeps boats safe and moving! Students troubleshoot marine diesel and outboard engines, wire waterproof marine electronics and radar, repair fiberglass and traditional wooden hulls, and earn national ABYC marine technician certifications!",
+        unlocksGlossary: ['marine-tech', 'industry-cert'],
+      },
+      {
+        id: 'hannah-coastal-science',
+        question: 'How does Coastal Science fit in with Marine Tech?',
+        answer:
+          "We share this waterfront with kelp forests, harbor seals, and local oyster farms! Students take our research skiff right off the pier to sample water quality, track tides and microplastics, and learn sustainable aquaculture — or transfer into a 4-year Marine Biology program!",
+        unlocksGlossary: ['marine-tech', 'transfer'],
+      },
+      {
+        id: 'hannah-careers',
+        question: 'What kinds of maritime and ocean careers can you get?',
+        answer:
+          "Tons of exciting, outdoor, high-paying jobs! Graduates become Marine Mechanics, Boatbuilders, Coast Guard or Ferry Technicians, Harbor Patrol Officers, Sustainable Aquaculture Farmers, and Coastal Water-Quality Technicians — and marinas are always short on skilled techs!",
+        unlocksGlossary: ['marine-tech', 'apprenticeship'],
+      },
+      {
+        id: 'hannah-no-boat-exp',
+        question: "What if I've never worked on a boat or engine before?",
+        answer:
+          "You don't need to own a boat or even know how to tie a bowline knot on day one! We teach water safety, hand tools, and engine basics from scratch in small 12-person shop classes. If you love being near the ocean and working with your hands, this boathouse is your classroom!",
+        unlocksGlossary: ['certificate', 'associates'],
       },
     ],
   },

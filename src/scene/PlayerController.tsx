@@ -149,11 +149,11 @@ export function PlayerController({
       sz = 56.6;
       spawnYaw = -0.95;
     } else if (isShuttleTourArrival && currentScene === 'cc-courtyard') {
-      // Step off the Harborview Shuttle facing the CC Archway & Alex's tour group
-      sx = 7.6;
+      // Step off the Harborview Shuttle on the sunlit waterfront promenade facing the Archway & Alex's tour group
+      sx = 9.2;
       sy = 0;
-      sz = 11.4;
-      spawnYaw = 0.85;
+      sz = 26.2;
+      spawnYaw = 1.05;
     } else if (loc.isHallway && lastScene && loc.hallwayDoors) {
       // Returning from one of the 3 wing rooms back into this building's middle hallway:
       // spawn cleanly right outside that room's doorway facing the hallway!

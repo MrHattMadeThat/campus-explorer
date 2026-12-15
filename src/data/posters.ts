@@ -293,7 +293,7 @@ export const POSTERS: Record<string, PosterData> = {
 
   'poster-cc-overview': {
     id: 'poster-cc-overview',
-    sceneId: 'cc-student-center',
+    sceneId: 'cc-transfer',
     title: 'Community College Pathways',
     subtitle: 'Smart, Affordable & Hands-On Routes to Your Future',
     rootTitle: 'Community College',
@@ -1207,6 +1207,226 @@ export const POSTERS: Record<string, PosterData> = {
         level2:
           'Industry-recognized credentials and employer-sponsored apprenticeships launch debt-smart careers with strong starting wages and rapid advancement.',
         exampleCareer: 'Manufacturing Lead, Quality Inspector, Custom Fab Shop Owner',
+      },
+    ],
+  },
+
+  'poster-cc-aid': {
+    id: 'poster-cc-aid',
+    sceneId: 'cc-aid',
+    title: 'Financial Aid & Promise Grants',
+    subtitle: 'Free Tuition Programs, Pell Grants & Graduating Debt-Free',
+    rootTitle: 'Zero-Debt Aid',
+    rootLevel1:
+      'Community college is built to be affordable! Free Pell Grants and state Promise programs often cover 100% of your tuition.',
+    rootLevel2:
+      'Combining federal Pell Grants, state College Promise free-tuition programs, and campus emergency support allows many community college students to graduate debt-free.',
+    accentColor: '#0d9488',
+    branches: [
+      {
+        id: 'cc-aid-pell',
+        title: 'Federal Pell Grants',
+        emoji: '🎓',
+        level1:
+          'Free money from the government based on family income — often pays all your Harborview classes PLUS textbooks!',
+        level2:
+          'Need-based federal Pell Grants never require repayment and frequently cover full community college tuition with remaining funds for books and supplies.',
+        exampleCareer: 'Unlocked automatically by filing the free FAFSA!',
+      },
+      {
+        id: 'cc-aid-promise',
+        title: 'State Promise Free Tuition',
+        emoji: '🌟',
+        level1:
+          'Many states and cities pay 100% of your first 2 years of community college tuition right out of high school!',
+        level2:
+          'State and local College Promise initiatives waive community college tuition for eligible first-time students, creating a debt-free launchpad into careers or transfer.',
+        exampleCareer: '2 Years of College Tuition Covered at $0!',
+      },
+      {
+        id: 'cc-aid-nodebt',
+        title: 'Graduate With Zero Loans',
+        emoji: '💡',
+        level1:
+          'Finish a career degree without big loans — or save $25,000+ on your first 2 years before transferring to university!',
+        level2:
+          'Low base tuition paired with stackable grants minimizes borrowing so graduates keep their full starting paycheck or transfer with strong financial footing.',
+        exampleCareer: 'Debt-Free Nurse, Tech Specialist, or Transfer Junior',
+      },
+      {
+        id: 'cc-aid-support',
+        title: 'Emergency Aid & Campus Support',
+        emoji: '🤝',
+        level1:
+          'Free laptop loans, campus food pantry, bus passes, and emergency micro-grants keep life bumps from stopping your classes!',
+        level2:
+          'Wraparound student support services — including emergency micro-grants, technology lending, and transit passes — remove non-academic barriers to graduation.',
+        exampleCareer: 'Financial Aid Advisor, Student Success Navigator',
+      },
+    ],
+  },
+
+  'poster-cc-career': {
+    id: 'poster-cc-career',
+    sceneId: 'cc-career',
+    title: 'Careers & Paid Apprenticeships',
+    subtitle: 'Earn While You Learn & Connect Directly With Local Employers',
+    rootTitle: 'Career Launch',
+    rootLevel1:
+      'Get paid to learn on the job, practice interviews for free, and meet local hospitals and tech firms hiring right on campus!',
+    rootLevel2:
+      'Community college career centers bridge classroom training and local industry through employer-paid apprenticeships, hiring fairs, and lifelong career coaching.',
+    accentColor: '#0284c7',
+    branches: [
+      {
+        id: 'cc-car-apprentice',
+        title: 'Employer-Paid Apprenticeships',
+        emoji: '🔧',
+        level1:
+          'Work alongside pros for a real hourly paycheck while your employer helps pay your Harborview tuition!',
+        level2:
+          'Registered apprenticeships combine paid, mentored on-the-job training with related technical instruction, leading to portable industry credentials and full-time roles.',
+        exampleCareer: 'Electrical Apprentice, Marine Tech, IT Support Apprentice',
+      },
+      {
+        id: 'cc-car-pipelines',
+        title: 'Local Employer Hiring Pipelines',
+        emoji: '🏥',
+        level1:
+          'Nearby hospitals, tech companies, and marinas help design our classes and recruit Harborview grads first!',
+        level2:
+          'Industry advisory boards align coursework with regional workforce demand, giving students direct access to clinical placements, externships, and campus job fairs.',
+        exampleCareer: 'Hospital RN, Cybersecurity Analyst, CNC Machinist',
+      },
+      {
+        id: 'cc-car-coaching',
+        title: 'Free Resumes & Mock Interviews',
+        emoji: '💼',
+        level1:
+          'Never had a job before? Advisors help build your resume, practice interview questions, and lend out free interview clothes!',
+        level2:
+          'Career centers provide complimentary resume workshops, mock technical interviews, LinkedIn reviews, and professional attire closets for all students and alumni.',
+        exampleCareer: 'Career Coach, Workforce Coordinator, Recruiter',
+      },
+      {
+        id: 'cc-car-changers',
+        title: 'Flexible Paths for Every Age',
+        emoji: '🔄',
+        level1:
+          'Whether you\'re 18 right out of high school or 35 switching into a brand-new career, evening and weekend classes fit your life!',
+        level2:
+          'Modular certificates, evening/hybrid schedules, and credit-for-prior-learning policies support both recent grads and adult career changers reskilling for growth fields.',
+        exampleCareer: 'Career-Changer in Cyber, Healthcare, or Clean Energy',
+      },
+    ],
+  },
+
+  'poster-cc-culinary': {
+    id: 'poster-cc-culinary',
+    sceneId: 'cc-culinary',
+    title: 'Culinary Arts & Hospitality',
+    subtitle: 'Real Kitchens, Pastry Ovens & Running the Harbour Café',
+    rootTitle: 'Culinary Arts',
+    rootLevel1:
+      'Cook, bake, and run a real waterfront café on campus — earning culinary credentials without $60,000 private school debt!',
+    rootLevel2:
+      'Community college culinary and hospitality programs deliver commercial kitchen mastery, food safety certification, and restaurant business training at a fraction of private institute costs.',
+    accentColor: '#d97706',
+    branches: [
+      {
+        id: 'cul-cafe',
+        title: 'Student-Run Harbour Café',
+        emoji: '☕',
+        level1:
+          'Prep real seasonal menus, steam lattes, and serve hungry students and coastal visitors right in our teaching café!',
+        level2:
+          'Live-service café operations give students daily experience in high-volume prep, espresso craft, point-of-sale budgeting, and guest hospitality.',
+        exampleCareer: 'Café Manager, Barista Trainer, Restaurant Shift Lead',
+      },
+      {
+        id: 'cul-baking',
+        title: 'Baking, Pastry & Food Science',
+        emoji: '🥐',
+        level1:
+          'Master artisan sourdough, chocolate work, and pastry chemistry in real commercial deck ovens!',
+        level2:
+          'Baking and pastry tracks teach fermentation science, laminated doughs, allergen-safe baking, and commercial production scaling.',
+        exampleCareer: 'Pastry Chef, Artisan Baker, Bakery Business Owner',
+      },
+      {
+        id: 'cul-management',
+        title: 'Restaurant & Hotel Management',
+        emoji: '🍽️',
+        level1:
+          'Learn how to price menus, lead kitchen teams, plan big coastal events, and even launch your own food truck!',
+        level2:
+          'Hospitality management coursework covers cost control, supply-chain sourcing, ServSafe compliance, and entrepreneurship for restaurants and resorts.',
+        exampleCareer: 'Executive Chef, Food Truck Owner, Hotel Event Director',
+      },
+      {
+        id: 'cul-debtfree',
+        title: 'Skip the $60k Culinary Debt',
+        emoji: '💡',
+        level1:
+          'Learn the exact same pro knife skills and chef certifications for a fraction of the price — save your money for your own dream kitchen!',
+        level2:
+          'Accredited community college culinary degrees provide identical ServSafe and ACF-aligned training without the heavy student debt of for-profit culinary schools.',
+        exampleCareer: 'Test-Kitchen Developer, Private Chef, Catering Founder',
+      },
+    ],
+  },
+
+  'poster-cc-marine': {
+    id: 'poster-cc-marine',
+    sceneId: 'cc-marine',
+    title: 'Marine Tech & Coastal Science',
+    subtitle: 'Engines, Boatbuilding, Water Quality & Ocean Careers',
+    rootTitle: 'Marine & Coastal',
+    rootLevel1:
+      'Work right on the harbour! Repair marine engines, build wooden boats, test bay water quality, and launch an outdoor maritime career.',
+    rootLevel2:
+      'Marine Technology and Coastal Science unite hands-on maritime mechanics, boatbuilding craft, and environmental bay monitoring for high-demand waterfront careers.',
+    accentColor: '#0369a1',
+    branches: [
+      {
+        id: 'mar-engines',
+        title: 'Marine Diesel & Outboard Repair',
+        emoji: '⚙️',
+        level1:
+          'Diagnose and rebuild powerful boat engines, propellers, and waterproof marine electrical systems right in the boathouse!',
+        level2:
+          'ABYC-aligned marine propulsion training covers diesel and outboard diagnostics, corrosion control, radar/sonar wiring, and safe vessel maintenance.',
+        exampleCareer: 'Certified Marine Mechanic, Ferry Engineer, Marina Tech',
+      },
+      {
+        id: 'mar-boatbuilding',
+        title: 'Boatbuilding & Hull Craft',
+        emoji: '⛵',
+        level1:
+          'Shape curved wooden planks and high-tech fiberglass composites to build and restore real seaworthy boats!',
+        level2:
+          'Boatbuilding labs teach marine woodworking, lofting blueprints, epoxy composite lamination, and structural hull repair for commercial and custom shipyards.',
+        exampleCareer: 'Shipwright, Composite Boatbuilder, Yacht Restoration Tech',
+      },
+      {
+        id: 'mar-science',
+        title: 'Coastal Water & Bay Monitoring',
+        emoji: '🌊',
+        level1:
+          'Head out on the harbour skiff to test ocean oxygen, track tides, protect kelp forests, and study marine wildlife!',
+        level2:
+          'Coastal science fieldwork trains students in water-quality sensors, estuarine ecology, and environmental sampling — with 2+2 transfer into Marine Biology.',
+        exampleCareer: 'Coastal Science Tech, Water Quality Monitor, Marine Biologist',
+      },
+      {
+        id: 'mar-aquaculture',
+        title: 'Aquaculture & Maritime Careers',
+        emoji: '⚓',
+        level1:
+          'Explore sustainable oyster & kelp farming, harbor patrol, and paid marina apprenticeships right on the water!',
+        level2:
+          'Blue-economy pathways connect graduates to sustainable shellfish/seaweed aquaculture, port logistics, Coast Guard trades, and commercial maritime operations.',
+        exampleCareer: 'Aquaculture Specialist, Harbor Patrol Tech, Merchant Mariner',
       },
     ],
   },

@@ -1,6 +1,7 @@
 import type {
   BridgeOption,
   CircuitChallenge,
+  CyberDefenseCase,
   MicroscopeSpecimen,
   SyllogismQuestion,
   VitalsCase,
@@ -314,3 +315,50 @@ export const CIRCUIT_PUZZLE: CircuitChallenge = {
   overloadMessage:
     'BREAKER TRIPPED! Total load is over 40 amps! Turn off a heavy machine that isn\'t needed for the CNC cutting job so the wires stay cool and safe.',
 };
+
+export const CYBER_DEFENSE_CASES: CyberDefenseCase[] = [
+  {
+    id: 'cyber-phish-password',
+    sender: 'it-helpdesk@harb0rview-verify-now.net',
+    subject: 'URGENT: Account Locked in 15 Minutes — Reset Password NOW!',
+    preview:
+      'Dear Student, your campus login will be PERMANENTLY DELETED in 15 minutes unless you click the link below and type your current password and student ID.',
+    clue: 'Check the sender domain: "harb0rview-verify-now.net" uses a zero instead of "o" and is NOT an official .edu address!',
+    isPhishing: true,
+    explanation:
+      'PHISHING BLOCKED! Classic attack tactics: a lookalike domain ("harb0rview" with a zero + ".net"), fake 15-minute panic urgency, and asking you to type your password into an external link. Real IT teams NEVER ask for your password by email!',
+  },
+  {
+    id: 'cyber-safe-advising',
+    sender: 'smorales@harborview.edu',
+    subject: 'Reminder: 2+2 Transfer Workshop Tomorrow at 3:30 PM',
+    preview:
+      'Hi everyone! Just a friendly reminder that our 2+2 Transfer Workshop is tomorrow in Student Success Hall (Room 104). Bring your course checklist — no login or payment required!',
+    clue: 'Verified official "@harborview.edu" sender, calm tone, specific campus room, and zero suspicious links or password requests.',
+    isPhishing: false,
+    explanation:
+      'SAFE MESSAGE! This is a legitimate campus email from Advisor Samira Morales at the real "@harborview.edu" domain — no urgent threats, no sketchy links, and no request for private credentials.',
+  },
+  {
+    id: 'cyber-phish-hospital-invoice',
+    sender: 'payroll-bonus@harborview-general-hr.co',
+    subject: 'Action Required: Open Attached PDF to Claim $450 Clinical Stipend',
+    preview:
+      'Congratulations Nursing Intern! Open the attached "Stipend_Claim_Form.pdf.exe" and enter your bank routing number today to receive your $450 bonus.',
+    clue: 'Look closely at the attachment filename ("Stipend_Claim_Form.pdf.exe" — a hidden executable program!) and the unofficial ".co" domain.',
+    isPhishing: true,
+    explanation:
+      'PHISHING BLOCKED! Double-extension files like ".pdf.exe" are malware disguised as a PDF, and hospitals never ask interns to email bank numbers to a random ".co" address. Good catch protecting the hospital network!',
+  },
+  {
+    id: 'cyber-safe-lab-schedule',
+    sender: 'clinical-coord@harborviewgeneral.org',
+    subject: 'Updated Friday Orientation Check-In for Nursing Students',
+    preview:
+      'Welcome Harborview Nursing cohort! Please check in at the Hospital Main Lobby desk at 7:45 AM Friday with your student photo badge. Reply to this email or call our main desk if you have questions.',
+    clue: 'Matches the real partner hospital domain ("@harborviewgeneral.org"), asks for normal in-person badge check-in, and has no shady attachments or links.',
+    isPhishing: false,
+    explanation:
+      'SAFE MESSAGE! Legitimate hospital clinical coordinators send clear in-person check-in instructions from their official ".org" domain without demanding passwords, wire transfers, or mystery downloads.',
+  },
+];

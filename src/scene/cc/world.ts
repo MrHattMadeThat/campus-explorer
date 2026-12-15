@@ -3,12 +3,13 @@
  * the shoreline, the walkable bounds and the "keep clear" zones that
  * scatter (trees, grass, rocks) must avoid.
  *
- * Axes: north = -Z (the Student Center), south = +Z (the harbour).
- * The player spawns at (0, 14) looking north.
+ * Axes: north = -Z (the Student Success Hall), south = +Z (the harbour & promenade).
+ * The player spawns at (0, 27.5) right by the sparkling waterfront promenade,
+ * looking north through the grand Welcome Archway into the coastal campus!
  */
 import type { ObstacleBox, WorldBounds } from '../PlayerController';
 
-export const WALK_BOUNDS: WorldBounds = { minX: -40, maxX: 40, minZ: -34, maxZ: 52 };
+export const WALK_BOUNDS: WorldBounds = { minX: -48, maxX: 48, minZ: -44, maxZ: 54 };
 
 /** Sea surface height (the player always walks at y = 0). */
 export const WATER_Y = -0.7;
@@ -188,23 +189,23 @@ export interface Rect {
 
 /** Areas where no tree / tuft / rock may be scattered (buildings, paths, lots). */
 export const KEEP_CLEAR: Rect[] = [
-  // Campus core: plaza, buildings, shuttle
-  { minX: -24, maxX: 24, minZ: -23, maxZ: 17 },
-  // Path from plaza to promenade + café + promenade strip
-  { minX: -14, maxX: 46, minZ: 17, maxZ: 34 },
+  // Expanded campus core: grand coastal plaza, 3 halls, compass fountain
+  { minX: -34, maxX: 34, minZ: -33, maxZ: 18 },
+  // Waterfront arrival avenue, archway, shuttle, café, boathouse & promenade strip
+  { minX: -18, maxX: 46, minZ: 17, maxZ: 34 },
   // Parking lot
-  { minX: 22, maxX: 41, minZ: 4.5, maxZ: 21 },
+  { minX: 22, maxX: 43, minZ: 4.5, maxZ: 21 },
   // Picnic area
-  { minX: -36, maxX: -24, minZ: 4, maxZ: 17 },
+  { minX: -40, maxX: -24, minZ: 4, maxZ: 19 },
   // Dune path
   { minX: DUNE_PATH.minX - 1, maxX: DUNE_PATH.maxX + 1, minZ: 14, maxZ: 34 },
   // North loop path
-  { minX: -30, maxX: 30, minZ: -30, maxZ: -25.5 },
-  { minX: -31.5, maxX: -27, minZ: -30, maxZ: 6 },
-  { minX: 27, maxX: 31.5, minZ: -30, maxZ: 6 },
+  { minX: -38, maxX: 38, minZ: -38, maxZ: -33.5 },
+  { minX: -39.5, maxX: -35, minZ: -38, maxZ: 8 },
+  { minX: 35, maxX: 39.5, minZ: -38, maxZ: 6 },
   // Plaza sides → loop, plaza → picnic walk
-  { minX: -30, maxX: 30, minZ: -11, maxZ: -6.8 },
-  { minX: -31, maxX: -14, minZ: 7, maxZ: 11.4 },
+  { minX: -38, maxX: 38, minZ: -12, maxZ: -7.5 },
+  { minX: -39, maxX: -18, minZ: 7, maxZ: 11.4 },
 ];
 
 export function inRect(x: number, z: number, r: Rect, pad = 0) {

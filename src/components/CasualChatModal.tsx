@@ -4,6 +4,8 @@ import {
   BULLETIN_BOARD_ID,
   CAMPUS_FLYERS,
   CASUAL_STUDENTS_BY_ID,
+  CC_BULLETIN_BOARD_ID,
+  CC_FLYERS,
 } from '../data/casualStudents';
 import { useGameStore } from '../store/gameStore';
 import type { CasualStudentData } from '../types/game';
@@ -85,8 +87,11 @@ export function CasualChatModal() {
 
   if (!activeCasualId) return null;
 
-  // 1. Campus Noticeboard view
-  if (activeCasualId === BULLETIN_BOARD_ID) {
+  // 1. Campus Noticeboard view (Maplewood or Harborview CC)
+  if (activeCasualId === BULLETIN_BOARD_ID || activeCasualId === CC_BULLETIN_BOARD_ID) {
+    const isHarborview = activeCasualId === CC_BULLETIN_BOARD_ID;
+    const flyers = isHarborview ? CC_FLYERS : CAMPUS_FLYERS;
+
     return (
       <div
         className="g-dim fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6"
@@ -96,20 +101,49 @@ export function CasualChatModal() {
       >
         <div
           className="g-panel flex max-h-[84vh] w-full max-w-3xl flex-col overflow-hidden"
-          style={{ animation: 'prompt-in 160ms ease-out' }}
+          style={{
+            animation: 'prompt-in 160ms ease-out',
+            ...(isHarborview ? { borderColor: '#0891b2' } : {}),
+          }}
         >
           {/* Header */}
-          <div className="g-header flex items-center justify-between gap-3 px-5 py-3.5">
+          <div
+            className="g-header flex items-center justify-between gap-3 px-5 py-3.5"
+            style={
+              isHarborview
+                ? {
+                    background: 'linear-gradient(180deg, #164e63 0%, #0e3a4c 100%)',
+                    borderBottomColor: 'rgba(103, 232, 249, 0.35)',
+                  }
+                : undefined
+            }
+          >
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--brass-lo)] bg-[var(--wood-1)] text-[var(--brass-hi)]">
+              <span
+                className={
+                  isHarborview
+                    ? 'flex h-9 w-9 items-center justify-center rounded-md border border-cyan-400/50 bg-cyan-950/80 text-cyan-300'
+                    : 'flex h-9 w-9 items-center justify-center rounded-md border border-[var(--brass-lo)] bg-[var(--wood-1)] text-[var(--brass-hi)]'
+                }
+              >
                 <Pin className="h-5 w-5" />
               </span>
               <div>
                 <h2 className="font-display text-xl leading-tight text-[var(--parch)]">
-                  Maplewood Campus Noticeboard
+                  {isHarborview
+                    ? 'Harborview Community Noticeboard'
+                    : 'Maplewood Campus Noticeboard'}
                 </h2>
-                <p className="text-xs font-bold text-slate-300">
-                  Student clubs, weekend events &amp; campus flyers
+                <p
+                  className={
+                    isHarborview
+                      ? 'text-xs font-bold text-cyan-200'
+                      : 'text-xs font-bold text-slate-300'
+                  }
+                >
+                  {isHarborview
+                    ? 'Local jobs, free tutoring & campus events'
+                    : 'Student clubs, weekend events & campus flyers'}
                 </p>
               </div>
             </div>
@@ -124,33 +158,48 @@ export function CasualChatModal() {
             </button>
           </div>
 
-          {/* Corkboard grid of pinned flyers */}
+          {/* Corkboard / Coastal board grid of pinned flyers */}
           <div
             className="overflow-y-auto p-5"
             style={{
-              background:
-                'radial-gradient(ellipse at 30% 10%, rgba(210,160,95,0.22), transparent 60%), #7b5432',
+              background: isHarborview
+                ? 'radial-gradient(ellipse at 30% 10%, rgba(34,211,238,0.22), transparent 60%), #155e75'
+                : 'radial-gradient(ellipse at 30% 10%, rgba(210,160,95,0.22), transparent 60%), #7b5432',
             }}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {CAMPUS_FLYERS.map((flyer, idx) => (
+              {flyers.map((flyer, idx) => (
                 <div
                   key={`${flyer.title}-${idx}`}
-                  className="relative rounded-md border-2 border-[#3a2716]/30 p-4 text-[#2b1b0e] shadow-md transition-transform hover:-translate-y-0.5"
+                  className={
+                    isHarborview
+                      ? 'relative rounded-md border-2 border-[#0e7490]/35 p-4 text-[#0f2936] shadow-md transition-transform hover:-translate-y-0.5'
+                      : 'relative rounded-md border-2 border-[#3a2716]/30 p-4 text-[#2b1b0e] shadow-md transition-transform hover:-translate-y-0.5'
+                  }
                   style={{
                     backgroundColor: flyer.color,
                     transform: idx % 2 === 0 ? 'rotate(-0.6deg)' : 'rotate(0.6deg)',
                   }}
                 >
-                  {/* Decorative red pin */}
+                  {/* Decorative pin */}
                   <span
-                    className="absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-black/40 bg-red-600 shadow"
+                    className={
+                      isHarborview
+                        ? 'absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-black/40 bg-cyan-600 shadow'
+                        : 'absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-black/40 bg-red-600 shadow'
+                    }
                     aria-hidden="true"
                   />
                   <h3 className="font-display text-lg leading-snug text-[#25150a]">
                     {flyer.title}
                   </h3>
-                  <div className="mt-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#6b4226]">
+                  <div
+                    className={
+                      isHarborview
+                        ? 'mt-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0e7490]'
+                        : 'mt-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#6b4226]'
+                    }
+                  >
                     <Calendar className="h-3.5 w-3.5 shrink-0" />
                     <span>{flyer.when}</span>
                   </div>
