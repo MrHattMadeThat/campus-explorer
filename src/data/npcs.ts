@@ -47,6 +47,19 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['researcher', 'office-hours'],
       },
     ],
+    checkQuestion: {
+      question:
+        'How is a university professor’s day mostly different from a middle school teacher’s?',
+      options: [
+        'Professors spend most of their time doing research and only teach a few classes a week.',
+        'Professors teach 7 classes a day and never do outside projects.',
+        'Professors only grade homework and never meet with students.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'maya-profs',
+      feedback:
+        'Spot on! University professors are researchers first — they teach a few classes and hold Office Hours for drop-in help.',
+    },
   },
 
   'dr-vance': {
@@ -96,6 +109,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['bachelors', 'phd', 'transfer'],
       },
     ],
+    checkQuestion: {
+      question: 'Why do students call Philosophy professor Elena Vance "Dr."?',
+      options: [
+        'She earned a PhD — a doctoral research degree in Philosophy.',
+        'She is a medical doctor who works at the campus clinic.',
+        'Every teacher at a university automatically gets called "Dr."',
+      ],
+      correctIndex: 0,
+      hintQaId: 'vance-length',
+      feedback:
+        'Exactly! Anyone who earns a PhD in any subject — Philosophy, Biology, History, or Engineering — earns the title "Dr."',
+    },
   },
 
   'dr-okafor': {
@@ -145,6 +170,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['bachelors', 'phd', 'grad-student'],
       },
     ],
+    checkQuestion: {
+      question: 'What does Dr. Okafor spend most of his workday doing?',
+      options: [
+        'Running his cellular biology research lab, designing experiments, and mentoring grad students.',
+        'Treating patients in the campus hospital emergency room.',
+        'Lecturing in a classroom from 8 AM to 4 PM every day.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'okafor-day',
+      feedback:
+        'Nailed it! Even in a lab coat, Dr. Okafor is a research scientist — and undergrads can even get paid to help in labs like his!',
+    },
   },
 
   'dr-nair': {
@@ -193,6 +230,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['bachelors', 'transfer', 'phd'],
       },
     ],
+    checkQuestion: {
+      question: 'What is one way students can save money on a 4-year Engineering degree?',
+      options: [
+        'Start with 2 years of math and physics at a community college, then transfer.',
+        'Skip math classes and only take art electives for the first two years.',
+        'Wait until you earn a PhD before applying for any engineering jobs.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'nair-length',
+      feedback:
+        'Yes! Many engineers start at a community college and transfer for years 3 and 4 — and you can get hired right after a 4-year Bachelor’s.',
+    },
   },
 
   samira: {
@@ -241,6 +290,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['grant', 'office-hours'],
       },
     ],
+    checkQuestion: {
+      question: 'How does the "2+2 Transfer Path" work?',
+      options: [
+        'Take your first 2 years at a community college to save money, then transfer to a university for years 3 and 4.',
+        'Take 2 classes in the morning and 2 classes at night to graduate in one year.',
+        'Go to a university for 2 years and then transfer to a high school for 2 years.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'samira-2plus2',
+      feedback:
+        'You got it! You save tens of thousands of dollars on years 1–2, and your final 4-year Bachelor’s diploma looks 100% identical!',
+    },
   },
 
   'prof-brooks': {
@@ -289,6 +350,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['associates', 'certificate'],
       },
     ],
+    checkQuestion: {
+      question: 'What is Prof. Brooks’s #1 focus at Harborview Community College?',
+      options: [
+        'Teaching small hands-on classes and coaching students in the simulation lab and hospitals.',
+        'Writing university research papers and rarely teaching classes.',
+        'Only lecturing to 300 students in a giant auditorium.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'brooks-vs-uni',
+      feedback:
+        'Spot on! Community college faculty focus 100% on teaching and hands-on coaching in small classes of 15–20 students.',
+    },
   },
 
   'inst-reyes': {
@@ -337,6 +410,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['certificate', 'associates', 'transfer'],
       },
     ],
+    checkQuestion: {
+      question: 'What makes an apprenticeship such a great deal for trades students?',
+      options: [
+        'You get paid to learn on the job alongside experienced pros while taking college classes.',
+        'You pay extra tuition to watch online videos without touching real tools.',
+        'It requires finishing a 4-year PhD before you can start working.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'reyes-apprenticeship',
+      feedback:
+        'Awesome! Apprenticeships let you earn real pay, gain experience, and finish your college credential at the same time.',
+    },
   },
 
   rosa: {
@@ -386,6 +471,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['scholarship', 'transfer'],
       },
     ],
+    checkQuestion: {
+      question: 'Which two types of financial aid are FREE money you never have to pay back?',
+      options: [
+        'Grants and Scholarships',
+        'Student Loans and Credit Cards',
+        'Sticker Price and Tuition Fees',
+      ],
+      correctIndex: 0,
+      hintQaId: 'rosa-aid-types',
+      feedback:
+        'Exactly right! Always look for free Grants and Scholarships (starting with the FAFSA) before ever considering loans.',
+    },
   },
 
   'coach-alvarez': {
@@ -434,6 +531,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['major', 'bachelors'],
       },
     ],
+    checkQuestion: {
+      question: 'Which level of college sports lets ANY student play for fun with no tryouts?',
+      options: [
+        'Intramural sports',
+        'NCAA Varsity sports',
+        'Professional Minor League sports',
+      ],
+      correctIndex: 0,
+      hintQaId: 'alvarez-varsity-club-intra',
+      feedback:
+        'You got it! Intramurals are laid-back campus leagues where anyone can join — from basketball and soccer to esports!',
+    },
   },
 
   nadia: {
@@ -482,6 +591,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['internship', 'work-study'],
       },
     ],
+    checkQuestion: {
+      question: 'What is true about paying for Study Abroad?',
+      options: [
+        'Your regular financial aid and special scholarships can often cover it, so it can cost about the same as a normal semester.',
+        'You can only study abroad if you already speak three languages fluently.',
+        'Credits earned while studying abroad never count toward your degree.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'nadia-abroad-cost',
+      feedback:
+        'Myth busted! Regular aid, Pell Grants, and programs like the Gilman Scholarship help make Study Abroad affordable.',
+    },
   },
 
   'dr-kim': {
@@ -531,6 +652,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['internship', 'study-abroad'],
       },
     ],
+    checkQuestion: {
+      question: 'How do college historians actually do their work?',
+      options: [
+        'Like detectives — analyzing primary sources such as letters, photos, maps, and interviews.',
+        'By memorizing long lists of dates from a single textbook.',
+        'By guessing what happened without looking at evidence.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'kim-primary-sources',
+      feedback:
+        'Nice! Historians investigate real primary sources to uncover why events happened and whose voices were left out.',
+    },
   },
 
   'dr-patel': {
@@ -580,6 +713,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['stem', 'bachelors', 'transfer'],
       },
     ],
+    checkQuestion: {
+      question: 'What are "lab credits" in college science classes?',
+      options: [
+        'Weekly hands-on lab sessions where you run experiments and test samples yourself.',
+        'Extra homework essays you write instead of going to class.',
+        'Bonus points you earn for sitting in the front row of a lecture.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'patel-lab-credits',
+      feedback:
+        'Spot on! Lab credits give you 2–3 hours every week to actually do hands-on science, not just listen to lectures.',
+    },
   },
 
   'dr-chen': {
@@ -629,6 +774,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['internship', 'bachelors', 'transfer'],
       },
     ],
+    checkQuestion: {
+      question: 'Do you already need to know how to code before starting Computer Science in college?',
+      options: [
+        'No — intro CS classes start from scratch, so zero coding experience is required.',
+        'Yes — you must build a working video game before you can apply.',
+        'Yes — only students who took 4 years of robotics in high school are allowed in.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'chen-zero-coding',
+      feedback:
+        'Exactly! Some of the strongest CS seniors wrote their very first line of code during their first week of college.',
+    },
   },
 
   'paramedic-luis': {
@@ -677,6 +834,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['allied-health', 'associates'],
       },
     ],
+    checkQuestion: {
+      question: 'How quickly can someone earn an EMT Career Certificate at Harborview?',
+      options: [
+        'In just one semester — about 4 to 5 months.',
+        'It takes at least 8 years of medical school first.',
+        'Only after finishing a 4-year Bachelor’s degree in Biology.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'luis-emt-fast',
+      feedback:
+        'Spot on! An EMT certificate takes just one semester, and Allied Health also includes calm, steady careers like Ultrasound Tech and Dental Hygienist.',
+    },
   },
 
   'inst-tanya': {
@@ -726,6 +895,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['internship', 'industry-cert'],
       },
     ],
+    checkQuestion: {
+      question: 'What do "ethical hackers" (white-hat hackers) do?',
+      options: [
+        'They are hired by hospitals, schools, and banks to find security weak spots BEFORE criminals do.',
+        'They break into random websites without permission for fun.',
+        'They only repair broken laptop screens and keyboards.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'tanya-ethical-hacking',
+      feedback:
+        'Nailed it! Ethical hackers are the good guys who test defenses so hospitals, schools, and businesses stay safe.',
+    },
   },
 
   'prof-beaumont': {
@@ -775,6 +956,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['major'],
       },
     ],
+    checkQuestion: {
+      question: 'Can you study Creative Writing if you want to major in Science or Engineering?',
+      options: [
+        'Yes — you can pair a STEM major with a Creative Writing or Literature minor.',
+        'No — colleges forbid students from mixing science and writing classes.',
+        'Only after you graduate with your first degree.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'beaumont-minor',
+      feedback:
+        'Exactly! Mixing a STEM major with a writing minor makes you a superpower communicator.',
+    },
   },
 
   'dr-haddad': {
@@ -824,6 +1017,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['lab-credits', 'grant', 'grad-student'],
       },
     ],
+    checkQuestion: {
+      question: 'According to Dr. Haddad, what matters most if you want to study Physics or Astronomy?',
+      options: [
+        'Curiosity and persistence — they teach the math step by step with tutoring and office hours.',
+        'Already knowing college calculus in middle school.',
+        'Working completely alone without ever asking for help.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'haddad-math-worry',
+      feedback:
+        'Yes! Curiosity and teamwork beat "natural genius" every time — and undergrads even get to use the rooftop telescope!',
+    },
   },
 
   'dr-park': {
@@ -872,6 +1077,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['transfer', 'bachelors'],
       },
     ],
+    checkQuestion: {
+      question: 'How is Aerospace Engineering different from Mechanical Engineering?',
+      options: [
+        'Aerospace focuses on things that fly in air or space, while Mechanical covers almost anything that moves or uses energy.',
+        'Aerospace engineers only design buildings, while Mechanical engineers only fly airplanes.',
+        'They are the exact same degree and neither one uses 3D CAD or testing.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'park-mech-vs-aero',
+      feedback:
+        'Spot on! Mechanical covers cars, turbines, and robots, while Aerospace zooms in on jets, drones, satellites, and rockets.',
+    },
   },
 
   'inst-zhou': {
@@ -921,6 +1138,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['transfer', 'bachelors'],
       },
     ],
+    checkQuestion: {
+      question: 'What do Medical Lab Technicians do behind the scenes in healthcare?',
+      options: [
+        'Analyze blood cells, test for infections, and run diagnostic lab tests that guide doctors’ decisions.',
+        'Drive emergency ambulances and respond to 911 calls.',
+        'Design hospital buildings and electrical wiring.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'zhou-what-is-medlab',
+      feedback:
+        'You got it! Roughly 70% of doctors’ decisions depend on the lab tests Med Lab Techs run.',
+    },
   },
 
   'inst-ray': {
@@ -969,6 +1198,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['cte', 'associates'],
       },
     ],
+    checkQuestion: {
+      question: 'What is CNC machining?',
+      options: [
+        'Programming a computer with a 3D blueprint so a machine carves solid metal with extreme precision.',
+        'Hand-painting wooden signs without any computers or measuring tools.',
+        'Writing essays about factory history instead of using shop machines.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'ray-what-is-cnc',
+      feedback:
+        'Nailed it! CNC stands for Computer Numerical Control — carving parts for jets, EVs, and medical devices down to a fraction of a hair’s width.',
+    },
   },
 
   'counselor-marcus': {
@@ -1018,6 +1259,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['grant', 'office-hours'],
       },
     ],
+    checkQuestion: {
+      question: 'Why does a federal Pell Grant go so far at a community college?',
+      options: [
+        'Because tuition is much lower, a Pell Grant often covers 100% of classes and leaves money for books and tools.',
+        'Because you have to pay Pell Grants back with double interest after graduation.',
+        'Because Pell Grants only work if you already own a car and a house.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'marcus-pell-grants',
+      feedback:
+        'Spot on! Pell Grants are free money you never repay — and combined with Promise programs, many students graduate with $0 debt!',
+    },
   },
 
   'advisor-keiko': {
@@ -1066,6 +1319,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['apprenticeship', 'certificate'],
       },
     ],
+    checkQuestion: {
+      question: 'How can the Career Center help if you have never written a resume before?',
+      options: [
+        'For free, they help turn class labs, volunteering, or club projects into a resume and practice mock interviews.',
+        'They tell you to come back only after you have worked 5 full-time jobs.',
+        'They charge a large fee just to look at your resume.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'keiko-resume-interviews',
+      feedback:
+        'Exactly! You don’t need a fancy job history to build a great first resume — and they even lend free interview outfits!',
+    },
   },
 
   'chef-dante': {
@@ -1114,6 +1379,18 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['certificate', 'associates', 'apprenticeship'],
       },
     ],
+    checkQuestion: {
+      question: 'What is a major advantage of learning culinary arts at a community college instead of a private culinary institute?',
+      options: [
+        'You learn the same pro skills and ServSafe certifications for a fraction of the cost, avoiding massive debt.',
+        'You never have to cook real food for actual customers.',
+        'It takes 6 years longer than a private culinary school.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'dante-no-debt',
+      feedback:
+        'Spot on! Lower tuition means you can save up to open your own bakery, café, or food truck instead of paying off $60,000 in loans.',
+    },
   },
 
   'capt-hannah': {
@@ -1163,5 +1440,17 @@ export const NPCS: Record<string, NpcData> = {
         unlocksGlossary: ['certificate', 'associates'],
       },
     ],
+    checkQuestion: {
+      question: 'Do you need to own a boat or know engine repair before joining the Marine Tech program?',
+      options: [
+        'No — instructors teach water safety, hand tools, and engine basics from scratch in small 12-person classes.',
+        'Yes — students must bring their own boat to pass the first week.',
+        'Yes — only licensed boat captains are allowed to enroll.',
+      ],
+      correctIndex: 0,
+      hintQaId: 'hannah-no-boat-exp',
+      feedback:
+        'Ahoy — nailed it! You start from scratch in small hands-on shop classes and can even earn national ABYC certifications.',
+    },
   },
 };

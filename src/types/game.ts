@@ -116,6 +116,16 @@ export interface DialogueQA {
   unlocksGlossary?: string[];
 }
 
+export interface NpcCheckQuestion {
+  question: string;
+  options: [string, string, string];
+  correctIndex: 0 | 1 | 2;
+  /** ID of the Q&A entry on this NPC where the answer is explained. */
+  hintQaId: string;
+  /** Short reinforcement shown when answered correctly. */
+  feedback: string;
+}
+
 export interface NpcData {
   id: string;
   name: string;
@@ -133,6 +143,7 @@ export interface NpcData {
   /** Optional stylized cast model ID from public/models/cast/ (e.g. 'ped_adult_a', 'ped_elder_a', 'char_pilot'). */
   castModel?: string;
   qa: DialogueQA[];
+  checkQuestion?: NpcCheckQuestion;
   unlocksGlossary?: string[];
 }
 

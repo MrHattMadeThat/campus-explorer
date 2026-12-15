@@ -29,6 +29,7 @@ import {
   VITALS_CASES,
 } from '../data/minigames';
 import { useGameStore } from '../store/gameStore';
+import { shuffleArray } from '../utils/shuffle';
 import type {
   BridgeOption,
   MicroscopeSpecimen,
@@ -36,7 +37,7 @@ import type {
 } from '../types/game';
 
 interface MinigameProps {
-  onComplete: (toastLabel: string) => void;
+  onComplete: (toastLabel: string, firstTry?: boolean) => void;
   onClose: () => void;
   isAlreadyCompleted: boolean;
 }
@@ -45,57 +46,83 @@ interface MinigameProps {
    1. SILLY SYLLOGISMS MINI-LECTURE
 ============================================================================ */
 function SyllogismsGame({ onComplete, onClose }: MinigameProps) {
+  const [questions, setQuestions] = useState(() => shuffleArray(SYLLOGISM_QUESTIONS));
   const [index, setIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<boolean | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [wrongCooldown, setWrongCooldown] = useState(false);
+  const [attemptNum, setAttemptNum] = useState(1);
 
-  const q = SYLLOGISM_QUESTIONS[index];
+  const q = questions[index];
   const answered = selectedChoice !== null;
   const isCorrect = answered && selectedChoice === q.isValid;
+  const passThreshold = 3;
+  const passed = correctCount >= passThreshold;
 
   const handleGuess = (guessValid: boolean) => {
     if (answered) return;
     setSelectedChoice(guessValid);
     if (guessValid === q.isValid) {
       setCorrectCount((c) => c + 1);
+    } else {
+      setWrongCooldown(true);
+      window.setTimeout(() => setWrongCooldown(false), 1500);
     }
   };
 
   const handleNext = () => {
-    if (index + 1 < SYLLOGISM_QUESTIONS.length) {
+    if (wrongCooldown) return;
+    if (index + 1 < questions.length) {
       setIndex((i) => i + 1);
       setSelectedChoice(null);
     } else {
       setFinished(true);
-      onComplete('Completed Silly Syllogisms Logic Challenge!');
+      if (correctCount >= passThreshold) {
+        onComplete('Completed Silly Syllogisms Logic Challenge!', attemptNum === 1);
+      }
     }
   };
 
   const handleReplay = () => {
+    setQuestions(shuffleArray(SYLLOGISM_QUESTIONS));
     setIndex(0);
     setSelectedChoice(null);
     setCorrectCount(0);
     setFinished(false);
+    setWrongCooldown(false);
+    setAttemptNum((n) => n + 1);
   };
 
   if (finished) {
     return (
       <div className="flex flex-col items-center text-center py-6 space-y-5">
-        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-violet-500/20 border-2 border-violet-400 text-violet-300 shadow-lg">
+        <div
+          className={`flex h-20 w-20 items-center justify-center rounded-3xl border-2 shadow-lg ${
+            passed
+              ? 'bg-violet-500/20 border-violet-400 text-violet-300'
+              : 'bg-amber-500/20 border-amber-400 text-amber-300'
+          }`}
+        >
           <Award className="h-10 w-10" />
         </div>
         <div>
-          <span className="rounded-full bg-emerald-500/20 border border-emerald-400/50 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-            Activity Complete!
+          <span
+            className={`rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-wider ${
+              passed
+                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                : 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+            }`}
+          >
+            {passed ? 'Activity Complete!' : `Need ${passThreshold}+ Correct to Pass`}
           </span>
           <h3 className="mt-2 text-2xl sm:text-3xl font-black text-white">
-            Junior Philosopher Certified!
+            {passed ? 'Junior Philosopher Certified!' : 'Almost There — Try Again!'}
           </h3>
           <p className="mt-2 max-w-md text-sm sm:text-base text-slate-300">
             You scored{' '}
             <span className="font-black text-amber-300">
-              {correctCount} / {SYLLOGISM_QUESTIONS.length}
+              {correctCount} / {questions.length}
             </span>{' '}
             spotting airtight logic and sneaky fallacies!
           </p>
@@ -107,7 +134,7 @@ function SyllogismsGame({ onComplete, onClose }: MinigameProps) {
             className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-700 cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
-            Play Again
+            {passed ? 'Play Again' : 'Try Again (Shuffled)'}
           </button>
           <button
             type="button"
@@ -125,7 +152,7 @@ function SyllogismsGame({ onComplete, onClose }: MinigameProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-300">
         <span>
-          Argument {index + 1} of {SYLLOGISM_QUESTIONS.length}
+          Argument {index + 1} of {questions.length} (Pass with {passThreshold}+)
         </span>
         <span className="rounded-full bg-violet-500/20 border border-violet-400/40 px-3 py-0.5 text-violet-200">
           Score: {correctCount}
@@ -228,10 +255,13 @@ function SyllogismsGame({ onComplete, onClose }: MinigameProps) {
           <div className="mt-4 flex justify-end">
             <button
               type="button"
+              disabled={wrongCooldown}
               onClick={handleNext}
-              className="g-btn g-btn-primary"
+              className="g-btn g-btn-primary disabled:opacity-50"
             >
-              {index + 1 < SYLLOGISM_QUESTIONS.length
+              {wrongCooldown
+                ? 'Read the explanation…'
+                : index + 1 < questions.length
                 ? 'Next Argument →'
                 : 'Finish Logic Challenge ✓'}
             </button>
@@ -392,6 +422,9 @@ function MicroscopeGame({ onComplete, onClose }: MinigameProps) {
   const [solvedSpecimenIds, setSolvedSpecimenIds] = useState<string[]>([]);
   const [pickedOption, setPickedOption] = useState<number | null>(null);
   const [activityDone, setActivityDone] = useState(false);
+  const [optOrder, setOptOrder] = useState<number[]>(() => shuffleArray([0, 1, 2]));
+  const [wrongCooldown, setWrongCooldown] = useState(false);
+  const [hadWrong, setHadWrong] = useState(false);
 
   const specimen = MICROSCOPE_SPECIMENS[selectedIdx];
   const distance = Math.abs(focusValue - specimen.optimalFocus);
@@ -402,12 +435,15 @@ function MicroscopeGame({ onComplete, onClose }: MinigameProps) {
   const handleSelectSpecimen = (idx: number) => {
     setSelectedIdx(idx);
     setPickedOption(null);
+    setWrongCooldown(false);
+    setOptOrder(shuffleArray(MICROSCOPE_SPECIMENS[idx].options.map((_, i) => i)));
     // Start out of focus for fresh challenge
     const nextSpec = MICROSCOPE_SPECIMENS[idx];
     setFocusValue(nextSpec.optimalFocus > 50 ? 15 : 85);
   };
 
   const handleAnswer = (optIdx: number) => {
+    if (wrongCooldown || isSolved) return;
     setPickedOption(optIdx);
     if (optIdx === specimen.correctIndex) {
       if (!solvedSpecimenIds.includes(specimen.id)) {
@@ -415,9 +451,17 @@ function MicroscopeGame({ onComplete, onClose }: MinigameProps) {
         setSolvedSpecimenIds(nextSolved);
         if (nextSolved.length >= 2 && !activityDone) {
           setActivityDone(true);
-          onComplete('Completed Microscope Focus Lab!');
+          onComplete('Completed Microscope Focus Lab!', !hadWrong);
         }
       }
+    } else {
+      setHadWrong(true);
+      setWrongCooldown(true);
+      window.setTimeout(() => {
+        setWrongCooldown(false);
+        setPickedOption(null);
+        setOptOrder(shuffleArray(specimen.options.map((_, i) => i)));
+      }, 1500);
     }
   };
 
@@ -536,15 +580,17 @@ function MicroscopeGame({ onComplete, onClose }: MinigameProps) {
                 <p className="text-sm font-extrabold text-white">
                   {specimen.question}
                 </p>
-                {specimen.options.map((opt, idx) => {
+                {optOrder.map((idx) => {
+                  const opt = specimen.options[idx];
                   const chosen = pickedOption === idx;
                   const right = idx === specimen.correctIndex;
                   return (
                     <button
                       key={opt}
                       type="button"
+                      disabled={wrongCooldown || isSolved}
                       onClick={() => handleAnswer(idx)}
-                      className={`w-full rounded-xl border px-4 py-2.5 text-left text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      className={`w-full rounded-xl border px-4 py-2.5 text-left text-xs sm:text-sm font-bold transition-all cursor-pointer disabled:cursor-default ${
                         isSolved && right
                           ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100'
                           : chosen && !right
@@ -875,28 +921,54 @@ function BridgeGame({ onComplete, onClose }: MinigameProps) {
    4. COMMUNITY COLLEGE NURSING VITALS CHECK
 ============================================================================ */
 function VitalsGame({ onComplete, onClose }: MinigameProps) {
+  const [cases, setCases] = useState(() => shuffleArray(VITALS_CASES));
   const [caseIdx, setCaseIdx] = useState(0);
   const [pickedOptionId, setPickedOptionId] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
+  const [optOrder, setOptOrder] = useState<number[]>(() => shuffleArray([0, 1, 2]));
+  const [wrongCooldown, setWrongCooldown] = useState(false);
+  const [hadWrong, setHadWrong] = useState(false);
 
-  const currentCase = VITALS_CASES[caseIdx];
+  const currentCase = cases[caseIdx];
   const selectedOpt =
     currentCase.options.find((o) => o.id === pickedOptionId) ?? null;
 
+  const handlePickOption = (optId: string, isCorrect: boolean) => {
+    if (wrongCooldown || selectedOpt?.isCorrect) return;
+    setPickedOptionId(optId);
+    if (!isCorrect) {
+      setHadWrong(true);
+      setWrongCooldown(true);
+      window.setTimeout(() => {
+        setWrongCooldown(false);
+        setPickedOptionId(null);
+        setOptOrder(shuffleArray(currentCase.options.map((_, i) => i)));
+      }, 1600);
+    }
+  };
+
   const handleNext = () => {
-    if (caseIdx + 1 < VITALS_CASES.length) {
-      setCaseIdx((i) => i + 1);
+    if (caseIdx + 1 < cases.length) {
+      const nextIdx = caseIdx + 1;
+      setCaseIdx(nextIdx);
       setPickedOptionId(null);
+      setWrongCooldown(false);
+      setOptOrder(shuffleArray(cases[nextIdx].options.map((_, i) => i)));
     } else {
       setFinished(true);
-      onComplete('Completed Nurse Vitals Checkup!');
+      onComplete('Completed Nurse Vitals Checkup!', !hadWrong);
     }
   };
 
   const handleReplay = () => {
+    const fresh = shuffleArray(VITALS_CASES);
+    setCases(fresh);
     setCaseIdx(0);
     setPickedOptionId(null);
     setFinished(false);
+    setWrongCooldown(false);
+    setHadWrong(false);
+    setOptOrder(shuffleArray(fresh[0].options.map((_, i) => i)));
   };
 
   if (finished) {
@@ -1018,14 +1090,16 @@ function VitalsGame({ onComplete, onClose }: MinigameProps) {
         <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
           Choose the Best Nursing Action:
         </div>
-        {currentCase.options.map((opt) => {
+        {optOrder.map((idx) => {
+          const opt = currentCase.options[idx];
           const isPicked = pickedOptionId === opt.id;
           return (
             <button
               key={opt.id}
               type="button"
-              onClick={() => setPickedOptionId(opt.id)}
-              className={`w-full rounded-2xl border-2 px-4 py-3.5 text-left text-sm sm:text-[15px] font-bold transition-all cursor-pointer ${
+              disabled={wrongCooldown || Boolean(selectedOpt?.isCorrect)}
+              onClick={() => handlePickOption(opt.id, opt.isCorrect)}
+              className={`w-full rounded-2xl border-2 px-4 py-3.5 text-left text-sm sm:text-[15px] font-bold transition-all cursor-pointer disabled:cursor-default ${
                 isPicked
                   ? opt.isCorrect
                     ? 'border-emerald-400 bg-emerald-500/20 text-emerald-100'
@@ -1298,12 +1372,16 @@ function CircuitGame({ onComplete, onClose }: MinigameProps) {
    6. CYBER PHISHING DEFENSE SIMULATOR
 ============================================================================ */
 function CyberDefenseGame({ onComplete, onClose }: MinigameProps) {
+  const [cases, setCases] = useState(() => shuffleArray(CYBER_DEFENSE_CASES));
   const [index, setIndex] = useState(0);
   const [selectedPhishing, setSelectedPhishing] = useState<boolean | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [wrongCooldown, setWrongCooldown] = useState(false);
+  const [attemptNum, setAttemptNum] = useState(1);
 
-  const currentCase = CYBER_DEFENSE_CASES[index];
+  const currentCase = cases[index];
   const answered = selectedPhishing !== null;
   const isCorrect = answered && selectedPhishing === currentCase.isPhishing;
   const passed = correctCount >= 3;
@@ -1313,26 +1391,35 @@ function CyberDefenseGame({ onComplete, onClose }: MinigameProps) {
     setSelectedPhishing(guessIsPhishing);
     if (guessIsPhishing === currentCase.isPhishing) {
       setCorrectCount((c) => c + 1);
+    } else {
+      setWrongCooldown(true);
+      window.setTimeout(() => setWrongCooldown(false), 1500);
     }
   };
 
   const handleNext = () => {
-    if (index + 1 < CYBER_DEFENSE_CASES.length) {
+    if (wrongCooldown) return;
+    if (index + 1 < cases.length) {
       setIndex((i) => i + 1);
       setSelectedPhishing(null);
+      setShowHint(false);
     } else {
       setFinished(true);
       if (correctCount >= 3) {
-        onComplete('Completed Cyber Phishing Defense!');
+        onComplete('Completed Cyber Phishing Defense!', attemptNum === 1);
       }
     }
   };
 
   const handleReplay = () => {
+    setCases(shuffleArray(CYBER_DEFENSE_CASES));
     setIndex(0);
     setSelectedPhishing(null);
     setCorrectCount(0);
     setFinished(false);
+    setShowHint(false);
+    setWrongCooldown(false);
+    setAttemptNum((n) => n + 1);
   };
 
   if (finished) {
@@ -1437,10 +1524,22 @@ function CyberDefenseGame({ onComplete, onClose }: MinigameProps) {
           {currentCase.preview}
         </div>
 
-        <div className="rounded-xl border border-sky-400/30 bg-sky-950/45 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sky-200">
-          🔍 <span className="font-extrabold text-sky-100">Security Clue:</span>{' '}
-          {currentCase.clue}
-        </div>
+        {showHint ? (
+          <div className="rounded-xl border border-sky-400/30 bg-sky-950/45 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sky-200">
+            🔍 <span className="font-extrabold text-sky-100">Security Hint:</span>{' '}
+            {currentCase.clue}
+          </div>
+        ) : (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowHint(true)}
+              className="rounded-lg border border-sky-400/35 bg-sky-950/40 px-3 py-1 text-xs font-bold text-sky-200 hover:bg-sky-900/50 cursor-pointer"
+            >
+              🔍 Need a Hint?
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Decision Buttons */}
@@ -1502,10 +1601,13 @@ function CyberDefenseGame({ onComplete, onClose }: MinigameProps) {
           <div className="mt-4 flex justify-end">
             <button
               type="button"
+              disabled={wrongCooldown}
               onClick={handleNext}
-              className="g-btn g-btn-cc"
+              className="g-btn g-btn-cc disabled:opacity-50"
             >
-              {index + 1 < CYBER_DEFENSE_CASES.length
+              {wrongCooldown
+                ? 'Read the explanation…'
+                : index + 1 < cases.length
                 ? 'Next Alert →'
                 : 'Finish Cyber Defense ✓'}
             </button>
@@ -1559,6 +1661,7 @@ export function MinigameModal() {
   const activeMinigameId = useGameStore((s) => s.activeMinigameId);
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
   const completeTask = useGameStore((s) => s.completeTask);
+  const recordMinigameResult = useGameStore((s) => s.recordMinigameResult);
   const closeAllModals = useGameStore((s) => s.closeAllModals);
 
   // Stop any stray speech synthesis if open
@@ -1577,7 +1680,8 @@ export function MinigameModal() {
     ? completedTaskIds.includes(activityTask.id)
     : false;
 
-  const handleComplete = (toastLabel: string) => {
+  const handleComplete = (toastLabel: string, firstTry = true) => {
+    recordMinigameResult(activeMinigameId, firstTry);
     if (activityTask) {
       completeTask(activityTask.id, toastLabel);
     }

@@ -41,6 +41,7 @@ export function PauseMenuModal() {
   const currentScene = useGameStore((s) => s.currentScene);
   const visitedScenes = useGameStore((s) => s.visitedScenes);
   const completedTaskIds = useGameStore((s) => s.completedTaskIds);
+  const checkAttempts = useGameStore((s) => s.checkAttempts);
   const unlockedGlossaryIds = useGameStore((s) => s.unlockedGlossaryIds);
   const tourActive = useGameStore((s) => s.tourActive);
   const tourCampus = useGameStore((s) => s.tourCampus);
@@ -78,6 +79,17 @@ export function PauseMenuModal() {
   );
   const totalTasks = allTasks.length;
   const progressPct = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
+
+  const { totalChecks, firstTryCount, accuracyPct } = useMemo(() => {
+    const entries = Object.values(checkAttempts ?? {});
+    const total = entries.length;
+    const firstTry = entries.filter((e) => e.firstTry).length;
+    return {
+      totalChecks: total,
+      firstTryCount: firstTry,
+      accuracyPct: total > 0 ? Math.round((firstTry / total) * 100) : null,
+    };
+  }, [checkAttempts]);
 
   const selectedTourStops = getTourStopsForCampus(selectedCampus);
   const activeTourStops = getTourStopsForCampus(tourCampus);
@@ -302,13 +314,29 @@ export function PauseMenuModal() {
                 </div>
               </div>
 
-              {/* Calm Overall Progress Bar */}
+              {/* Calm Overall Progress Bar + First-Try Accuracy */}
               <div className="rounded-2xl border border-slate-700/50 bg-slate-900/45 px-4 py-3">
-                <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
                   <span className="text-slate-200">Overall Checklist</span>
-                  <span className="text-emerald-300">
-                    {completedCount} of {totalTasks} checked off
-                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {accuracyPct !== null && (
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                          accuracyPct >= 80
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                            : accuracyPct >= 60
+                            ? 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
+                            : 'bg-rose-500/20 text-rose-200 border border-rose-400/35'
+                        }`}
+                        title="Percentage of NPC, Poster, and Activity checks passed on your first try"
+                      >
+                        First-Try Accuracy: {accuracyPct}% ({firstTryCount}/{totalChecks})
+                      </span>
+                    )}
+                    <span className="text-emerald-300">
+                      {completedCount} of {totalTasks} checked off
+                    </span>
+                  </div>
                 </div>
                 <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
                   <div

@@ -68,6 +68,7 @@ interface GameState {
   exploredPosterBranches: string[];
   unlockedGlossaryIds: string[];
   talkedCasualIds: string[];
+  checkAttempts: Record<string, { passed: boolean; firstTry: boolean }>;
 
   // Transient UI
   interactPrompt: InteractPrompt | null;
@@ -88,6 +89,9 @@ interface GameState {
   setInteractPrompt: (prompt: InteractPrompt | null) => void;
   showToast: (msg: string) => void;
   completeTask: (taskId: string, toast?: string) => void;
+  completeNpcCheck: (npcId: string, firstTry: boolean) => void;
+  completePosterCheck: (posterId: string, firstTry: boolean) => void;
+  recordMinigameResult: (minigameId: MinigameId, firstTry: boolean) => void;
   markQaAsked: (npcId: string, qaId: string, glossaryIds?: string[]) => void;
   markPosterBranchExplored: (posterId: string, branchId: string) => void;
   unlockGlossary: (ids: string[]) => void;
@@ -153,6 +157,7 @@ export const useGameStore = create<GameState>()(
       exploredPosterBranches: [],
       unlockedGlossaryIds: [],
       talkedCasualIds: [],
+      checkAttempts: {},
 
       interactPrompt: null,
       toastMessage: null,
@@ -254,16 +259,19 @@ export const useGameStore = create<GameState>()(
       openNpc: (npcId) => {
         const npc = NPCS[npcId];
         if (!npc) return;
-        const loc = LOCATIONS[npc.sceneId];
-        const talkTask =
-          loc?.tasks.find((t) => t.type === 'talk' && t.npcId === npcId) ??
-          loc?.tasks.find((t) => t.type === 'talk' && !t.npcId);
 
         if (npc.unlocksGlossary?.length) {
           get().unlockGlossary(npc.unlocksGlossary);
         }
-        if (talkTask && !get().completedTaskIds.includes(talkTask.id)) {
-          get().completeTask(talkTask.id, `Met ${npc.name}!`);
+        // Only auto-complete if an NPC has no comprehension check question
+        if (!npc.checkQuestion) {
+          const loc = LOCATIONS[npc.sceneId];
+          const talkTask =
+            loc?.tasks.find((t) => t.type === 'talk' && t.npcId === npcId) ??
+            loc?.tasks.find((t) => t.type === 'talk' && !t.npcId);
+          if (talkTask && !get().completedTaskIds.includes(talkTask.id)) {
+            get().completeTask(talkTask.id, `Met ${npc.name}!`);
+          }
         }
         set({
           activeNpcId: npcId,
@@ -357,6 +365,47 @@ export const useGameStore = create<GameState>()(
         }
       },
 
+      completeNpcCheck: (npcId, firstTry) => {
+        const npc = NPCS[npcId];
+        if (!npc) return;
+        const key = `npc:${npcId}`;
+        set((state) => ({
+          checkAttempts: state.checkAttempts[key]
+            ? state.checkAttempts
+            : { ...state.checkAttempts, [key]: { passed: true, firstTry } },
+        }));
+        const loc = LOCATIONS[npc.sceneId];
+        const talkTask =
+          loc?.tasks.find((t) => t.type === 'talk' && t.npcId === npcId) ??
+          loc?.tasks.find((t) => t.type === 'talk' && !t.npcId);
+        if (talkTask && !get().completedTaskIds.includes(talkTask.id)) {
+          get().completeTask(talkTask.id, `Checked in with ${npc.name}!`);
+        }
+      },
+
+      completePosterCheck: (posterId, firstTry) => {
+        const key = `poster:${posterId}`;
+        set((state) => ({
+          checkAttempts: state.checkAttempts[key]
+            ? state.checkAttempts
+            : { ...state.checkAttempts, [key]: { passed: true, firstTry } },
+        }));
+        const loc = Object.values(LOCATIONS).find((l) => l.posterId === posterId);
+        const posterTask = loc?.tasks.find((t) => t.type === 'poster');
+        if (posterTask && !get().completedTaskIds.includes(posterTask.id)) {
+          get().completeTask(posterTask.id, `Mastered ${loc?.shortName} Poster!`);
+        }
+      },
+
+      recordMinigameResult: (minigameId, firstTry) => {
+        const key = `minigame:${minigameId}`;
+        set((state) => ({
+          checkAttempts: state.checkAttempts[key]
+            ? state.checkAttempts
+            : { ...state.checkAttempts, [key]: { passed: true, firstTry } },
+        }));
+      },
+
       markQaAsked: (npcId, qaId, glossaryIds) => {
         const key = `${npcId}:${qaId}`;
         set((state) => ({
@@ -372,16 +421,8 @@ export const useGameStore = create<GameState>()(
       markPosterBranchExplored: (posterId, branchId) => {
         const key = `${posterId}:${branchId}`;
         const prev = get().exploredPosterBranches;
-        const next = prev.includes(key) ? prev : [...prev, key];
-        set({ exploredPosterBranches: next });
-
-        const count = next.filter((k) => k.startsWith(`${posterId}:`)).length;
-        if (count >= 2) {
-          const loc = Object.values(LOCATIONS).find((l) => l.posterId === posterId);
-          const posterTask = loc?.tasks.find((t) => t.type === 'poster');
-          if (posterTask && !get().completedTaskIds.includes(posterTask.id)) {
-            get().completeTask(posterTask.id, `Explored ${loc?.shortName} Poster!`);
-          }
+        if (!prev.includes(key)) {
+          set({ exploredPosterBranches: [...prev, key] });
         }
       },
 
@@ -492,6 +533,7 @@ export const useGameStore = create<GameState>()(
           exploredPosterBranches: [],
           unlockedGlossaryIds: [],
           talkedCasualIds: [],
+          checkAttempts: {},
           activeNpcId: null,
           activePosterId: null,
           activeMinigameId: null,
@@ -517,6 +559,7 @@ export const useGameStore = create<GameState>()(
         exploredPosterBranches: state.exploredPosterBranches,
         unlockedGlossaryIds: state.unlockedGlossaryIds,
         talkedCasualIds: state.talkedCasualIds,
+        checkAttempts: state.checkAttempts,
         tourActive: state.tourActive,
         tourCampus: state.tourCampus,
         tourStopIndex: state.tourStopIndex,
