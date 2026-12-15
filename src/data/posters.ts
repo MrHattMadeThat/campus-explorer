@@ -3,7 +3,7 @@ import type { PosterData } from '../types/game';
 export const POSTERS: Record<string, PosterData> = {
   'poster-uni-overview': {
     id: 'poster-uni-overview',
-    sceneId: 'uni-student-center',
+    sceneId: 'uni-orientation',
     title: 'How a University Works',
     subtitle: 'Maplewood University Orientation Map',
     rootTitle: '4-Year University',
@@ -877,6 +877,336 @@ export const POSTERS: Record<string, PosterData> = {
         level2:
           'Stackable IT certificates and Applied Associate degrees enable rapid tech employment, paid internships, and optional 2+2 university transfer.',
         exampleCareer: 'IT Support Specialist, Junior Security Engineer, Help Desk Lead',
+      },
+    ],
+  },
+
+  'poster-scholarships': {
+    id: 'poster-scholarships',
+    sceneId: 'uni-scholarships',
+    title: 'Scholarships & Financial Aid',
+    subtitle: 'Free Money, Smart Grants & Making College Affordable',
+    rootTitle: 'Paying for College',
+    rootLevel1:
+      'Most students do NOT pay the full sticker price! Free grants, scholarships, and campus jobs make college way more affordable.',
+    rootLevel2:
+      'Financial aid combines non-repayable federal/state grants, merit and need-based scholarships, campus work-study, and transfer pathways to dramatically lower net tuition.',
+    accentColor: '#0d9488',
+    branches: [
+      {
+        id: 'schol-free',
+        title: 'Scholarships = Free Money',
+        emoji: '🌟',
+        level1:
+          'Scholarships never have to be paid back! You can win them for grades, essays, sports, art, community service, or being first-gen.',
+        level2:
+          'Merit, need-based, departmental, and local community scholarships can be stacked together to reduce tuition, housing, and textbook costs.',
+        exampleCareer: 'Ask local libraries, clubs & school counselors for local awards!',
+      },
+      {
+        id: 'schol-fafsa',
+        title: 'FAFSA & Pell Grants',
+        emoji: '🔑',
+        level1:
+          'Filling out the free FAFSA form unlocks federal Pell Grants — free government money for college that you never repay!',
+        level2:
+          'The Free Application for Federal Student Aid determines eligibility for federal Pell Grants, state grants, institutional aid, and subsidized support.',
+        exampleCareer: 'Financial Aid Counselor, College Access Advisor',
+      },
+      {
+        id: 'schol-workstudy',
+        title: 'Flexible Work-Study Jobs',
+        emoji: '☕',
+        level1:
+          'Earn money at a friendly campus job — like the library or science lab — with hours built right around your class schedule!',
+        level2:
+          'Federal Work-Study funds part-time on-campus employment designed to support academic schedules while building early resume experience.',
+        exampleCareer: 'Library Assistant, Peer Tutor, Research Lab Helper',
+      },
+      {
+        id: 'schol-netprice',
+        title: 'Sticker Price vs. Net Price',
+        emoji: '🧮',
+        level1:
+          'The price on a college website is before discounts! Subtract free grants and scholarships to see your real "net price."',
+        level2:
+          'Comparing net price calculators — and pairing scholarships with 2+2 community college transfer — helps families graduate with minimal or zero debt.',
+        exampleCareer: 'Debt-Smart College Graduate in Any Field!',
+      },
+    ],
+  },
+
+  'poster-literature': {
+    id: 'poster-literature',
+    sceneId: 'uni-literature',
+    title: 'Literature & Creative Writing',
+    subtitle: 'Storytelling, Publishing, Media & Persuasive Voices',
+    rootTitle: 'Lit & Writing',
+    rootLevel1:
+      'Read unforgettable books, write your own stories and scripts, and build communication skills every career loves!',
+    rootLevel2:
+      'Literature and Creative Writing cultivate narrative craft, literary analysis, editorial precision, and persuasive communication across publishing, media, and law.',
+    accentColor: '#9333ea',
+    branches: [
+      {
+        id: 'lit-workshop',
+        title: 'Creative Writing Workshops',
+        emoji: '✍️',
+        level1:
+          'Write short stories, poetry, comics, or movie scripts and trade friendly ideas around a small seminar table!',
+        level2:
+          'Small-group workshops train writers in character development, revision, voice, and constructive critique across fiction, poetry, and screenwriting.',
+        exampleCareer: 'Novelist, Screenwriter, Podcast Scriptwriter',
+      },
+      {
+        id: 'lit-publishing',
+        title: 'Editing & Publishing',
+        emoji: '📖',
+        level1:
+          'Help bring books, magazines, and graphic novels to life — from campus literary journals to major publishers!',
+        level2:
+          'Editorial and publishing courses teach manuscript evaluation, copyediting, layout design, and literary magazine production.',
+        exampleCareer: 'Book Editor, Literary Agent, Magazine Producer',
+      },
+      {
+        id: 'lit-games-media',
+        title: 'Game & Media Storytelling',
+        emoji: '🎬',
+        level1:
+          'Craft epic worlds, quest dialogue, and TV storylines for video game studios, streaming shows, and animation teams!',
+        level2:
+          'Narrative designers and media writers apply classic literary structure to interactive games, film, journalism, and digital brand storytelling.',
+        exampleCareer: 'Game Narrative Writer, TV Staff Writer, Journalist',
+      },
+      {
+        id: 'lit-law-comm',
+        title: 'Law, Advocacy & Communication',
+        emoji: '⚖️',
+        level1:
+          'Strong readers and clear writers shine in courtrooms, nonprofits, science communication, and leadership roles!',
+        level2:
+          'Deep reading comprehension and analytical writing make English and Literature majors top candidates for law school, public policy, and executive communications.',
+        exampleCareer: 'Attorney, Speechwriter, Science Communicator',
+      },
+    ],
+  },
+
+  'poster-physics': {
+    id: 'poster-physics',
+    sceneId: 'uni-physics',
+    title: 'Physics & Astronomy',
+    subtitle: 'From Quantum Lasers to Distant Exoplanets',
+    rootTitle: 'Physics & Astro',
+    rootLevel1:
+      'Explore how the universe works — from invisible atoms and laser beams to black holes, stars, and new planets!',
+    rootLevel2:
+      'Physics and Astronomy investigate fundamental laws of matter, energy, optics, and cosmology, powering breakthroughs in space exploration, energy, and computing.',
+    accentColor: '#0284c7',
+    branches: [
+      {
+        id: 'phys-astro',
+        title: 'Astronomy & Exoplanets',
+        emoji: '🔭',
+        level1:
+          'Aim rooftop and space telescopes at the night sky to study Saturn, exploding stars, and planets orbiting other suns!',
+        level2:
+          'Observational astronomers use spectroscopy, orbital mechanics, and telescope data pipelines to discover exoplanets and map cosmic evolution.',
+        exampleCareer: 'Astrophysicist, NASA Mission Scientist, Planetarium Director',
+      },
+      {
+        id: 'phys-optics',
+        title: 'Lasers, Light & Quantum Tech',
+        emoji: '✨',
+        level1:
+          'Experiment with mirrors, fiber optics, and super-fast lasers that power the internet and next-gen quantum computers!',
+        level2:
+          'Optics and quantum physics drive telecommunications, precision medical lasers, semiconductor chips, and quantum information science.',
+        exampleCareer: 'Optical Engineer, Quantum Computing Researcher, Laser Physicist',
+      },
+      {
+        id: 'phys-energy',
+        title: 'Clean Energy & Materials',
+        emoji: '☀️',
+        level1:
+          'Design better solar panels, fusion reactors, and superconductors that move electricity without wasting energy!',
+        level2:
+          'Condensed-matter and energy physicists develop high-efficiency photovoltaics, grid-scale storage, and next-generation clean power technologies.',
+        exampleCareer: 'Solar Physics Engineer, Energy Researcher, Materials Scientist',
+      },
+      {
+        id: 'phys-medical',
+        title: 'Medical Physics & Data',
+        emoji: '🧲',
+        level1:
+          'Use physics to build MRI scanners and precision cancer treatments — or solve big data puzzles for tech teams!',
+        level2:
+          'Medical physicists and quantitative analysts apply physics modeling, radiation safety, and computational simulation to healthcare and industry.',
+        exampleCareer: 'Medical Physicist, MRI Systems Specialist, Data Scientist',
+      },
+    ],
+  },
+
+  'poster-mech': {
+    id: 'poster-mech',
+    sceneId: 'uni-mech',
+    title: 'Mechanical & Aerospace Engineering',
+    subtitle: 'Machines That Fly, Spin, Launch & Move the World',
+    rootTitle: 'Mech & Aero',
+    rootLevel1:
+      'Design and test drones, rockets, electric cars, wind turbines, and robotic arms using 3D software and wind tunnels!',
+    rootLevel2:
+      'Mechanical and Aerospace Engineering apply aerodynamics, thermodynamics, CAD design, and propulsion to create high-performance vehicles and machines.',
+    accentColor: '#0369a1',
+    branches: [
+      {
+        id: 'mech-aero',
+        title: 'Aerodynamics & Wind Tunnels',
+        emoji: '✈️',
+        level1:
+          'Shape sleek airplane wings and drones, then test how air flows over them inside a real campus wind tunnel!',
+        level2:
+          'Aerodynamics engineers combine computational fluid dynamics (CFD) with wind-tunnel testing to optimize lift, stability, and fuel efficiency.',
+        exampleCareer: 'Aerodynamics Engineer, Flight Test Engineer, Drone Designer',
+      },
+      {
+        id: 'mech-space',
+        title: 'Rockets & Space Systems',
+        emoji: '🚀',
+        level1:
+          'Build satellites, Mars rover wheels, and rocket engines that survive the extreme cold and heat of outer space!',
+        level2:
+          'Astronautical engineering focuses on orbital mechanics, spacecraft propulsion, thermal shielding, and lightweight aerospace composites.',
+        exampleCareer: 'Propulsion Engineer, Satellite Systems Engineer, NASA Engineer',
+      },
+      {
+        id: 'mech-cad',
+        title: '3D CAD & Rapid Prototyping',
+        emoji: '⚙️',
+        level1:
+          'Sketch parts in 3D on a computer, 3D-print or machine prototypes, and test them until they work like magic!',
+        level2:
+          'Iterative CAD modeling, finite-element stress analysis, and hands-on machining turn engineering concepts into manufacturable hardware.',
+        exampleCareer: 'Mechanical Design Engineer, Product Engineer, Mechatronics Dev',
+      },
+      {
+        id: 'mech-clean',
+        title: 'EVs, Robotics & Clean Power',
+        emoji: '🌬️',
+        level1:
+          'Engineer quieter electric cars, giant offshore wind turbines, and nimble robots that help people every day!',
+        level2:
+          'Thermal-fluid and mechanical systems engineers lead the transition to electric mobility, renewable turbines, and automated robotics.',
+        exampleCareer: 'EV Powertrain Engineer, Wind Turbine Designer, Robotics Engineer',
+      },
+    ],
+  },
+
+  'poster-medlab': {
+    id: 'poster-medlab',
+    sceneId: 'cc-medlab',
+    title: 'Medical Lab & Pharmacy Tech',
+    subtitle: 'Behind-the-Scenes Healthcare Science in 1 to 2 Years',
+    rootTitle: 'Med Lab & Pharm',
+    rootLevel1:
+      'Love science and helping patients without the chaos of an ER? Run hospital lab tests or prepare life-saving medicines!',
+    rootLevel2:
+      'Medical Laboratory and Pharmacy Technician programs train precision healthcare specialists in clinical diagnostics, sterile compounding, and patient safety.',
+    accentColor: '#db2777',
+    branches: [
+      {
+        id: 'medlab-diagnostics',
+        title: 'Medical Lab Diagnostics',
+        emoji: '🧪',
+        level1:
+          'Be a medical detective! Analyze blood samples under microscopes and run high-tech machines that help doctors diagnose illness.',
+        level2:
+          'Medical Lab Technicians perform hematology, microbiology, and clinical chemistry analyses that inform roughly 70% of physician diagnoses.',
+        exampleCareer: 'Medical Lab Technician (MLT), Blood Bank Specialist, Lab Analyst',
+      },
+      {
+        id: 'medlab-pharm',
+        title: 'Pharmacy Technician',
+        emoji: '💊',
+        level1:
+          'Work alongside pharmacists measuring safe doses, mixing sterile hospital IVs, and helping families get the right medicine!',
+        level2:
+          'Pharmacy technicians master pharmacology fundamentals, dosage calculations, sterile compounding, and national certification standards in under a year.',
+        exampleCareer: 'Certified Pharmacy Tech (CPhT), Hospital IV Compounding Tech',
+      },
+      {
+        id: 'medlab-phleb',
+        title: 'Phlebotomy & Quick Certs',
+        emoji: '🩺',
+        level1:
+          'Earn a Phlebotomy or Pharmacy Tech certificate in just 1–2 semesters and start working in a clinic or hospital fast!',
+        level2:
+          'Short-term stackable health certificates provide rapid entry into clinical employment with steady schedules, benefits, and employer tuition support.',
+        exampleCareer: 'Certified Phlebotomist, Clinical Specimen Tech, Clinic Assistant',
+      },
+      {
+        id: 'medlab-ladder',
+        title: 'Earn While You Climb',
+        emoji: '📈',
+        level1:
+          'Start with a 1- or 2-year credential, earn great pay, and transfer later if you ever want to become a Pharmacist or Scientist!',
+        level2:
+          'Hospital lab and pharmacy roles frequently offer tuition reimbursement for 2+2 university transfer into Clinical Lab Science, Biology, or Pre-Pharmacy.',
+        exampleCareer: 'Clinical Lab Scientist (MLS), Pharmacist (PharmD), Biotech Tech',
+      },
+    ],
+  },
+
+  'poster-fab': {
+    id: 'poster-fab',
+    sceneId: 'cc-fab',
+    title: 'Welding, CNC & Robotics Fab',
+    subtitle: 'Precision Metalwork, Computer Milling & Industrial Robots',
+    rootTitle: 'Welding & CNC',
+    rootLevel1:
+      'Turn digital blueprints into real metal parts! Master TIG/MIG welding, computer-guided CNC mills, and factory robots.',
+    rootLevel2:
+      'Advanced manufacturing programs combine precision CNC programming, certified structural welding, and industrial robotics for high-wage aerospace and EV careers.',
+    accentColor: '#c2410c',
+    branches: [
+      {
+        id: 'fab-cnc',
+        title: 'CNC Precision Machining',
+        emoji: '🔧',
+        level1:
+          'Program high-tech machines to carve solid aluminum and titanium into jet engine parts, medical tools, and EV gears!',
+        level2:
+          'CNC machinists program CAM toolpaths and operate multi-axis mills and lathes to tolerances measured in thousandths of an inch.',
+        exampleCareer: 'CNC Programmer, Aerospace Machinist, Tool & Die Maker',
+      },
+      {
+        id: 'fab-welding',
+        title: 'TIG, MIG & Structural Welding',
+        emoji: '🔥',
+        level1:
+          'Fuse steel and aluminum with steady hands and skill — building bridges, ships, rocket frames, and metal art!',
+        level2:
+          'Certified welders master blueprint reading, metallurgy, and AWS-standard TIG, MIG, and stick welding for construction, energy, and aerospace.',
+        exampleCareer: 'AWS Certified Welder, Aerospace Fabricator, Pipefitter',
+      },
+      {
+        id: 'fab-robotics',
+        title: 'Industrial Robotics & Automation',
+        emoji: '🤖',
+        level1:
+          'Program and maintain the robotic arms that weld car frames, assemble solar panels, and run modern smart factories!',
+        level2:
+          'Mechatronics and robotics technicians integrate programmable logic controllers (PLCs), robotic end-effectors, and vision sensors on automated lines.',
+        exampleCareer: 'Robotics Technician, Automation Specialist, PLC Programmer',
+      },
+      {
+        id: 'fab-apprentice',
+        title: 'Fast Certs & Paid Apprenticeships',
+        emoji: '🏅',
+        level1:
+          'Earn national AWS or NIMS certifications in 1–2 semesters — many employers pay you while you finish training!',
+        level2:
+          'Industry-recognized credentials and employer-sponsored apprenticeships launch debt-smart careers with strong starting wages and rapid advancement.',
+        exampleCareer: 'Manufacturing Lead, Quality Inspector, Custom Fab Shop Owner',
       },
     ],
   },

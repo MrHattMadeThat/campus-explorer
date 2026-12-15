@@ -34,7 +34,7 @@ const UNI_BUILDINGS: MapBuildingPin[] = [
     icon: '📖',
   },
   {
-    sceneId: 'uni-philosophy',
+    sceneId: 'uni-humanities-hall',
     label: 'Humanities Hall',
     shortLabel: 'Humanities',
     x: -21.5,
@@ -45,7 +45,7 @@ const UNI_BUILDINGS: MapBuildingPin[] = [
     icon: '📚',
   },
   {
-    sceneId: 'uni-biology',
+    sceneId: 'uni-science-hall',
     label: 'Science Hall',
     shortLabel: 'Science',
     x: 21.5,
@@ -56,7 +56,7 @@ const UNI_BUILDINGS: MapBuildingPin[] = [
     icon: '🔬',
   },
   {
-    sceneId: 'uni-engineering',
+    sceneId: 'uni-engineering-hall',
     label: 'Engineering Hall',
     shortLabel: 'Engineering',
     x: 19.5,
@@ -103,9 +103,9 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     icon: '🧭',
   },
   {
-    sceneId: 'cc-nursing',
+    sceneId: 'cc-health-hall',
     label: 'Health Sciences',
-    shortLabel: 'Nursing Lab',
+    shortLabel: 'Health Sci',
     x: -18.5,
     z: 0,
     w: 7.5,
@@ -114,9 +114,9 @@ const CC_BUILDINGS: MapBuildingPin[] = [
     icon: '🩺',
   },
   {
-    sceneId: 'cc-trades',
+    sceneId: 'cc-tech-hall',
     label: 'Applied Tech Center',
-    shortLabel: 'Trades Shop',
+    shortLabel: 'Applied Tech',
     x: 18.5,
     z: 0,
     w: 7.5,
@@ -129,9 +129,12 @@ const CC_BUILDINGS: MapBuildingPin[] = [
 function getBuildingCompletion(sceneId: SceneId, completedTaskIds: string[]) {
   const loc = LOCATIONS[sceneId];
   if (!loc) return { done: 0, total: 0, allDone: false };
+  const wingIds = loc.hallwayDoors
+    ? [loc.hallwayDoors.left, loc.hallwayDoors.end, loc.hallwayDoors.right]
+    : loc.connectedRooms ?? [];
   const rooms = [
     loc,
-    ...(loc.connectedRooms ?? []).map((id) => LOCATIONS[id]).filter(Boolean),
+    ...wingIds.map((id) => LOCATIONS[id]).filter(Boolean),
   ];
   const tasks = rooms.flatMap((r) => r.tasks);
   const done = tasks.filter((t) => completedTaskIds.includes(t.id)).length;

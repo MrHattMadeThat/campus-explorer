@@ -7,7 +7,7 @@ export const NPCS: Record<string, NpcData> = {
     title: 'Senior Peer Guide (Biology Major)',
     roleBadge: 'Student Guide',
     campus: 'university',
-    sceneId: 'uni-student-center',
+    sceneId: 'uni-orientation',
     introGreeting:
       "Welcome to Maplewood University! I'm Maya — I'm a senior and the first person in my family to go to college. People always think a university is just 'bigger high school,' so I love showing visitors what actually happens here!",
     outfitColor: '#d97706',
@@ -345,7 +345,7 @@ export const NPCS: Record<string, NpcData> = {
     title: 'Financial Aid & Scholarships Counselor',
     roleBadge: 'Scholarships',
     campus: 'university',
-    sceneId: 'uni-student-center',
+    sceneId: 'uni-scholarships',
     introGreeting:
       "Hola! Welcome to the Financial Aid & Scholarships desk — I'm Rosa. A lot of students look at college prices online and think, 'No way can my family afford that!' My favorite part of my job is showing you all the free money and smart options that make college way more affordable than the price tag looks.",
     outfitColor: '#0d9488',
@@ -724,6 +724,249 @@ export const NPCS: Record<string, NpcData> = {
         answer:
           "Literally everyone! Local hospitals need networks up 24/7 for patient care, school districts protect student data, power grids defend against outages, and small businesses need cloud support. Many of our students start with paid local IT internships right in their second semester!",
         unlocksGlossary: ['internship', 'industry-cert'],
+      },
+    ],
+  },
+
+  'prof-beaumont': {
+    id: 'prof-beaumont',
+    name: 'Prof. Claire Beaumont',
+    title: 'Professor of Literature & Creative Writing',
+    roleBadge: 'Lit & Writing',
+    campus: 'university',
+    sceneId: 'uni-literature',
+    introGreeting:
+      "Welcome to the Literature & Creative Writing studio! I'm Professor Beaumont — I write novels and teach workshops where students read bold books, share their own stories, and discover how powerful clear, vivid writing can be in any career.",
+    outfitColor: '#9333ea',
+    pantsColor: '#1e293b',
+    hairColor: '#5c3a21',
+    skinColor: '#f5d0b5',
+    accentColor: '#f3e8ff',
+    hasGlasses: true,
+    castModel: 'ped_adult_c',
+    unlocksGlossary: ['major', 'bachelors', 'office-hours'],
+    qa: [
+      {
+        id: 'beaumont-workshop',
+        question: 'What actually happens in a college Creative Writing workshop?',
+        answer:
+          "Instead of sitting through a giant lecture, we sit around a big table like a real writers' room! Each week, students share short stories, poems, or movie scripts they wrote, and classmates give encouraging, specific feedback on how to make the characters and dialogue pop.",
+        unlocksGlossary: ['syllabus', 'office-hours'],
+      },
+      {
+        id: 'beaumont-careers',
+        question: 'What kind of jobs can Literature & Creative Writing majors get?',
+        answer:
+          "Every industry needs great storytellers! Graduates become book editors, journalists, TV and film screenwriters, video game narrative designers, marketing copywriters, librarians, teachers, and even lawyers — because law schools love English majors who can read deeply and write persuasively!",
+        unlocksGlossary: ['major', 'bachelors'],
+      },
+      {
+        id: 'beaumont-publish',
+        question: 'Can students get their writing published while still in college?',
+        answer:
+          "Yes! Maplewood has a student-run literary magazine and campus newspaper where freshmen can publish stories, comics, and articles right away. Many students also land paid summer internships at book publishers, podcasts, or local newsrooms!",
+        unlocksGlossary: ['internship'],
+      },
+      {
+        id: 'beaumont-minor',
+        question: 'What if I love writing, but I want to major in Science or Engineering?',
+        answer:
+          "Then pair them together! Lots of Biology, CS, and Engineering majors add a Creative Writing or Literature minor. Scientists who can explain complex discoveries clearly to the public are total superstars — and colleges love when you mix interests!",
+        unlocksGlossary: ['major'],
+      },
+    ],
+  },
+
+  'dr-haddad': {
+    id: 'dr-haddad',
+    name: 'Dr. Samira Haddad',
+    title: 'Professor of Physics & Astronomy',
+    roleBadge: 'University PhD',
+    campus: 'university',
+    sceneId: 'uni-physics',
+    introGreeting:
+      "Welcome to the Physics & Astronomy Lab! I'm Dr. Haddad — I earned my PhD in Astrophysics studying planets orbiting distant stars. Whether we're firing lasers on optical tables or aiming our rooftop telescope at Saturn, physics is all about uncovering how the universe works!",
+    outfitColor: '#0284c7',
+    pantsColor: '#0f172a',
+    hairColor: '#18181b',
+    skinColor: '#d9a077',
+    accentColor: '#e0f2fe',
+    hasGlasses: true,
+    castModel: 'ped_adult_a',
+    unlocksGlossary: ['phd', 'researcher', 'stem'],
+    qa: [
+      {
+        id: 'haddad-what-is-physics',
+        question: 'What do physicists and astronomers actually study?',
+        answer:
+          "Everything from the tiniest subatomic particles to the biggest galaxies! In this lab, students measure light waves with lasers, build solar cells, track exoplanets using telescope data, and learn the math that explains electricity, gravity, and quantum computers.",
+        unlocksGlossary: ['stem', 'lab-credits'],
+      },
+      {
+        id: 'haddad-math-worry',
+        question: 'Do you have to be a math genius to study Physics or Astronomy?',
+        answer:
+          "Not at all — curiosity and persistence beat 'natural genius' every single time! We teach you the calculus and coding step by step, and our tutoring lab and office hours are packed with students working through problem sets together as a team.",
+        unlocksGlossary: ['office-hours', 'stem'],
+      },
+      {
+        id: 'haddad-careers',
+        question: 'What careers can a Physics or Astronomy degree lead to?',
+        answer:
+          "Physics majors are famous problem-solvers! Some go on to PhDs to become astrophysicists or NASA mission scientists, while others jump right after a 4-year Bachelor's into aerospace, renewable energy, medical imaging (like MRI machines), data science, or quantum computing.",
+        unlocksGlossary: ['bachelors', 'phd', 'researcher'],
+      },
+      {
+        id: 'haddad-telescope',
+        question: 'Do undergrads really get to use the observatory and do space research?',
+        answer:
+          "Every semester! Undergrads earn lab credits operating our rooftop telescope, analyzing real space-telescope images, and even getting paid through summer research grants to help hunt for exoplanets alongside my grad students.",
+        unlocksGlossary: ['lab-credits', 'grant', 'grad-student'],
+      },
+    ],
+  },
+
+  'dr-park': {
+    id: 'dr-park',
+    name: 'Dr. Owen Park',
+    title: 'Professor of Mechanical & Aerospace Engineering',
+    roleBadge: 'University PhD',
+    campus: 'university',
+    sceneId: 'uni-mech',
+    introGreeting:
+      "Hey, welcome to the Mechanical & Aerospace Lab! I'm Dr. Park — I got my PhD in Aerospace Engineering studying how wings and drones slice cleanly through turbulent air. If it flies, spins, rolls, or launches into orbit, our students love designing it!",
+    outfitColor: '#0369a1',
+    pantsColor: '#1e293b',
+    hairColor: '#111827',
+    skinColor: '#f0c8a8',
+    accentColor: '#bae6fd',
+    castModel: 'ped_adult_b',
+    unlocksGlossary: ['phd', 'stem', 'lab-credits'],
+    qa: [
+      {
+        id: 'park-mech-vs-aero',
+        question: "What's the difference between Mechanical and Aerospace Engineering?",
+        answer:
+          "Mechanical Engineering covers almost anything that moves or uses energy — electric cars, wind turbines, medical robots, even roller coasters! Aerospace Engineering zooms in on things that fly in air or space: passenger jets, rescue drones, satellites, and rockets.",
+        unlocksGlossary: ['stem', 'major'],
+      },
+      {
+        id: 'park-hands-on',
+        question: 'What do students actually build in this lab?',
+        answer:
+          "First you design parts in 3D CAD software, then you 3D-print or machine real prototypes and test them right here in our wind tunnel! Every spring, student teams build autonomous search-and-rescue drones and model rockets for national competitions.",
+        unlocksGlossary: ['lab-credits', 'stem'],
+      },
+      {
+        id: 'park-careers',
+        question: 'Where do Mechanical & Aerospace graduates get hired?',
+        answer:
+          "Everywhere from NASA and spacecraft startups to electric-vehicle makers, clean-energy turbine companies, robotics labs, and theme park ride designers! Paid summer internships after sophomore or junior year often turn straight into full-time job offers.",
+        unlocksGlossary: ['internship', 'bachelors'],
+      },
+      {
+        id: 'park-transfer',
+        question: 'Can you start Mechanical Engineering at a community college first?',
+        answer:
+          "100% yes! Many of my sharpest lab leaders did their first two years of Calculus, Physics, and CAD at Harborview Community College, saved tons of money, and transferred here via the 2+2 path to finish their Bachelor's degree!",
+        unlocksGlossary: ['transfer', 'bachelors'],
+      },
+    ],
+  },
+
+  'inst-zhou': {
+    id: 'inst-zhou',
+    name: 'Instructor Mei-Ling Zhou',
+    title: 'Medical Lab & Pharmacy Tech Instructor',
+    roleBadge: 'Med Lab & Pharm',
+    campus: 'community-college',
+    sceneId: 'cc-medlab',
+    introGreeting:
+      "Welcome to the Medical Lab & Pharmacy Tech room! I'm Instructor Zhou. Before teaching at Harborview, I spent 12 years running hospital lab diagnostics and pharmacy operations. If you love science and helping patients — but prefer precision lab work over busy ERs — you're going to love this wing!",
+    outfitColor: '#db2777',
+    pantsColor: '#1e293b',
+    hairColor: '#18181b',
+    skinColor: '#f3cfb3',
+    accentColor: '#fce7f3',
+    hasGlasses: true,
+    castModel: 'ped_adult_c',
+    unlocksGlossary: ['allied-health', 'certificate', 'associates'],
+    qa: [
+      {
+        id: 'zhou-what-is-medlab',
+        question: 'What does a Medical Lab Technician actually do?',
+        answer:
+          "We're the medical detectives behind the scenes! Roughly 70% of doctors' decisions depend on lab tests. Med Lab Techs analyze blood cells, test for infections, match safe blood types for transfusions, and run high-tech diagnostic analyzers.",
+        unlocksGlossary: ['allied-health', 'cte'],
+      },
+      {
+        id: 'zhou-pharm-tech',
+        question: 'How does Pharmacy Technician training work?',
+        answer:
+          "Pharmacy Techs work alongside pharmacists in hospitals and neighborhood pharmacies — measuring safe dosages, preparing sterile IV medicines, and helping patients understand their prescriptions. You can earn a Pharmacy Tech Career Certificate in under 1 year!",
+        unlocksGlossary: ['certificate', 'industry-cert'],
+      },
+      {
+        id: 'zhou-length',
+        question: 'How long do these programs take at a community college?',
+        answer:
+          "Our Pharmacy Tech and Phlebotomy certificates take 1 to 2 semesters so you can start earning fast! Our full Medical Lab Technician Associate's degree takes 2 years, includes real hospital lab clinicals, and prepares you for national certification.",
+        unlocksGlossary: ['associates', 'certificate', 'industry-cert'],
+      },
+      {
+        id: 'zhou-transfer',
+        question: 'Can you keep going later if you want to become a Pharmacist or Scientist?',
+        answer:
+          "Absolutely! Many of our graduates work paid shifts at a hospital lab or pharmacy while transferring credits to a 4-year university for Chemistry, Biology, or Pre-Pharmacy. Earning while you learn is a super smart way to avoid debt!",
+        unlocksGlossary: ['transfer', 'bachelors'],
+      },
+    ],
+  },
+
+  'inst-ray': {
+    id: 'inst-ray',
+    name: 'Instructor Ray Kowalczyk',
+    title: 'CNC, Welding & Robotics Instructor',
+    roleBadge: 'CNC & Welding',
+    campus: 'community-college',
+    sceneId: 'cc-fab',
+    introGreeting:
+      "Hey there — welcome to the Fabrication Bay! I'm Ray Kowalczyk. I spent 20 years welding aerospace frames and programming 5-axis CNC machines before coming to Harborview to teach. Modern manufacturing is high-tech, creative, and pays awesome!",
+    outfitColor: '#c2410c',
+    pantsColor: '#1f2937',
+    hairColor: '#6b7280',
+    skinColor: '#f5d0b5',
+    accentColor: '#ffedd5',
+    castModel: 'ped_elder_b',
+    unlocksGlossary: ['cte', 'certificate', 'industry-cert'],
+    qa: [
+      {
+        id: 'ray-what-is-cnc',
+        question: 'What is CNC machining — is it like 3D printing with metal?',
+        answer:
+          "You nailed it — it's the super-precise cousin of 3D printing! CNC stands for Computer Numerical Control. You program a computer with a 3D blueprint, and the machine carves solid aluminum, steel, or titanium down to a fraction of the width of a human hair — making parts for jets, medical devices, and electric cars!",
+        unlocksGlossary: ['cte', 'stem'],
+      },
+      {
+        id: 'ray-welding-robotics',
+        question: 'How do Welding and Robotics fit together?',
+        answer:
+          "Welders fuse steel and aluminum with incredible skill — from bridges and ships to custom race-car frames. Today, factories also use robotic welding arms, so our students learn both hands-on TIG/MIG welding AND how to program and maintain industrial robots!",
+        unlocksGlossary: ['cte', 'industry-cert'],
+      },
+      {
+        id: 'ray-fast-career',
+        question: 'How fast can I get certified and hired in fabrication?',
+        answer:
+          "You can earn your first Welding or CNC Operator Certificate in just 1 to 2 semesters, plus national AWS or NIMS industry certifications! Many local aerospace, EV, and robotics shops recruit right out of our bay — and offer paid apprenticeships!",
+        unlocksGlossary: ['certificate', 'industry-cert'],
+      },
+      {
+        id: 'ray-no-experience',
+        question: 'What if I have never used a welder or shop machine before?',
+        answer:
+          "Most students walk in on day one having never touched a torch or mill! We start with safety, practice on virtual simulators, and coach you step by step in small classes. If you like building real things with your hands and brain, you'll thrive here!",
+        unlocksGlossary: ['cte', 'associates'],
       },
     ],
   },

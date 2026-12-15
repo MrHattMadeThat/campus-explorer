@@ -3,21 +3,33 @@ export type CampusId = 'university' | 'community-college';
 export type SceneId =
   | 'uni-quad'
   | 'uni-student-center'
+  | 'uni-orientation'
+  | 'uni-scholarships'
   | 'uni-clubs'
   | 'uni-library'
+  | 'uni-humanities-hall'
   | 'uni-philosophy'
   | 'uni-history'
+  | 'uni-literature'
+  | 'uni-science-hall'
   | 'uni-biology'
   | 'uni-chemistry'
+  | 'uni-physics'
+  | 'uni-engineering-hall'
   | 'uni-engineering'
   | 'uni-cs'
+  | 'uni-mech'
   | 'uni-rec-center'
   | 'cc-courtyard'
   | 'cc-student-center'
+  | 'cc-health-hall'
   | 'cc-nursing'
   | 'cc-allied-health'
+  | 'cc-medlab'
+  | 'cc-tech-hall'
   | 'cc-trades'
-  | 'cc-cyber';
+  | 'cc-cyber'
+  | 'cc-fab';
 
 export type DisciplineGroup =
   | 'Orientation'
@@ -65,9 +77,17 @@ export interface LocationInfo {
   disciplineGroup: DisciplineGroup;
   description: string;
   isOutdoor?: boolean;
-  /** If this room is a secondary wing inside a parent building (e.g. uni-history inside uni-philosophy's Humanities Hall). */
+  /** True for building common-area / middle-hallway lobbies with Left, End, and Right room doors. */
+  isHallway?: boolean;
+  /** The 3 wing rooms off a building's middle hallway (left wall, end of hall, right wall). */
+  hallwayDoors?: {
+    left: SceneId;
+    end: SceneId;
+    right: SceneId;
+  };
+  /** If this room is one of the 3 rooms inside a parent hall (e.g. uni-philosophy inside uni-humanities-hall). */
   parentBuildingId?: SceneId;
-  /** Connected interior wing rooms accessible via interior hallway doors from this room. */
+  /** Connected interior wing rooms (for hallways, lists [left, end, right]). */
   connectedRooms?: SceneId[];
   color: string;
   icon: string;
@@ -228,6 +248,8 @@ export interface CasualStudentData {
   name: string;
   majorOrYear: string;
   campus: CampusId;
+  /** Optional indoor hallway SceneId if this student hangs out inside a building common area rather than outdoors. */
+  sceneId?: SceneId;
   position: [number, number, number];
   rotationY: number;
   outfitColor: string;

@@ -3,8 +3,10 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { Canvas, events as createPointerEvents, useFrame, useThree } from '@react-three/fiber';
 import type { RootState } from '@react-three/fiber';
 import * as THREE from 'three';
+import { LOCATIONS } from '../data/campuses';
 import { hudBus } from '../ui/hudBus';
 import { useGameStore } from '../store/gameStore';
+import { BuildingHallway } from './BuildingHallway';
 import { CommunityCollegeCourtyard } from './CommunityCollegeCourtyard';
 import { InteriorRoom } from './InteriorRoom';
 import { scheduleAssetPreload } from './preload';
@@ -165,6 +167,9 @@ function ActiveScene() {
   }
   if (currentScene === 'cc-courtyard') {
     return <CommunityCollegeCourtyard />;
+  }
+  if (LOCATIONS[currentScene]?.isHallway) {
+    return <BuildingHallway key={currentScene} sceneId={currentScene} />;
   }
   return <InteriorRoom key={currentScene} sceneId={currentScene} />;
 }

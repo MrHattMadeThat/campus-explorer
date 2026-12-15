@@ -54,9 +54,16 @@ function CommunityCollegeBuilding({
   const wallTex = useRepeatingTexture('./textures/cc-wall.jpg', [3.8, 2.4]);
   const wallNormal = useRepeatingTexture('./textures/cc-wall-normal.jpg', [3.8, 2.4], true);
   const loc = LOCATIONS[sceneId];
+  const wingIds = loc.hallwayDoors
+    ? [loc.hallwayDoors.left, loc.hallwayDoors.end, loc.hallwayDoors.right]
+    : loc.connectedRooms ?? [];
+  const allTasks = [
+    loc,
+    ...wingIds.map((id) => LOCATIONS[id]).filter(Boolean),
+  ].flatMap((r) => r.tasks);
 
-  const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
-  const totalCount = loc.tasks.length;
+  const doneCount = allTasks.filter((t) => completedTaskIds.includes(t.id)).length;
+  const totalCount = allTasks.length;
 
   useEffect(() => {
     if (hovered) document.body.style.cursor = 'pointer';
@@ -335,20 +342,20 @@ export function CommunityCollegeCourtyard() {
         action: () => travelTo('cc-student-center'),
       },
       {
-        id: 'door-cc-nursing',
+        id: 'door-cc-health-hall',
         position: [-14, 0, 0],
         radius: 3.2,
-        label: 'Enter Health Sciences (Nursing Lab)',
-        sublabel: 'Meet Prof. Devon Brooks & Vitals Checkup',
-        action: () => travelTo('cc-nursing'),
+        label: 'Enter Health Sciences Building',
+        sublabel: 'Nursing, EMT & Medical Lab',
+        action: () => travelTo('cc-health-hall'),
       },
       {
-        id: 'door-cc-trades',
+        id: 'door-cc-tech-hall',
         position: [14, 0, 0],
         radius: 3.2,
         label: 'Enter Applied Technology Center',
-        sublabel: 'Meet Instructor Carlos Reyes & Circuit Panel',
-        action: () => travelTo('cc-trades'),
+        sublabel: 'Electrical, Cyber & CNC Fab',
+        action: () => travelTo('cc-tech-hall'),
       },
       {
         id: 'shuttle-to-uni',
@@ -370,7 +377,7 @@ export function CommunityCollegeCourtyard() {
             },
           ]
         : []),
-      ...CASUAL_STUDENTS.filter((s) => s.campus === 'community-college').map((s) => ({
+      ...CASUAL_STUDENTS.filter((s) => s.campus === 'community-college' && !s.sceneId).map((s) => ({
         id: `casual-${s.id}`,
         position: s.position,
         radius: 2.6,
@@ -499,24 +506,24 @@ export function CommunityCollegeCourtyard() {
         subtitle="Advising & 2+2 Transfer Center"
       />
       <CommunityCollegeBuilding
-        sceneId="cc-nursing"
+        sceneId="cc-health-hall"
         position={[-19.5, 0, 0]}
         rotationY={Math.PI / 2}
         width={14.5}
         depth={9.5}
         height={6.4}
         accentColor="#e11d48"
-        subtitle="Nursing & Allied Health / EMT"
+        subtitle="Nursing, EMT & Medical Lab"
       />
       <CommunityCollegeBuilding
-        sceneId="cc-trades"
+        sceneId="cc-tech-hall"
         position={[19.5, 0, 0]}
         rotationY={-Math.PI / 2}
         width={14.5}
         depth={9.5}
         height={6.4}
         accentColor="#ea580c"
-        subtitle="Electrical Trades & IT / Cyber"
+        subtitle="Electrical, Cyber & CNC Fab"
       />
 
       {/* Campus Shuttle Bus (Southeast) */}

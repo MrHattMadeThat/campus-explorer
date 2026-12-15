@@ -149,25 +149,26 @@ export function Hud() {
   const isOnTourCampus = location.campus === tourCampus;
   const guideName = tourCampus === 'university' ? 'Sam' : 'Alex';
 
-  // Outdoors, the tracker lists this campus's buildings; indoors, the room's tasks.
+  // Outdoors, the tracker lists this campus's buildings; in hallways, the 3 wing rooms; in rooms, the room's tasks.
   const campusBuildings = (() => {
     if (tourActive && isOnTourCampus && location.isOutdoor) {
       return activeTourStops.map((id) => LOCATIONS[id]).filter(Boolean);
     }
-    return LOCATION_LIST.filter(
-      (l) =>
-        l.campus === location.campus &&
-        !l.isOutdoor &&
-        !l.parentBuildingId &&
-        l.tasks.length > 0
-    );
+    return LOCATION_LIST.filter((l) => {
+      if (l.campus !== location.campus || l.isOutdoor || l.parentBuildingId) return false;
+      if (l.hallwayDoors) return true;
+      return l.tasks.length > 0;
+    });
   })();
 
   const questRows = location.isOutdoor
     ? campusBuildings.map((b) => {
+        const wingIds = b.hallwayDoors
+          ? [b.hallwayDoors.left, b.hallwayDoors.end, b.hallwayDoors.right]
+          : b.connectedRooms ?? [];
         const rooms = [
           b,
-          ...(b.connectedRooms ?? []).map((id) => LOCATIONS[id]).filter(Boolean),
+          ...wingIds.map((id) => LOCATIONS[id]).filter(Boolean),
         ];
         const allLocTasks = rooms.flatMap((r) => r.tasks);
         const hasTasks = allLocTasks.length > 0;
@@ -188,27 +189,74 @@ export function Hud() {
           detail: hasTasks ? `${doneCount}/${allLocTasks.length}` : '',
         };
       })
-    : location.tasks.map((t) => ({
-        id: t.id,
-        label: t.label,
-        done: completedTaskIds.includes(t.id),
-        highlight: false,
-        detail: '',
-      }));
+    : location.isHallway && location.hallwayDoors
+      ? [
+          location.hallwayDoors.left,
+          location.hallwayDoors.end,
+          location.hallwayDoors.right,
+        ]
+          .map((id) => LOCATIONS[id])
+          .filter(Boolean)
+          .map((room) => {
+            const hasTasks = room.tasks.length > 0;
+            const doneCount = room.tasks.filter((t) =>
+              completedTaskIds.includes(t.id)
+            ).length;
+            const done = hasTasks
+              ? doneCount === room.tasks.length
+              : visitedScenes.includes(room.id);
+            return {
+              id: room.id,
+              label: room.shortName,
+              done,
+              highlight: false,
+              detail: hasTasks ? `${doneCount}/${room.tasks.length}` : '',
+            };
+          })
+      : location.tasks.map((t) => ({
+          id: t.id,
+          label: t.label,
+          done: completedTaskIds.includes(t.id),
+          highlight: false,
+          detail: '',
+        }));
 
   const areaColor = isUniversity ? 'var(--uni)' : 'var(--cc)';
 
   // Indoor subtitle for Guided Tour banner
   const currentRootScene = location.parentBuildingId ?? currentScene;
+  const currentRootLoc = LOCATIONS[currentRootScene];
+  const buildingWingIds = currentRootLoc?.hallwayDoors
+    ? [
+        currentRootLoc.hallwayDoors.left,
+        currentRootLoc.hallwayDoors.end,
+        currentRootLoc.hallwayDoors.right,
+      ]
+    : currentRootLoc?.connectedRooms ?? [];
+  const buildingTasks = currentRootLoc
+    ? [
+        currentRootLoc,
+        ...buildingWingIds.map((id) => LOCATIONS[id]).filter(Boolean),
+      ].flatMap((r) => r.tasks)
+    : location.tasks;
   const indoorRoomAllDone =
     !location.isOutdoor &&
-    (location.tasks.length === 0 ||
-      location.tasks.every((t) => completedTaskIds.includes(t.id)));
+    (location.isHallway
+      ? buildingTasks.length === 0 ||
+        buildingTasks.every((t) => completedTaskIds.includes(t.id))
+      : location.tasks.length === 0 ||
+        location.tasks.every((t) => completedTaskIds.includes(t.id)));
   const indoorTourNote =
     currentRootScene === currentTourStopId
       ? indoorRoomAllDone
-        ? 'Room checklist done — step outside to continue'
-        : 'Finish the room checklist, then step outside'
+        ? location.parentBuildingId
+          ? 'Room checklist done — head back to the hallway'
+          : 'Building checklist done — step outside to continue'
+        : location.isHallway
+          ? 'Explore the 3 rooms down the hall'
+          : location.parentBuildingId
+            ? 'Finish the room checklist, then return to the hallway'
+            : 'Finish the room checklist, then step outside'
       : 'Step outside to rejoin the tour';
 
   return (
@@ -246,10 +294,12 @@ export function Hud() {
           <div className="hud-tracker mt-2">
             <div className="g-outline mb-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brass-hi)]">
               {location.isOutdoor
-                ? tourActive && currentScene === 'uni-quad'
+                ? tourActive && isOnTourCampus
                   ? 'Guided tour stops'
                   : 'Places to explore'
-                : 'In this room'}
+                : location.isHallway
+                  ? 'Rooms down the hall'
+                  : 'In this room'}
             </div>
             <div className="flex flex-col gap-1.5">
               {questRows.map((row) => (
@@ -349,10 +399,18 @@ export function Hud() {
         {!location.isOutdoor && (
           <button
             type="button"
-            onClick={() => travelTo(isUniversity ? 'uni-quad' : 'cc-courtyard')}
+            onClick={() =>
+              travelTo(
+                location.parentBuildingId
+                  ? location.parentBuildingId
+                  : isUniversity
+                    ? 'uni-quad'
+                    : 'cc-courtyard'
+              )
+            }
             className="g-btn g-icon-btn"
-            title="Step outside"
-            aria-label="Step outside"
+            title={location.parentBuildingId ? 'Back to hallway' : 'Step outside'}
+            aria-label={location.parentBuildingId ? 'Back to hallway' : 'Step outside'}
           >
             <DoorOpen />
           </button>

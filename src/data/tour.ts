@@ -28,16 +28,16 @@ export const TOUR_STOPS: TourStopInfo[] = [
       [-9.2, 43.2],
     ],
     arrivalPitch:
-      "Stop 1: Welcome to the Maplewood Student Center! Inside you'll meet Maya Chen (for how universities work), Rosa Delgado (for scholarships & financial aid), and our interactive Orientation Poster. Head on in!",
+      "Stop 1: Welcome to the Maplewood Student Center! Inside you'll step into a hallway with 3 rooms — Orientation (with Maya Chen), Scholarships & Aid (with Rosa Delgado), and the Clubs & Study Abroad Lounge. Head on in!",
     insideHint:
-      'Talk to Maya Chen & Rosa Delgado, and check out the "How a University Works" Poster!',
+      'Walk down the Student Center hallway to explore all 3 rooms: Orientation, Scholarships & Aid, and Clubs!',
     postExitIncompletePitch:
-      "Nice peek inside! Whenever you're ready, you can finish chatting with Maya & Rosa and inspect the poster — or click 'Next Stop' to keep the tour moving!",
+      "Nice peek inside! Whenever you're ready, you can finish exploring the 3 rooms in the Student Center — or click 'Next Stop' to keep the tour moving!",
   },
   {
-    sceneId: 'uni-philosophy',
+    sceneId: 'uni-humanities-hall',
     stopNumber: 2,
-    title: 'Humanities Hall (Philosophy)',
+    title: 'Humanities Hall',
     guidePos: [-14.2, 0, -3.5],
     waypointsFromPrev: [
       [-6, 44.5],
@@ -47,11 +47,11 @@ export const TOUR_STOPS: TourStopInfo[] = [
       [-14.2, -3.5],
     ],
     arrivalPitch:
-      "Stop 2: Humanities Hall! Inside the Philosophy Seminar Room you'll meet Dr. Elena Vance — a PhD researcher in logic and ethics — and try the Silly Syllogisms puzzle!",
+      "Stop 2: Humanities Hall! Inside there's a hallway with 3 rooms — Philosophy (with Dr. Elena Vance & Silly Syllogisms), History & Media Arts, and Literature & Creative Writing. Step in and explore!",
     insideHint:
-      'Talk to Dr. Elena Vance, explore the Philosophy & Humanities Poster, and try Silly Syllogisms!',
+      'Explore the 3 rooms off the Humanities Hallway: Philosophy, History & Media Arts, and Literature!',
     postExitIncompletePitch:
-      "You've still got a task or two left in Humanities Hall if you want to pop back in — or we can head straight to the Rotunda Library!",
+      "You've still got a room or task left in Humanities Hall if you want to pop back in — or we can head straight to the Rotunda Library!",
   },
   {
     sceneId: 'uni-library',
@@ -72,9 +72,9 @@ export const TOUR_STOPS: TourStopInfo[] = [
       "Hope you liked the Rotunda Library! Ready to head across the Quad to Science Hall?",
   },
   {
-    sceneId: 'uni-biology',
+    sceneId: 'uni-science-hall',
     stopNumber: 4,
-    title: 'Science Hall (Biology Lab)',
+    title: 'Science Hall',
     guidePos: [14.2, 0, -3.5],
     waypointsFromPrev: [
       [0, -14],
@@ -83,14 +83,14 @@ export const TOUR_STOPS: TourStopInfo[] = [
       [14.2, -3.5],
     ],
     arrivalPitch:
-      "Stop 4: Science Hall! Inside the Cellular Biology Lab you'll meet Dr. Marcus Okafor, explore Life Sciences careers, and focus a real virtual microscope on living cells!",
+      "Stop 4: Science Hall! Step inside the hallway to find 3 lab rooms — Cellular Biology (with Dr. Marcus Okafor & the virtual microscope), Chemistry, and Physics & Astronomy!",
     insideHint:
-      'Talk to Dr. Marcus Okafor, inspect the Biology Poster, and complete the Microscope Focus Lab!',
+      'Walk down the Science Hallway to visit all 3 labs: Biology, Chemistry, and Physics!',
     postExitIncompletePitch:
-      "Still have a microscope slide or question waiting in Science Hall? Feel free to hop back in, or let's roll on to Engineering Hall!",
+      "Still have a lab or microscope slide waiting in Science Hall? Feel free to hop back in, or let's roll on to Engineering Hall!",
   },
   {
-    sceneId: 'uni-engineering',
+    sceneId: 'uni-engineering-hall',
     stopNumber: 5,
     title: 'Engineering Hall',
     guidePos: [12.5, 0, 10.2],
@@ -100,11 +100,11 @@ export const TOUR_STOPS: TourStopInfo[] = [
       [12.5, 10.2],
     ],
     arrivalPitch:
-      "Stop 5: Engineering Hall! Step inside to meet Dr. Priya Nair, explore Engineering fields, and stress-test bridge designs against a 20-ton truck!",
+      "Stop 5: Engineering Hall! Inside there's a hallway with 3 rooms — Structural Engineering (with Dr. Priya Nair & the Bridge Load Test), Computer Science, and Mechanical & Aerospace!",
     insideHint:
-      'Talk to Dr. Priya Nair, explore the Engineering Poster, and pass the Bridge Load Test!',
+      'Explore all 3 rooms off the Engineering Hallway: Structural, Computer Science, and Mechanical & Aerospace!',
     postExitIncompletePitch:
-      "Want to finish testing bridges with Dr. Nair, or head over to our final stop — the Athletics & Rec Center?",
+      "Want to finish exploring the 3 engineering rooms, or head over to our final stop — the Athletics & Rec Center?",
   },
   {
     sceneId: 'uni-rec-center',

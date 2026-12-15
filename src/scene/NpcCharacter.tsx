@@ -68,6 +68,10 @@ export function NpcCharacter({
       <CastCharacter
         model={npc.castModel ?? 'ped_adult_a'}
         outfitTint={npc.outfitColor}
+        skinColor={npc.skinColor}
+        hairColor={npc.hairColor}
+        pantsColor={npc.pantsColor}
+        accentColor={npc.accentColor}
       />
 
       {/* Forgiving invisible click hitbox */}

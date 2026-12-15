@@ -32,31 +32,183 @@ function useTypewriter(text: string, cps = 80) {
 }
 
 function Portrait({ npc }: { npc: (typeof NPCS)[string] }) {
+  const hasLongerHair =
+    npc.castModel === 'ped_elder_a' ||
+    npc.castModel === 'ped_adult_c' ||
+    npc.castModel === 'char_pilot';
+  const bgId = `bg-${npc.id}`;
+  const shadeId = `shade-${npc.id}`;
+  const shadowId = `shadow-${npc.id}`;
+
   return (
     <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
       <defs>
-        <radialGradient id={`bg-${npc.id}`} cx="50%" cy="35%" r="75%">
-          <stop offset="0%" stopColor="#fff4d6" />
-          <stop offset="100%" stopColor={npc.accentColor} />
+        <radialGradient id={bgId} cx="50%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#fde9c2" />
+          <stop offset="55%" stopColor={npc.accentColor} />
+          <stop offset="100%" stopColor={npc.outfitColor} stopOpacity="0.88" />
         </radialGradient>
+        <linearGradient id={shadeId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#2a1608" stopOpacity="0.24" />
+        </linearGradient>
+        <filter id={shadowId} x="-15%" y="-10%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="2" stdDeviation="1.6" floodColor="#1c1108" floodOpacity="0.32" />
+        </filter>
       </defs>
-      <rect width="64" height="64" fill={`url(#bg-${npc.id})`} />
-      <path d="M8 64 C8 46, 56 46, 56 64 Z" fill={npc.outfitColor} stroke="#120c08" strokeWidth="1.5" />
-      <rect x="28" y="38" width="8" height="8" fill={npc.skinColor} />
-      <circle cx="32" cy="28" r="13" fill={npc.skinColor} stroke="#120c08" strokeWidth="1.2" />
-      <path d="M18.5 27 C18 13, 46 13, 45.5 27 C42 20, 23 20, 18.5 27 Z" fill={npc.hairColor} stroke="#120c08" strokeWidth="1" />
-      <circle cx="27.5" cy="28" r="1.8" fill="#120c08" />
-      <circle cx="36.5" cy="28" r="1.8" fill="#120c08" />
-      <circle cx="24.5" cy="32" r="2" fill="#f28b82" opacity="0.35" />
-      <circle cx="39.5" cy="32" r="2" fill="#f28b82" opacity="0.35" />
-      {npc.hasGlasses && (
-        <g stroke="#120c08" strokeWidth="1.3" fill="rgba(255,255,255,.25)">
-          <rect x="23" y="25" width="8" height="6" rx="2" />
-          <rect x="33" y="25" width="8" height="6" rx="2" />
-          <line x1="31" y1="28" x2="33" y2="28" />
-        </g>
-      )}
-      <path d="M28 34 Q32 37.5 36 34" stroke="#120c08" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+
+      {/* Warm layered studio backdrop */}
+      <rect width="64" height="64" fill="#3a281c" />
+      <rect width="64" height="64" fill={`url(#${bgId})`} />
+      <circle cx="32" cy="27" r="21" fill="#fff7e6" opacity="0.28" />
+      <rect width="64" height="64" fill={`url(#${shadeId})`} />
+
+      <g filter={`url(#${shadowId})`}>
+        {/* Back hair silhouette for fullness */}
+        {hasLongerHair ? (
+          <path
+            d="M16.5 29 C16 14, 48 14, 47.5 29 C48.2 38, 45.5 44, 42.5 46 L21.5 46 C18.5 44, 15.8 38, 16.5 29 Z"
+            fill={npc.hairColor}
+            stroke="#1a110b"
+            strokeWidth="1.2"
+          />
+        ) : (
+          <path
+            d="M17.5 28 C17 13.5, 47 13.5, 46.5 28 C46.5 32.5, 44.8 35.5, 43 37 L21 37 C19.2 35.5, 17.5 32.5, 17.5 28 Z"
+            fill={npc.hairColor}
+            stroke="#1a110b"
+            strokeWidth="1.2"
+          />
+        )}
+
+        {/* Shoulders & outfit */}
+        <path
+          d="M7 64 C7.5 47.5, 18.5 43.5, 32 43.5 C45.5 43.5, 56.5 47.5, 57 64 Z"
+          fill={npc.outfitColor}
+          stroke="#1a110b"
+          strokeWidth="1.5"
+        />
+        {/* Inner shirt neckline */}
+        <path d="M25.5 44 L32 54.5 L38.5 44 Z" fill="#f7f1e6" stroke="#1a110b" strokeWidth="1" />
+        {/* Jacket / cardigan lapels */}
+        <path
+          d="M25 44 L21 49.5 L26.5 52.5 L32 55.5 L26.5 44 Z"
+          fill="#1a110b"
+          opacity="0.16"
+        />
+        <path
+          d="M39 44 L43 49.5 L37.5 52.5 L32 55.5 L37.5 44 Z"
+          fill="#1a110b"
+          opacity="0.16"
+        />
+        <path
+          d="M25 44.2 L22 49.2 L27 51.8 L32 55.5 L37 51.8 L42 49.2 L39 44.2"
+          fill="none"
+          stroke="#1a110b"
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        {/* Subtle center button detail */}
+        <circle cx="32" cy="59.2" r="1.1" fill="#1a110b" opacity="0.45" />
+
+        {/* Neck & warm chin cast shadow */}
+        <path
+          d="M27.6 38.5 L27.6 45.2 Q32 47.8 36.4 45.2 L36.4 38.5 Z"
+          fill={npc.skinColor}
+          stroke="#1a110b"
+          strokeWidth="1.1"
+        />
+        <path d="M27.8 39.2 Q32 43.2 36.2 39.2 L36.2 41.8 Q32 44.5 27.8 41.8 Z" fill="#6b3416" opacity="0.24" />
+
+        {/* Soft ears */}
+        <ellipse cx="19.3" cy="29.5" rx="2.4" ry="3.2" fill={npc.skinColor} stroke="#1a110b" strokeWidth="1.1" />
+        <ellipse cx="44.7" cy="29.5" rx="2.4" ry="3.2" fill={npc.skinColor} stroke="#1a110b" strokeWidth="1.1" />
+        <path d="M19 28.4 Q20.1 29.5 19.2 30.8" stroke="#6b3416" strokeWidth="0.9" opacity="0.35" fill="none" />
+        <path d="M45 28.4 Q43.9 29.5 44.8 30.8" stroke="#6b3416" strokeWidth="0.9" opacity="0.35" fill="none" />
+
+        {/* Head with subtle lower-chin warmth */}
+        <ellipse cx="32" cy="28.2" rx="12.6" ry="13.2" fill={npc.skinColor} stroke="#1a110b" strokeWidth="1.25" />
+        <path
+          d="M21 33.8 Q32 42.8 43 33.8 Q39.5 40.6 32 41.1 Q24.5 40.6 21 33.8 Z"
+          fill="#7c3a1a"
+          opacity="0.14"
+        />
+
+        {/* Soft rosy cheek blush */}
+        <ellipse cx="24.2" cy="32.2" rx="2.5" ry="1.5" fill="#e56b60" opacity="0.32" />
+        <ellipse cx="39.8" cy="32.2" rx="2.5" ry="1.5" fill="#e56b60" opacity="0.32" />
+
+        {/* Expressive eyebrows */}
+        <path
+          d="M24.6 24.7 Q27.4 23.4 29.9 24.4"
+          stroke={npc.hairColor}
+          strokeWidth="1.45"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path
+          d="M34.1 24.4 Q36.6 23.4 39.4 24.7"
+          stroke={npc.hairColor}
+          strokeWidth="1.45"
+          fill="none"
+          strokeLinecap="round"
+        />
+
+        {/* Eyes with crisp white catchlights */}
+        <ellipse cx="27.3" cy="28.2" rx="1.85" ry="2.05" fill="#1a120d" />
+        <ellipse cx="36.7" cy="28.2" rx="1.85" ry="2.05" fill="#1a120d" />
+        <circle cx="28" cy="27.4" r="0.72" fill="#ffffff" />
+        <circle cx="37.4" cy="27.4" r="0.72" fill="#ffffff" />
+        <circle cx="26.7" cy="29" r="0.35" fill="#ffffff" opacity="0.6" />
+        <circle cx="36.1" cy="29" r="0.35" fill="#ffffff" opacity="0.6" />
+
+        {/* Gentle nose & friendly smile */}
+        <path d="M31.4 30.8 Q32.2 31.8 32.9 30.8" stroke="#6b3416" strokeWidth="1" opacity="0.45" fill="none" strokeLinecap="round" />
+        <path d="M27.8 34.4 Q32 38.2 36.2 34.4" stroke="#1a110b" strokeWidth="1.55" fill="none" strokeLinecap="round" />
+        <path d="M30.5 37.3 Q32 37.9 33.5 37.3" stroke="#6b3416" strokeWidth="0.75" opacity="0.35" fill="none" strokeLinecap="round" />
+
+        {/* Layered front hair bangs & temple strands */}
+        <path
+          d="M18.6 27.6 C18.2 13.8, 45.8 13.8, 45.4 27.6 C44.2 23.2, 41.2 21.4, 38.4 20.5 C34.8 22.4, 27.5 22.8, 23.6 20.8 C21.2 22.4, 19.8 24.8, 18.6 27.6 Z"
+          fill={npc.hairColor}
+          stroke="#1a110b"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        {/* Side framing hair wisps */}
+        <path
+          d="M19 25.2 Q19.5 29 21 31.2 Q20.4 27.5 20.8 24.5 Z"
+          fill={npc.hairColor}
+        />
+        <path
+          d="M45 25.2 Q44.5 29 43 31.2 Q43.6 27.5 43.2 24.5 Z"
+          fill={npc.hairColor}
+        />
+        {/* Subtle hair crown highlight */}
+        <path
+          d="M24.2 18.2 Q31.5 15.2 38.8 17.8"
+          stroke="#ffffff"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.22"
+        />
+
+        {/* Glasses with subtle lens sheen */}
+        {npc.hasGlasses && (
+          <g>
+            <g stroke="#1a110b" strokeWidth="1.35" fill="rgba(255,255,255,0.22)">
+              <rect x="22.6" y="25.2" width="8.3" height="6.2" rx="2.2" />
+              <rect x="33.1" y="25.2" width="8.3" height="6.2" rx="2.2" />
+              <line x1="30.9" y1="28" x2="33.1" y2="28" />
+              <line x1="19.6" y1="27.6" x2="22.6" y2="27.6" />
+              <line x1="41.4" y1="27.6" x2="44.4" y2="27.6" />
+            </g>
+            <line x1="24.4" y1="26.6" x2="26.2" y2="29.6" stroke="#ffffff" strokeWidth="0.9" opacity="0.45" strokeLinecap="round" />
+            <line x1="34.9" y1="26.6" x2="36.7" y2="29.6" stroke="#ffffff" strokeWidth="0.9" opacity="0.45" strokeLinecap="round" />
+          </g>
+        )}
+      </g>
     </svg>
   );
 }

@@ -49,6 +49,10 @@ function CasualStudentActor({
       <CastCharacter
         model={castModel}
         outfitTint={student.outfitColor}
+        skinColor={student.skinColor}
+        hairColor={student.hairColor}
+        pantsColor={student.pantsColor}
+        accentColor={student.accentColor}
         scale={castModel === 'ped_kid_a' ? 1.1 : 1}
         phaseOffset={phaseOffset}
       />
@@ -393,7 +397,7 @@ function CampusNoticeboard() {
 
 export function CampusLife({ campus }: { campus: CampusId }) {
   const students = useMemo(
-    () => CASUAL_STUDENTS.filter((s) => s.campus === campus),
+    () => CASUAL_STUDENTS.filter((s) => s.campus === campus && !s.sceneId),
     [campus]
   );
 

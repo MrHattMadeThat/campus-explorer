@@ -154,6 +154,25 @@ export function PlayerController({
       sy = 0;
       sz = 11.4;
       spawnYaw = 0.85;
+    } else if (loc.isHallway && lastScene && loc.hallwayDoors) {
+      // Returning from one of the 3 wing rooms back into this building's middle hallway:
+      // spawn cleanly right outside that room's doorway facing the hallway!
+      if (lastScene === loc.hallwayDoors.left) {
+        sx = -1.6;
+        sy = 0;
+        sz = -3.4;
+        spawnYaw = -Math.PI / 2; // facing east into hallway
+      } else if (lastScene === loc.hallwayDoors.right) {
+        sx = 1.6;
+        sy = 0;
+        sz = -3.4;
+        spawnYaw = Math.PI / 2; // facing west into hallway
+      } else if (lastScene === loc.hallwayDoors.end) {
+        sx = 0;
+        sy = 0;
+        sz = -6.8;
+        spawnYaw = Math.PI; // facing south down hallway toward common area
+      }
     } else if (loc.isOutdoor && lastScene && lastScene !== currentScene) {
       const rawPrev = LOCATIONS[lastScene];
       const prevLoc = rawPrev?.parentBuildingId

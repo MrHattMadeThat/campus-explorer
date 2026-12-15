@@ -24,9 +24,9 @@ export const CC_TOUR_STOPS: TourStopInfo[] = [
       "Great first look! You can pop back in to chat with Samira Morales and check out the Pathways Poster — or click 'Continue tour' to head over to the Nursing Lab!",
   },
   {
-    sceneId: 'cc-nursing',
+    sceneId: 'cc-health-hall',
     stopNumber: 2,
-    title: 'Health Sciences (Nursing Lab)',
+    title: 'Health Sciences Building',
     guidePos: [-12.0, 0, -2.2],
     waypointsFromPrev: [
       [0, -8],
@@ -34,16 +34,16 @@ export const CC_TOUR_STOPS: TourStopInfo[] = [
       [-12.0, -2.2],
     ],
     arrivalPitch:
-      "Stop 2: Our Health Sciences Building and Clinical Nursing Simulation Lab! Step inside to meet Prof. Devon Brooks, RN, see high-demand healthcare careers, and run a hands-on Nurse Vitals Checkup!",
+      "Stop 2: Our Health Sciences Building! Step inside to find 3 rooms off the middle hallway — the Clinical Nursing Lab (with Prof. Devon Brooks & the Vitals Checkup), Allied Health & EMT, and the Medical Lab!",
     insideHint:
-      'Talk to Prof. Devon Brooks, RN, inspect the Health & Nursing Careers Poster, and complete the Nurse Vitals Checkup!',
+      'Explore all 3 rooms off the Health Sciences hallway: Nursing Lab, EMT & Allied Health, and Medical Lab!',
     postExitIncompletePitch:
-      "Still have a patient checkup or question waiting with Prof. Brooks? Feel free to head back inside, or let's walk across the courtyard to the Applied Technology Center!",
+      "Still have a room or patient checkup waiting in Health Sciences? Feel free to head back inside, or let's walk across the courtyard to the Applied Technology Center!",
   },
   {
-    sceneId: 'cc-trades',
+    sceneId: 'cc-tech-hall',
     stopNumber: 3,
-    title: 'Applied Technology Center (Trades)',
+    title: 'Applied Technology Center',
     guidePos: [12.0, 0, -2.2],
     waypointsFromPrev: [
       [-8, 0],
@@ -52,11 +52,11 @@ export const CC_TOUR_STOPS: TourStopInfo[] = [
       [12.0, -2.2],
     ],
     arrivalPitch:
-      "Stop 3 — our final stop! Welcome to the Applied Technology Center and Trades Workshop. Meet Instructor Carlos Reyes inside to explore skilled trades careers and balance a real 40-amp electrical circuit panel!",
+      "Stop 3 — our final stop! Welcome to the Applied Technology Center. Inside there are 3 rooms off the middle hallway — Electrical Trades (with Instructor Carlos Reyes & the 40-Amp Circuit Panel), IT & Cybersecurity, and CNC Fabrication!",
     insideHint:
-      'Talk to Instructor Carlos Reyes, explore the Skilled Trades & Tech Poster, and solve the 40-Amp Circuit Panel!',
+      'Explore all 3 rooms off the Applied Tech hallway: Electrical Trades, Cybersecurity, and CNC Fabrication!',
     postExitIncompletePitch:
-      "Instructor Reyes and the 40-Amp Circuit Panel are still ready inside if you want to finish up — or you can wrap up the Harborview tour whenever you're ready!",
+      "Still have a workshop room or the 40-Amp Circuit Panel to wrap up inside? Feel free to pop back in, or finish the Harborview tour whenever you're ready!",
   },
 ];
 

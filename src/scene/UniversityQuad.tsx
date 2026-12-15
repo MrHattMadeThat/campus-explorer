@@ -110,9 +110,16 @@ function UniversityBuilding({
   const brickTex = useRepeatingTexture('./textures/brick.jpg', [4.2, 2.4]);
   const brickNormal = useRepeatingTexture('./textures/brick-normal.jpg', [4.2, 2.4], true);
   const loc = LOCATIONS[sceneId];
+  const wingIds = loc.hallwayDoors
+    ? [loc.hallwayDoors.left, loc.hallwayDoors.end, loc.hallwayDoors.right]
+    : loc.connectedRooms ?? [];
+  const allTasks = [
+    loc,
+    ...wingIds.map((id) => LOCATIONS[id]).filter(Boolean),
+  ].flatMap((r) => r.tasks);
 
-  const doneCount = loc.tasks.filter((t) => completedTaskIds.includes(t.id)).length;
-  const totalCount = loc.tasks.length;
+  const doneCount = allTasks.filter((t) => completedTaskIds.includes(t.id)).length;
+  const totalCount = allTasks.length;
 
   useEffect(() => {
     if (hovered) document.body.style.cursor = 'pointer';
@@ -410,7 +417,7 @@ export function UniversityQuad() {
         position: [STUDENT_CENTER.x, 0, STUDENT_CENTER.z + STUDENT_CENTER.d / 2 + 1.8],
         radius: 3.4,
         label: 'Enter Maplewood Student Center',
-        sublabel: 'Meet Maya Chen & Campus Overview',
+        sublabel: 'Orientation, Scholarships & Clubs',
         action: () => travelTo('uni-student-center'),
       },
       {
@@ -422,28 +429,28 @@ export function UniversityQuad() {
         action: () => travelTo('uni-library'),
       },
       {
-        id: 'door-uni-philosophy',
+        id: 'door-uni-humanities-hall',
         position: [-16, 0, -2],
         radius: 3.2,
-        label: 'Enter Humanities Hall (Philosophy)',
-        sublabel: 'Meet Dr. Elena Vance & Logic Challenge',
-        action: () => travelTo('uni-philosophy'),
+        label: 'Enter Humanities Hall',
+        sublabel: 'Philosophy, History & Literature',
+        action: () => travelTo('uni-humanities-hall'),
       },
       {
-        id: 'door-uni-biology',
+        id: 'door-uni-science-hall',
         position: [16, 0, -2],
         radius: 3.2,
-        label: 'Enter Science Hall (Biology Lab)',
-        sublabel: 'Meet Dr. Marcus Okafor & Microscope Lab',
-        action: () => travelTo('uni-biology'),
+        label: 'Enter Science Hall',
+        sublabel: 'Biology, Chemistry & Physics',
+        action: () => travelTo('uni-science-hall'),
       },
       {
-        id: 'door-uni-engineering',
+        id: 'door-uni-engineering-hall',
         position: [14, 0, 12],
         radius: 3.2,
         label: 'Enter Engineering Hall',
-        sublabel: 'Meet Dr. Priya Nair & Bridge Simulator',
-        action: () => travelTo('uni-engineering'),
+        sublabel: 'Structural, CS & Aerospace',
+        action: () => travelTo('uni-engineering-hall'),
       },
       {
         id: 'door-uni-rec-center',
@@ -481,7 +488,7 @@ export function UniversityQuad() {
             },
           ]
         : []),
-      ...CASUAL_STUDENTS.filter((s) => s.campus === 'university').map((s) => ({
+      ...CASUAL_STUDENTS.filter((s) => s.campus === 'university' && !s.sceneId).map((s) => ({
         id: `casual-${s.id}`,
         position: s.position,
         radius: 2.6,
@@ -596,34 +603,34 @@ export function UniversityQuad() {
         hasPatio
       />
       <UniversityBuilding
-        sceneId="uni-philosophy"
+        sceneId="uni-humanities-hall"
         position={[-22.8, 0, -2]}
         rotationY={Math.PI / 2}
         width={14}
         depth={10}
         height={7.2}
         accentColor="#7c3aed"
-        subtitle="Philosophy, History & Media Arts"
+        subtitle="Philosophy, History & Literature"
       />
       <UniversityBuilding
-        sceneId="uni-biology"
+        sceneId="uni-science-hall"
         position={[22.8, 0, -2]}
         rotationY={-Math.PI / 2}
         width={14}
         depth={10}
         height={7.2}
         accentColor="#059669"
-        subtitle="Biology, Chemistry & Earth Science"
+        subtitle="Biology, Chemistry & Physics"
       />
       <UniversityBuilding
-        sceneId="uni-engineering"
+        sceneId="uni-engineering-hall"
         position={[21.0, 0, 12.2]}
         rotationY={-Math.PI / 2}
         width={13.2}
         depth={9.5}
         height={7.0}
         accentColor="#2563eb"
-        subtitle="Engineering, CS & Robotics"
+        subtitle="Structural, CS & Aerospace"
       />
       <UniversityBuilding
         sceneId="uni-rec-center"

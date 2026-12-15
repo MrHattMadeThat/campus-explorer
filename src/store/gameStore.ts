@@ -13,17 +13,17 @@ import { NPCS } from '../data/npcs';
 
 export const UNI_TOUR_STOP_IDS: SceneId[] = [
   'uni-student-center',
-  'uni-philosophy',
+  'uni-humanities-hall',
   'uni-library',
-  'uni-biology',
-  'uni-engineering',
+  'uni-science-hall',
+  'uni-engineering-hall',
   'uni-rec-center',
 ];
 
 export const CC_TOUR_STOP_IDS: SceneId[] = [
   'cc-student-center',
-  'cc-nursing',
-  'cc-trades',
+  'cc-health-hall',
+  'cc-tech-hall',
 ];
 
 export function getTourStopsForCampus(campus: CampusId): SceneId[] {
@@ -111,9 +111,12 @@ function getBuildingRootId(sceneId: SceneId): SceneId {
 function areBuildingTasksComplete(rootId: SceneId, completedTaskIds: string[]): boolean {
   const rootLoc = LOCATIONS[rootId];
   if (!rootLoc) return true;
+  const wingIds = rootLoc.hallwayDoors
+    ? [rootLoc.hallwayDoors.left, rootLoc.hallwayDoors.end, rootLoc.hallwayDoors.right]
+    : rootLoc.connectedRooms ?? [];
   const allLocs = [
     rootLoc,
-    ...(rootLoc.connectedRooms ?? []).map((id) => LOCATIONS[id]).filter(Boolean),
+    ...wingIds.map((id) => LOCATIONS[id]).filter(Boolean),
   ];
   const tasks = allLocs.flatMap((l) => l.tasks);
   if (tasks.length === 0) return true;
