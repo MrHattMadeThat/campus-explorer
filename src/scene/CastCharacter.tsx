@@ -16,6 +16,14 @@ export const CAST_MODELS = [
 
 export type CastModelId = (typeof CAST_MODELS)[number];
 
+export type CastAccessory =
+  | 'chef-hat'
+  | 'hard-hat'
+  | 'stethoscope'
+  | 'captain-cap'
+  | 'headset'
+  | 'glasses';
+
 export interface CastCharacterProps {
   model?: string; // e.g. 'ped_adult_a', 'ped_adult_b', 'ped_adult_c', 'ped_elder_a', 'ped_elder_b', 'ped_kid_a', 'char_pilot'
   outfitTint?: string;
@@ -23,6 +31,7 @@ export interface CastCharacterProps {
   hairColor?: string;
   pantsColor?: string;
   accentColor?: string;
+  accessory?: CastAccessory;
   scale?: number;
   walking?: boolean;
   phaseOffset?: number;
@@ -74,12 +83,14 @@ const PED_SKIRT_PARTS = new Set(['skirt']);
 const PED_PANTS_PARTS = new Set(['leg_l', 'leg_r', 'shin_l', 'shin_r']);
 const PED_SKIN_PARTS = new Set(['head', 'hand_l', 'hand_r']);
 const PED_HAIR_PARTS = new Set(['hair']);
+const PED_SHOE_PARTS = new Set(['foot_l', 'foot_r']);
 
 interface PedPalette {
   skin: string;
   hair: string;
   pants: string;
   outfit: string;
+  shoes: string;
 }
 
 /**
@@ -89,12 +100,12 @@ interface PedPalette {
  * callers only supply `model` and `outfitTint`.
  */
 const PED_DEFAULT_PALETTES: Record<string, PedPalette> = {
-  ped_adult_a: { skin: '#d49b72', hair: '#241c18', pants: '#2c3748', outfit: '#2563eb' },
-  ped_adult_b: { skin: '#c48a62', hair: '#1e1917', pants: '#263859', outfit: '#0f766e' },
-  ped_adult_c: { skin: '#d8a17a', hair: '#3b2316', pants: '#334155', outfit: '#0e7490' },
-  ped_elder_a: { skin: '#e4b594', hair: '#6e5648', pants: '#334155', outfit: '#6d28d9' },
-  ped_elder_b: { skin: '#cf956c', hair: '#3a3330', pants: '#2c3748', outfit: '#b45309' },
-  ped_kid_a: { skin: '#e0af8c', hair: '#4a2e1b', pants: '#334155', outfit: '#d97706' },
+  ped_adult_a: { skin: '#d49b72', hair: '#241c18', pants: '#2c3748', outfit: '#2563eb', shoes: '#1f2937' },
+  ped_adult_b: { skin: '#c48a62', hair: '#1e1917', pants: '#263859', outfit: '#0f766e', shoes: '#451a03' },
+  ped_adult_c: { skin: '#d8a17a', hair: '#3b2316', pants: '#334155', outfit: '#0e7490', shoes: '#1f2937' },
+  ped_elder_a: { skin: '#e4b594', hair: '#6e5648', pants: '#334155', outfit: '#6d28d9', shoes: '#451a03' },
+  ped_elder_b: { skin: '#cf956c', hair: '#3a3330', pants: '#2c3748', outfit: '#b45309', shoes: '#451a03' },
+  ped_kid_a: { skin: '#e0af8c', hair: '#4a2e1b', pants: '#334155', outfit: '#d97706', shoes: '#1f2937' },
 };
 
 const FALLBACK_PED_PALETTE: PedPalette = {
@@ -102,6 +113,7 @@ const FALLBACK_PED_PALETTE: PedPalette = {
   hair: '#2c211b',
   pants: '#2c3748',
   outfit: '#2563eb',
+  shoes: '#1f2937',
 };
 
 /** Gently warms overly pale skin tones so bright indoor lights never blow them out. */
@@ -127,6 +139,304 @@ function isPilotNodeVisible(nodeName: string, preset: PilotPreset): boolean {
   return true;
 }
 
+/** Stylized 3D role accessories anchored to the character's measured head height. */
+function RoleAccessory({ accessory, headY }: { accessory: CastAccessory; headY: number }) {
+  switch (accessory) {
+    case 'chef-hat':
+      return (
+        <group>
+          {/* Pleated white chef's toque on top of the head */}
+          <group position={[0, headY - 0.04, 0]}>
+            <mesh position={[0, 0.03, 0]} castShadow>
+              <cylinderGeometry args={[0.132, 0.138, 0.085, 16]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.62} />
+            </mesh>
+            <mesh position={[0, 0.125, 0]} castShadow>
+              <cylinderGeometry args={[0.162, 0.136, 0.12, 16]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.58} />
+            </mesh>
+            {/* Pleated crown puffs */}
+            <mesh position={[0, 0.21, 0]} castShadow>
+              <sphereGeometry args={[0.115, 14, 12]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.55} />
+            </mesh>
+            <mesh position={[0.085, 0.19, 0.04]} castShadow>
+              <sphereGeometry args={[0.085, 12, 10]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.58} />
+            </mesh>
+            <mesh position={[-0.085, 0.19, 0.04]} castShadow>
+              <sphereGeometry args={[0.085, 12, 10]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.58} />
+            </mesh>
+            <mesh position={[0.07, 0.19, -0.065]} castShadow>
+              <sphereGeometry args={[0.082, 12, 10]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.58} />
+            </mesh>
+            <mesh position={[-0.07, 0.19, -0.065]} castShadow>
+              <sphereGeometry args={[0.082, 12, 10]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.58} />
+            </mesh>
+            <mesh position={[0, 0.195, 0.082]} castShadow>
+              <sphereGeometry args={[0.082, 12, 10]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.55} />
+            </mesh>
+          </group>
+          {/* Crisp white bib apron panel on the front torso */}
+          <group position={[0, headY - 0.62, 0]}>
+            {/* Chest bib */}
+            <mesh position={[0, 0.12, 0.145]} castShadow>
+              <boxGeometry args={[0.21, 0.24, 0.022]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.68} />
+            </mesh>
+            {/* Lower apron skirt */}
+            <mesh position={[0, -0.14, 0.15]} castShadow>
+              <boxGeometry args={[0.28, 0.3, 0.024]} />
+              <meshStandardMaterial color="#f1f5f9" roughness={0.7} />
+            </mesh>
+            {/* Waist tie band */}
+            <mesh position={[0, 0.0, 0.01]}>
+              <cylinderGeometry args={[0.168, 0.172, 0.032, 18]} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.68} />
+            </mesh>
+          </group>
+        </group>
+      );
+
+    case 'hard-hat':
+      return (
+        <group position={[0, headY - 0.06, 0]}>
+          {/* Bright safety-yellow domed shell */}
+          <mesh castShadow>
+            <sphereGeometry args={[0.162, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+            <meshStandardMaterial color="#facc15" roughness={0.32} metalness={0.08} />
+          </mesh>
+          {/* Top stiffening ridge */}
+          <mesh position={[0, 0.148, 0]} castShadow>
+            <boxGeometry args={[0.044, 0.042, 0.275]} />
+            <meshStandardMaterial color="#eab308" roughness={0.3} metalness={0.1} />
+          </mesh>
+          {/* Wrap-around rim */}
+          <mesh position={[0, -0.008, 0]} castShadow>
+            <cylinderGeometry args={[0.17, 0.174, 0.022, 20]} />
+            <meshStandardMaterial color="#facc15" roughness={0.32} metalness={0.08} />
+          </mesh>
+          {/* Front visor brim (+Z) */}
+          <mesh position={[0, -0.012, 0.105]} scale={[1.02, 1, 0.72]} castShadow>
+            <cylinderGeometry args={[0.145, 0.15, 0.018, 16]} />
+            <meshStandardMaterial color="#eab308" roughness={0.32} metalness={0.08} />
+          </mesh>
+          {/* Crisp dark front emblem */}
+          <mesh position={[0, 0.068, 0.148]}>
+            <boxGeometry args={[0.052, 0.036, 0.012]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.45} />
+          </mesh>
+        </group>
+      );
+
+    case 'captain-cap':
+      return (
+        <group position={[0, headY - 0.05, 0]}>
+          {/* Navy base band */}
+          <mesh position={[0, 0.02, 0]} castShadow>
+            <cylinderGeometry args={[0.142, 0.146, 0.065, 20]} />
+            <meshStandardMaterial color="#1e3a5f" roughness={0.5} />
+          </mesh>
+          {/* Gold braided band */}
+          <mesh position={[0, -0.002, 0]}>
+            <cylinderGeometry args={[0.148, 0.148, 0.016, 20]} />
+            <meshStandardMaterial color="#f59e0b" roughness={0.28} metalness={0.55} />
+          </mesh>
+          {/* Crisp white flared crown */}
+          <mesh position={[0, 0.072, 0]} castShadow>
+            <cylinderGeometry args={[0.174, 0.144, 0.064, 20]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.55} />
+          </mesh>
+          <mesh position={[0, 0.112, 0]} castShadow>
+            <cylinderGeometry args={[0.156, 0.174, 0.024, 20]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.52} />
+          </mesh>
+          {/* Glossy dark visor brim (+Z) */}
+          <mesh position={[0, -0.012, 0.105]} scale={[0.96, 1, 0.72]} castShadow>
+            <cylinderGeometry args={[0.14, 0.146, 0.016, 16]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.22} metalness={0.18} />
+          </mesh>
+          {/* Gold anchor emblem on front */}
+          <mesh position={[0, 0.044, 0.152]}>
+            <octahedronGeometry args={[0.024, 0]} />
+            <meshStandardMaterial color="#fbbf24" roughness={0.25} metalness={0.65} />
+          </mesh>
+        </group>
+      );
+
+    case 'stethoscope':
+      return (
+        <group position={[0, headY - 0.34, 0]}>
+          {/* Dark tubing collar draped around neck & shoulders */}
+          <mesh position={[0, 0.01, 0.005]} rotation={[Math.PI * 0.44, 0, Math.PI * 0.78]} castShadow>
+            <torusGeometry args={[0.125, 0.015, 10, 24, Math.PI * 1.44]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.42} metalness={0.15} />
+          </mesh>
+          {/* Left & right hanging tubing leads */}
+          <mesh position={[0.082, -0.095, 0.128]} rotation={[0.12, 0, -0.08]} castShadow>
+            <cylinderGeometry args={[0.013, 0.013, 0.19, 8]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.42} />
+          </mesh>
+          <mesh position={[-0.082, -0.085, 0.126]} rotation={[0.12, 0, 0.08]} castShadow>
+            <cylinderGeometry args={[0.013, 0.013, 0.17, 8]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.42} />
+          </mesh>
+          {/* Shiny silver chest-piece disc on the front */}
+          <mesh position={[0.075, -0.195, 0.142]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.036, 0.036, 0.016, 16]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.18} />
+          </mesh>
+          <mesh position={[0.075, -0.195, 0.151]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.022, 0.022, 0.006, 14]} />
+            <meshStandardMaterial color="#475569" metalness={0.4} roughness={0.35} />
+          </mesh>
+          {/* Silver ear-piece tip on opposite side */}
+          <mesh position={[-0.075, -0.175, 0.138]}>
+            <sphereGeometry args={[0.018, 10, 10]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.22} />
+          </mesh>
+        </group>
+      );
+
+    case 'headset':
+      return (
+        <group position={[0, headY - 0.15, 0]}>
+          {/* Sleek black over-ear headband */}
+          <mesh position={[0, 0.01, 0]} castShadow>
+            <torusGeometry args={[0.152, 0.015, 10, 24, Math.PI]} />
+            <meshStandardMaterial color="#111827" roughness={0.35} metalness={0.3} />
+          </mesh>
+          {/* Left & right black earcups */}
+          <mesh position={[0.152, -0.008, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.052, 0.048, 0.038, 16]} />
+            <meshStandardMaterial color="#111827" roughness={0.35} metalness={0.28} />
+          </mesh>
+          <mesh position={[-0.152, -0.008, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.052, 0.048, 0.038, 16]} />
+            <meshStandardMaterial color="#111827" roughness={0.35} metalness={0.28} />
+          </mesh>
+          {/* Glowing cyan earcup accents */}
+          <mesh position={[0.172, -0.008, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.03, 0.03, 0.008, 16]} />
+            <meshStandardMaterial
+              color="#38bdf8"
+              emissive="#0ea5e9"
+              emissiveIntensity={0.95}
+              roughness={0.2}
+            />
+          </mesh>
+          <mesh position={[-0.172, -0.008, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.03, 0.03, 0.008, 16]} />
+            <meshStandardMaterial
+              color="#38bdf8"
+              emissive="#0ea5e9"
+              emissiveIntensity={0.95}
+              roughness={0.2}
+            />
+          </mesh>
+          {/* Slim boom mic curving toward front of mouth */}
+          <mesh position={[-0.118, -0.055, 0.082]} rotation={[0.45, 0.45, -0.35]}>
+            <cylinderGeometry args={[0.007, 0.007, 0.16, 8]} />
+            <meshStandardMaterial color="#1f2937" roughness={0.4} metalness={0.3} />
+          </mesh>
+          <mesh position={[-0.06, -0.075, 0.145]}>
+            <sphereGeometry args={[0.013, 8, 8]} />
+            <meshStandardMaterial
+              color="#38bdf8"
+              emissive="#0ea5e9"
+              emissiveIntensity={0.75}
+              roughness={0.25}
+            />
+          </mesh>
+        </group>
+      );
+
+    case 'glasses':
+      return (
+        <group position={[0, headY - 0.16, 0.13]}>
+          {/* Left lens frame + translucent glass */}
+          <group position={[-0.048, 0, 0]}>
+            <mesh position={[0, 0.022, 0]}>
+              <boxGeometry args={[0.076, 0.011, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, -0.022, 0]}>
+              <boxGeometry args={[0.076, 0.011, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[-0.034, 0, 0]}>
+              <boxGeometry args={[0.011, 0.052, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[0.034, 0, 0]}>
+              <boxGeometry args={[0.011, 0.052, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, 0, 0.001]}>
+              <planeGeometry args={[0.06, 0.036]} />
+              <meshStandardMaterial
+                color="#bae6fd"
+                transparent
+                opacity={0.32}
+                roughness={0.12}
+                metalness={0.2}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+          </group>
+          {/* Right lens frame + translucent glass */}
+          <group position={[0.048, 0, 0]}>
+            <mesh position={[0, 0.022, 0]}>
+              <boxGeometry args={[0.076, 0.011, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, -0.022, 0]}>
+              <boxGeometry args={[0.076, 0.011, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[-0.034, 0, 0]}>
+              <boxGeometry args={[0.011, 0.052, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[0.034, 0, 0]}>
+              <boxGeometry args={[0.011, 0.052, 0.014]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, 0, 0.001]}>
+              <planeGeometry args={[0.06, 0.036]} />
+              <meshStandardMaterial
+                color="#bae6fd"
+                transparent
+                opacity={0.32}
+                roughness={0.12}
+                metalness={0.2}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+          </group>
+          {/* Nose bridge */}
+          <mesh position={[0, 0.006, 0.002]}>
+            <boxGeometry args={[0.024, 0.011, 0.012]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+          </mesh>
+          {/* Temple arms */}
+          <mesh position={[-0.088, 0.012, -0.062]}>
+            <boxGeometry args={[0.01, 0.01, 0.125]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+          </mesh>
+          <mesh position={[0.088, 0.012, -0.062]}>
+            <boxGeometry args={[0.01, 0.01, 0.125]} />
+            <meshStandardMaterial color="#1e293b" roughness={0.32} metalness={0.2} />
+          </mesh>
+        </group>
+      );
+  }
+}
+
 export function CastCharacter({
   model = 'ped_adult_a',
   outfitTint,
@@ -134,6 +444,7 @@ export function CastCharacter({
   hairColor,
   pantsColor,
   accentColor,
+  accessory,
   scale = 1,
   walking = false,
   phaseOffset = 0,
@@ -148,7 +459,7 @@ export function CastCharacter({
     return Math.abs(Math.round(phaseOffset * 10)) % PILOT_PRESETS.length;
   }, [phaseOffset]);
 
-  const { clonedScene, clonedMaterials, isSkinned, yOffset } = useMemo(() => {
+  const { clonedScene, clonedMaterials, isSkinned, yOffset, headY } = useMemo(() => {
     let hasSkinned = false;
     gltf.scene.traverse((child) => {
       if ((child as THREE.SkinnedMesh).isSkinnedMesh) {
@@ -170,6 +481,7 @@ export function CastCharacter({
     const pedPantsColor = new THREE.Color(pantsColor ?? pedDefaults.pants);
     const pedSkinColor = resolveHealthySkin(skinColor ?? pedDefaults.skin);
     const pedHairColor = new THREE.Color(hairColor ?? pedDefaults.hair);
+    const pedShoeColor = new THREE.Color(pedDefaults.shoes);
     const pilotSkinColor = skinColor ? resolveHealthySkin(skinColor) : null;
     const pilotHairColor = hairColor ? new THREE.Color(hairColor) : null;
     const pilotPantsColor = pantsColor ? new THREE.Color(pantsColor) : null;
@@ -262,8 +574,11 @@ export function CastCharacter({
                 stdMat.color.copy(pedSkinColor);
               } else if (PED_HAIR_PARTS.has(name)) {
                 stdMat.color.copy(pedHairColor);
+              } else if (PED_SHOE_PARTS.has(name)) {
+                // Grounded dark leather / sneaker tones instead of pale clay
+                stdMat.color.copy(pedShoeColor);
+                stdMat.roughness = 0.72;
               }
-              // foot_l / foot_r already carry baked shoe colors in COLOR_0; keep base neutral
             }
           }
 
@@ -279,21 +594,21 @@ export function CastCharacter({
       }
     });
 
-    // Ground static models cleanly at y = 0 if needed
+    // Measure character bounds for grounding and head-mounted role accessories
+    clone.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(clone);
     let computedYOffset = 0;
-    if (!hasSkinned) {
-      clone.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(clone);
-      if (Number.isFinite(box.min.y) && Math.abs(box.min.y) > 0.005) {
-        computedYOffset = -box.min.y;
-      }
+    if (!hasSkinned && Number.isFinite(box.min.y) && Math.abs(box.min.y) > 0.005) {
+      computedYOffset = -box.min.y;
     }
+    const computedHeadY = Number.isFinite(box.max.y) && box.max.y > 0.5 ? box.max.y : 1.75;
 
     return {
       clonedScene: clone,
       clonedMaterials: createdMaterials,
       isSkinned: hasSkinned,
       yOffset: computedYOffset,
+      headY: computedHeadY,
     };
   }, [gltf.scene, model, outfitTint, skinColor, hairColor, pantsColor, accentColor, presetIndex]);
 
@@ -363,6 +678,7 @@ export function CastCharacter({
   return (
     <group ref={rootRef} scale={[scale, scale, scale]} position={[0, yOffset, 0]}>
       <primitive object={clonedScene} />
+      {accessory && <RoleAccessory accessory={accessory} headY={headY} />}
     </group>
   );
 }

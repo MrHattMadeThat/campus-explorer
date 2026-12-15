@@ -6,7 +6,26 @@ import { WorldSign } from '../ui/WorldSign';
 import type { NpcData } from '../types/game';
 import { LOCATIONS } from '../data/campuses';
 import { useGameStore } from '../store/gameStore';
-import { CastCharacter } from './CastCharacter';
+import { CastCharacter, type CastAccessory } from './CastCharacter';
+
+function getNpcAccessory(npc: NpcData): CastAccessory | undefined {
+  switch (npc.id) {
+    case 'chef-dante':
+      return 'chef-hat';
+    case 'inst-reyes':
+    case 'inst-ray':
+      return 'hard-hat';
+    case 'capt-hannah':
+      return 'captain-cap';
+    case 'prof-brooks':
+    case 'paramedic-luis':
+      return 'stethoscope';
+    case 'inst-tanya':
+      return 'headset';
+    default:
+      return npc.hasGlasses ? 'glasses' : undefined;
+  }
+}
 
 export interface NpcCharacterProps {
   npc: NpcData;
@@ -72,6 +91,7 @@ export function NpcCharacter({
         hairColor={npc.hairColor}
         pantsColor={npc.pantsColor}
         accentColor={npc.accentColor}
+        accessory={getNpcAccessory(npc)}
       />
 
       {/* Forgiving invisible click hitbox */}

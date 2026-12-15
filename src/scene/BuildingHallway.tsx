@@ -479,6 +479,55 @@ function HallwayArtFrame({
   );
 }
 
+/** Sleek dark-steel modern-industrial hanging pendant lamp for CC hallways. */
+function IndustrialPendantLamp({
+  position,
+  accentColor = '#f59e0b',
+}: {
+  position: [number, number, number];
+  accentColor?: string;
+}) {
+  return (
+    <group position={position}>
+      {/* Ceiling canopy */}
+      <mesh position={[0, -0.03, 0]}>
+        <cylinderGeometry args={[0.14, 0.14, 0.06, 12]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.75} roughness={0.3} />
+      </mesh>
+      {/* Steel downrod */}
+      <mesh position={[0, -0.42, 0]}>
+        <cylinderGeometry args={[0.018, 0.018, 0.78, 8]} />
+        <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.28} />
+      </mesh>
+      {/* Accent collar */}
+      <mesh position={[0, -0.78, 0]}>
+        <cylinderGeometry args={[0.06, 0.08, 0.08, 12]} />
+        <meshStandardMaterial color={accentColor} metalness={0.6} roughness={0.35} />
+      </mesh>
+      {/* Matte dark-steel industrial dome shade */}
+      <mesh position={[0, -0.92, 0]} castShadow>
+        <coneGeometry args={[0.3, 0.24, 16, 1, true]} />
+        <meshStandardMaterial
+          color="#1e293b"
+          metalness={0.65}
+          roughness={0.38}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      {/* Warm glowing Edison bulb */}
+      <mesh position={[0, -0.98, 0]}>
+        <sphereGeometry args={[0.085, 12, 12]} />
+        <meshStandardMaterial
+          color="#fef3c7"
+          emissive="#fbbf24"
+          emissiveIntensity={0.95}
+          roughness={0.2}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 /** Hallway casual student hanging out in the common area. */
 function HallwayStudentActor({
   student,
@@ -512,6 +561,10 @@ function HallwayStudentActor({
       <CastCharacter
         model={castModel}
         outfitTint={student.outfitColor}
+        skinColor={student.skinColor}
+        hairColor={student.hairColor}
+        pantsColor={student.pantsColor}
+        accentColor={student.accentColor}
         scale={castModel === 'ped_kid_a' ? 1.1 : 1}
         phaseOffset={phaseOffset}
       />
@@ -713,6 +766,10 @@ export function BuildingHallway({ sceneId }: BuildingHallwayProps) {
   const leftWing = loc.hallwayDoors ? LOCATIONS[loc.hallwayDoors.left] : undefined;
   const endWing = loc.hallwayDoors ? LOCATIONS[loc.hallwayDoors.end] : undefined;
   const rightWing = loc.hallwayDoors ? LOCATIONS[loc.hallwayDoors.right] : undefined;
+  const isCcHallway =
+    sceneId === 'cc-student-center' ||
+    sceneId === 'cc-health-hall' ||
+    sceneId === 'cc-tech-hall';
 
   return (
     <>
@@ -835,6 +892,31 @@ export function BuildingHallway({ sceneId }: BuildingHallwayProps) {
           <meshStandardMaterial color="#ffffff" emissive="#fffbeb" emissiveIntensity={0.85} />
         </mesh>
       ))}
+
+      {/* Modern Coastal-Industrial Dark-Steel Hanging Pendant Lamps in CC Hallways */}
+      {isCcHallway && (
+        <>
+          {[
+            [-2.8, 5.2],
+            [2.8, 5.2],
+            [0, 0.2],
+            [0, -3.4],
+            [0, -6.6],
+          ].map(([px, pz], idx) => (
+            <IndustrialPendantLamp
+              key={`cc-pendant-${idx}`}
+              position={[px, HALL_H, pz]}
+              accentColor={
+                sceneId === 'cc-tech-hall'
+                  ? '#f97316'
+                  : sceneId === 'cc-health-hall'
+                  ? '#e11d48'
+                  : '#0891b2'
+              }
+            />
+          ))}
+        </>
+      )}
 
       {/* ============ WALLS, WAINSCOTING & CROWN MOLDING ============ */}
       {/* 1. South Entry Wall (z = +9.0, x: -7..+7) */}
@@ -1042,7 +1124,368 @@ export function BuildingHallway({ sceneId }: BuildingHallwayProps) {
       <WallSconce position={[-3.08, 2.55, -6.1]} rotationY={Math.PI / 2} />
       <WallSconce position={[3.08, 2.55, -0.7]} rotationY={-Math.PI / 2} />
       <WallSconce position={[3.08, 2.55, -6.1]} rotationY={-Math.PI / 2} />
-      <WallSconce position={[-5.1, 2.55, 1.62]} rotationY={0} />
+      {sceneId !== 'cc-tech-hall' && (
+        <WallSconce position={[-5.1, 2.55, 1.62]} rotationY={0} />
+      )}
+
+      {/* ============ CC HALLWAY-SPECIFIC FOCAL PROPS (South Common Area) ============ */}
+      {sceneId === 'cc-student-center' && (
+        <>
+          {/* Coastal Hydration & Coffee Bar against West Common-Area Wall */}
+          <group position={[-6.4, 0, 2.8]} rotation={[0, Math.PI / 2, 0]}>
+            {/* Teal coastal cabinet base with dark-steel kickplate */}
+            <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.95, 0.9, 0.72]} />
+              <meshStandardMaterial color="#0e7490" roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0.06, 0.02]}>
+              <boxGeometry args={[1.9, 0.12, 0.7]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.4} />
+            </mesh>
+            {/* Warm light-oak butcher-block counter top */}
+            <mesh position={[0, 0.93, 0.02]} castShadow receiveShadow>
+              <boxGeometry args={[2.06, 0.07, 0.82]} />
+              <meshStandardMaterial color="#d6b48c" roughness={0.48} />
+            </mesh>
+            {/* Sleek Espresso & Filtered Water Dispenser */}
+            <group position={[-0.45, 0.97, -0.05]}>
+              <mesh position={[0, 0.28, 0]} castShadow>
+                <boxGeometry args={[0.56, 0.56, 0.44]} />
+                <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.32} />
+              </mesh>
+              <mesh position={[0, 0.42, 0.23]}>
+                <boxGeometry args={[0.48, 0.14, 0.03]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.2} />
+              </mesh>
+              {/* Glowing hydration/brew status strip */}
+              <mesh position={[0.14, 0.44, 0.25]}>
+                <boxGeometry args={[0.14, 0.04, 0.015]} />
+                <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={0.9} />
+              </mesh>
+              {/* Dual chrome spouts & drip tray */}
+              <mesh position={[-0.1, 0.28, 0.24]}>
+                <cylinderGeometry args={[0.02, 0.016, 0.1, 8]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.2} />
+              </mesh>
+              <mesh position={[0.1, 0.28, 0.24]}>
+                <cylinderGeometry args={[0.02, 0.016, 0.1, 8]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.2} />
+              </mesh>
+              <mesh position={[0, 0.02, 0.22]}>
+                <boxGeometry args={[0.46, 0.04, 0.16]} />
+                <meshStandardMaterial color="#94a3b8" metalness={0.75} roughness={0.28} />
+              </mesh>
+            </group>
+            {/* Stacked Coffee Cups & Insulated Tumblers */}
+            {[
+              { x: 0.25, h: 0.26, col: '#f8fafc' },
+              { x: 0.45, h: 0.2, col: '#fef3c7' },
+              { x: 0.65, h: 0.15, col: '#0891b2' },
+            ].map((stack, i) => (
+              <mesh key={i} position={[stack.x, 0.97 + stack.h / 2, 0.06]} castShadow>
+                <cylinderGeometry args={[0.065, 0.052, stack.h, 12]} />
+                <meshStandardMaterial color={stack.col} roughness={0.45} />
+              </mesh>
+            ))}
+            {/* Stirrer & napkin caddy */}
+            <mesh position={[0.72, 1.04, -0.18]} castShadow>
+              <boxGeometry args={[0.24, 0.14, 0.18]} />
+              <meshStandardMaterial color="#334155" roughness={0.5} />
+            </mesh>
+          </group>
+
+          {/* Glowing Campus Digital Info Kiosk on East Side */}
+          <group position={[6.2, 0, 2.8]} rotation={[0, -Math.PI / 2 - 0.18, 0]}>
+            {/* Weighted dark-steel base */}
+            <mesh position={[0, 0.06, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.88, 0.12, 0.66]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.35} />
+            </mesh>
+            {/* Cyan accent base rim */}
+            <mesh position={[0, 0.13, 0]}>
+              <boxGeometry args={[0.82, 0.03, 0.6]} />
+              <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={0.65} />
+            </mesh>
+            {/* Slim pedestal column */}
+            <mesh position={[0, 0.85, -0.06]} castShadow>
+              <boxGeometry args={[0.42, 1.44, 0.24]} />
+              <meshStandardMaterial color="#334155" metalness={0.6} roughness={0.38} />
+            </mesh>
+            {/* Angled touchscreen bezel & luminous campus display */}
+            <group position={[0, 1.56, 0.04]} rotation={[-0.24, 0, 0]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.96, 1.24, 0.09]} />
+                <meshStandardMaterial color="#0f172a" metalness={0.55} roughness={0.3} />
+              </mesh>
+              <mesh position={[0, 0, 0.05]}>
+                <boxGeometry args={[0.84, 1.1, 0.015]} />
+                <meshStandardMaterial
+                  color="#083344"
+                  emissive="#0ea5e9"
+                  emissiveIntensity={0.75}
+                  roughness={0.18}
+                />
+              </mesh>
+              {/* Stylized glowing UI header & info tiles */}
+              <mesh position={[0, 0.4, 0.062]}>
+                <boxGeometry args={[0.72, 0.14, 0.01]} />
+                <meshStandardMaterial color="#67e8f9" emissive="#22d3ee" emissiveIntensity={0.9} />
+              </mesh>
+              {[-0.2, 0.2].map((tx, idx) => (
+                <mesh key={idx} position={[tx, 0.06, 0.062]}>
+                  <boxGeometry args={[0.32, 0.34, 0.01]} />
+                  <meshStandardMaterial
+                    color={idx === 0 ? '#bae6fd' : '#fef08a'}
+                    emissive={idx === 0 ? '#38bdf8' : '#f59e0b'}
+                    emissiveIntensity={0.6}
+                  />
+                </mesh>
+              ))}
+              <mesh position={[0, -0.32, 0.062]}>
+                <boxGeometry args={[0.72, 0.24, 0.01]} />
+                <meshStandardMaterial color="#a7f3d0" emissive="#10b981" emissiveIntensity={0.55} />
+              </mesh>
+            </group>
+          </group>
+        </>
+      )}
+
+      {sceneId === 'cc-health-hall' && (
+        <>
+          {/* Glowing Framed Clinical Anatomy & Vital Signs Wall Display */}
+          <group position={[-6.8, 2.3, 4.5]} rotation={[0, Math.PI / 2, 0]}>
+            {/* Brushed dark-slate aluminum frame */}
+            <mesh castShadow>
+              <boxGeometry args={[2.35, 1.48, 0.09]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.55} roughness={0.35} />
+            </mesh>
+            {/* Clinical rose-crimson top accent strip */}
+            <mesh position={[0, 0.72, 0.03]}>
+              <boxGeometry args={[2.35, 0.06, 0.06]} />
+              <meshStandardMaterial color="#e11d48" emissive="#be123c" emissiveIntensity={0.45} />
+            </mesh>
+            {/* Illuminated dark medical monitor screen */}
+            <mesh position={[0, 0, 0.05]}>
+              <boxGeometry args={[2.15, 1.28, 0.02]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.25} />
+            </mesh>
+            {/* Left panel: stylized glowing cyan anatomy silhouette + heart pulse */}
+            <group position={[-0.6, 0, 0.07]}>
+              <mesh position={[0, 0.36, 0]}>
+                <sphereGeometry args={[0.12, 12, 12]} />
+                <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={0.75} />
+              </mesh>
+              <mesh position={[0, 0.02, 0]}>
+                <boxGeometry args={[0.34, 0.46, 0.015]} />
+                <meshStandardMaterial color="#0284c7" emissive="#38bdf8" emissiveIntensity={0.55} />
+              </mesh>
+              {/* Glowing heart indicator */}
+              <mesh position={[0.05, 0.1, 0.012]}>
+                <sphereGeometry args={[0.06, 10, 10]} />
+                <meshStandardMaterial color="#fb7185" emissive="#e11d48" emissiveIntensity={0.95} />
+              </mesh>
+              {[-0.08, 0.08].map((lx, i) => (
+                <mesh key={i} position={[lx, -0.36, 0]}>
+                  <boxGeometry args={[0.1, 0.32, 0.015]} />
+                  <meshStandardMaterial color="#0284c7" emissive="#38bdf8" emissiveIntensity={0.45} />
+                </mesh>
+              ))}
+            </group>
+            {/* Right panel: glowing green ECG waveform bars + SpO2/BP bars */}
+            <group position={[0.32, 0, 0.07]}>
+              {[-0.45, -0.22, 0.0, 0.22, 0.45].map((bx, i) => (
+                <mesh
+                  key={i}
+                  position={[bx, i % 2 === 0 ? 0.3 : 0.12, 0]}
+                  rotation={[0, 0, i % 2 === 0 ? 0.48 : -0.48]}
+                >
+                  <boxGeometry args={[0.22, 0.04, 0.015]} />
+                  <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={0.9} />
+                </mesh>
+              ))}
+              {/* SpO2 cyan bar */}
+              <mesh position={[0, -0.14, 0]}>
+                <boxGeometry args={[1.05, 0.11, 0.015]} />
+                <meshStandardMaterial color="#38bdf8" emissive="#0284c7" emissiveIntensity={0.8} />
+              </mesh>
+              {/* BP / Temp amber-rose bar */}
+              <mesh position={[-0.1, -0.36, 0]}>
+                <boxGeometry args={[0.85, 0.11, 0.015]} />
+                <meshStandardMaterial color="#fb7185" emissive="#e11d48" emissiveIntensity={0.8} />
+              </mesh>
+            </group>
+          </group>
+
+          {/* Modern Hand-Sanitizer & First-Aid Pedestal near Entryway */}
+          <group position={[5.8, 0, 7.2]} rotation={[0, -0.45, 0]}>
+            {/* Brushed steel circular weighted base */}
+            <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.32, 0.35, 0.08, 16]} />
+              <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.32} />
+            </mesh>
+            {/* Vertical brushed-steel post */}
+            <mesh position={[0, 0.72, 0]} castShadow>
+              <cylinderGeometry args={[0.045, 0.045, 1.36, 12]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.25} />
+            </mesh>
+            {/* Touchless Sanitizer Dispenser Head */}
+            <group position={[0, 1.36, 0.08]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.22, 0.34, 0.18]} />
+                <meshStandardMaterial color="#f8fafc" roughness={0.35} />
+              </mesh>
+              {/* Translucent sanitizer level window */}
+              <mesh position={[0, 0.02, 0.095]}>
+                <boxGeometry args={[0.08, 0.16, 0.015]} />
+                <meshStandardMaterial
+                  color="#67e8f9"
+                  emissive="#06b6d4"
+                  emissiveIntensity={0.45}
+                  transparent
+                  opacity={0.85}
+                />
+              </mesh>
+              {/* Green ready LED */}
+              <mesh position={[0, 0.13, 0.095]}>
+                <boxGeometry args={[0.05, 0.025, 0.015]} />
+                <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={0.9} />
+              </mesh>
+              {/* Drip catch tray */}
+              <mesh position={[0, -0.22, 0.06]}>
+                <boxGeometry args={[0.24, 0.03, 0.16]} />
+                <meshStandardMaterial color="#0f766e" roughness={0.4} />
+              </mesh>
+            </group>
+            {/* Compact Mounted First-Aid Box with Red Cross */}
+            <group position={[0, 0.68, 0.1]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.34, 0.28, 0.14]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.4} />
+              </mesh>
+              <mesh position={[0, 0, 0.076]}>
+                <boxGeometry args={[0.16, 0.045, 0.01]} />
+                <meshStandardMaterial color="#e11d48" roughness={0.4} />
+              </mesh>
+              <mesh position={[0, 0, 0.076]}>
+                <boxGeometry args={[0.045, 0.16, 0.01]} />
+                <meshStandardMaterial color="#e11d48" roughness={0.4} />
+              </mesh>
+            </group>
+          </group>
+        </>
+      )}
+
+      {sceneId === 'cc-tech-hall' && (
+        <>
+          {/* Student Maker Project Display Case (Solar-Powered Rover in Glass Box) */}
+          <group position={[-5.6, 0, 3.4]}>
+            {/* Dark-steel industrial pedestal */}
+            <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.08, 0.96, 1.08]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.55} roughness={0.4} />
+            </mesh>
+            {/* Safety-orange industrial accent band */}
+            <mesh position={[0, 0.9, 0]}>
+              <boxGeometry args={[1.11, 0.09, 1.11]} />
+              <meshStandardMaterial color="#f97316" roughness={0.42} />
+            </mesh>
+            {/* Illuminated display deck */}
+            <mesh position={[0, 0.98, 0]}>
+              <boxGeometry args={[0.96, 0.04, 0.96]} />
+              <meshStandardMaterial color="#334155" emissive="#f97316" emissiveIntensity={0.22} />
+            </mesh>
+            {/* Miniature Student Solar-Powered Rover */}
+            <group position={[0, 1.08, 0]} rotation={[0, 0.42, 0]}>
+              {/* Aluminum rover chassis */}
+              <mesh position={[0, 0.12, 0]} castShadow>
+                <boxGeometry args={[0.48, 0.12, 0.34]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.75} roughness={0.28} />
+              </mesh>
+              {/* Safety-orange bumper & sensor bar */}
+              <mesh position={[0.24, 0.12, 0]}>
+                <boxGeometry args={[0.05, 0.09, 0.32]} />
+                <meshStandardMaterial color="#f97316" roughness={0.4} />
+              </mesh>
+              {/* 4 rugged wheels */}
+              {[
+                [-0.17, -0.2],
+                [0.17, -0.2],
+                [-0.17, 0.2],
+                [0.17, 0.2],
+              ].map(([wx, wz], idx) => (
+                <mesh key={idx} position={[wx, 0.08, wz]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                  <cylinderGeometry args={[0.085, 0.085, 0.06, 12]} />
+                  <meshStandardMaterial color="#0f172a" roughness={0.8} />
+                </mesh>
+              ))}
+              {/* Tilted Photovoltaic Solar Array */}
+              <mesh position={[-0.04, 0.27, 0]} rotation={[0, 0, -0.22]} castShadow>
+                <boxGeometry args={[0.42, 0.025, 0.36]} />
+                <meshStandardMaterial
+                  color="#1d4ed8"
+                  emissive="#38bdf8"
+                  emissiveIntensity={0.35}
+                  metalness={0.65}
+                  roughness={0.2}
+                />
+              </mesh>
+              {/* Mini camera mast & glowing cyan sensor lens */}
+              <mesh position={[0.16, 0.28, 0]}>
+                <cylinderGeometry args={[0.016, 0.016, 0.24, 8]} />
+                <meshStandardMaterial color="#94a3b8" metalness={0.75} roughness={0.25} />
+              </mesh>
+              <mesh position={[0.18, 0.4, 0]}>
+                <boxGeometry args={[0.09, 0.07, 0.12]} />
+                <meshStandardMaterial color="#1e293b" roughness={0.4} />
+              </mesh>
+              <mesh position={[0.23, 0.4, 0]}>
+                <sphereGeometry args={[0.025, 8, 8]} />
+                <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.9} />
+              </mesh>
+            </group>
+            {/* Clear glass showcase box */}
+            <mesh position={[0, 1.46, 0]}>
+              <boxGeometry args={[1.02, 0.92, 1.02]} />
+              <meshStandardMaterial
+                color="#e0f2fe"
+                transparent
+                opacity={0.22}
+                roughness={0.1}
+              />
+            </mesh>
+            {/* Top dark-steel cap frame */}
+            <mesh position={[0, 1.93, 0]}>
+              <boxGeometry args={[1.06, 0.05, 1.06]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.35} />
+            </mesh>
+          </group>
+
+          {/* Industrial Corrugated-Steel Accent Wall Panel with Safety-Orange Trim */}
+          <group position={[-5.1, 2.35, 1.62]}>
+            {/* Backing steel plate */}
+            <mesh castShadow>
+              <boxGeometry args={[2.75, 1.95, 0.05]} />
+              <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.4} />
+            </mesh>
+            {/* Vertical corrugated steel ribs */}
+            {[-1.12, -0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84, 1.12].map((rx, idx) => (
+              <mesh key={idx} position={[rx, 0, 0.035]}>
+                <boxGeometry args={[0.12, 1.76, 0.04]} />
+                <meshStandardMaterial color="#64748b" metalness={0.72} roughness={0.32} />
+              </mesh>
+            ))}
+            {/* Safety-orange top & bottom industrial trim rails */}
+            <mesh position={[0, 0.94, 0.055]}>
+              <boxGeometry args={[2.8, 0.11, 0.05]} />
+              <meshStandardMaterial color="#f97316" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, -0.94, 0.055]}>
+              <boxGeometry args={[2.8, 0.11, 0.05]} />
+              <meshStandardMaterial color="#f97316" roughness={0.4} />
+            </mesh>
+          </group>
+        </>
+      )}
 
       {/* Framed campus art/posters in the middle hallway (clear of z = -3.4 doors) */}
       <HallwayArtFrame

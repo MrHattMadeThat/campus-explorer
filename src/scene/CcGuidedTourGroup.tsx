@@ -12,6 +12,10 @@ const CC_TOUR_MATES: Array<{
   id: string;
   model: 'char_pilot' | 'ped_adult_a' | 'ped_kid_a';
   outfitTint: string;
+  skinColor: string;
+  hairColor: string;
+  pantsColor: string;
+  accentColor: string;
   /** Offset in Alex's local frame while walking: [right, back] */
   walkOffset: [number, number];
   /** Offset in semicircle around Alex when stopped: [angleOffset, dist] */
@@ -23,6 +27,10 @@ const CC_TOUR_MATES: Array<{
     id: 'cc-mate-1',
     model: 'char_pilot',
     outfitTint: '#0284c7',
+    skinColor: '#8d5524',
+    hairColor: '#1a1412',
+    pantsColor: '#1e293b',
+    accentColor: '#38bdf8',
     walkOffset: [-1.15, 1.55],
     semiAngle: -0.78,
     semiDist: 1.75,
@@ -32,6 +40,10 @@ const CC_TOUR_MATES: Array<{
     id: 'cc-mate-2',
     model: 'ped_adult_a',
     outfitTint: '#e11d48',
+    skinColor: '#e8be9e',
+    hairColor: '#5c3317',
+    pantsColor: '#273449',
+    accentColor: '#fda4af',
     walkOffset: [1.15, 1.75],
     semiAngle: 0.78,
     semiDist: 1.75,
@@ -41,6 +53,10 @@ const CC_TOUR_MATES: Array<{
     id: 'cc-mate-3',
     model: 'ped_kid_a',
     outfitTint: '#ea580c',
+    skinColor: '#c68652',
+    hairColor: '#291c15',
+    pantsColor: '#334155',
+    accentColor: '#fbbf24',
     walkOffset: [0.05, 2.55],
     semiAngle: 0.0,
     semiDist: 2.15,
@@ -484,7 +500,15 @@ export function CcGuidedTourGroup() {
       {/* Alex Rivera — Harborview CC Tour Guide */}
       <group ref={alexGroupRef} position={initialPos}>
         <group ref={alexBodyRef}>
-          <CastCharacter model="ped_adult_b" outfitTint="#0891b2" walking={isMoving} />
+          <CastCharacter
+            model="ped_adult_b"
+            outfitTint="#0891b2"
+            skinColor="#d4956a"
+            hairColor="#1f1612"
+            pantsColor="#1e293b"
+            accentColor="#38bdf8"
+            walking={isMoving}
+          />
           <HarborviewPennant flagRef={flagRef} />
         </group>
 
@@ -570,6 +594,10 @@ export function CcGuidedTourGroup() {
           <CastCharacter
             model={mate.model}
             outfitTint={mate.outfitTint}
+            skinColor={mate.skinColor}
+            hairColor={mate.hairColor}
+            pantsColor={mate.pantsColor}
+            accentColor={mate.accentColor}
             walking={isMoving}
             phaseOffset={mate.bobPhase}
           />

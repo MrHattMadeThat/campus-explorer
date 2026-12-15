@@ -111,6 +111,29 @@ function Portrait({ npc }: { npc: (typeof NPCS)[string] }) {
         {/* Subtle center button detail */}
         <circle cx="32" cy="59.2" r="1.1" fill="#1a110b" opacity="0.45" />
 
+        {/* Stethoscope draped around collar for nursing / EMS */}
+        {(npc.id === 'prof-brooks' || npc.id === 'paramedic-luis') && (
+          <g>
+            <path
+              d="M23.5 44.5 C21.8 49.5, 22.8 55.5, 26.2 58.2"
+              fill="none"
+              stroke="#1e293b"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M40.5 44.5 C42.2 49.5, 41.2 55.2, 37.8 57.6"
+              fill="none"
+              stroke="#1e293b"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <circle cx="37.8" cy="58.2" r="3.1" fill="#e2e8f0" stroke="#1a110b" strokeWidth="1" />
+            <circle cx="37.8" cy="58.2" r="1.5" fill="#475569" />
+            <circle cx="26.4" cy="58.2" r="1.35" fill="#cbd5e1" stroke="#1a110b" strokeWidth="0.7" />
+          </g>
+        )}
+
         {/* Neck & warm chin cast shadow */}
         <path
           d="M27.6 38.5 L27.6 45.2 Q32 47.8 36.4 45.2 L36.4 38.5 Z"
@@ -206,6 +229,88 @@ function Portrait({ npc }: { npc: (typeof NPCS)[string] }) {
             </g>
             <line x1="24.4" y1="26.6" x2="26.2" y2="29.6" stroke="#ffffff" strokeWidth="0.9" opacity="0.45" strokeLinecap="round" />
             <line x1="34.9" y1="26.6" x2="36.7" y2="29.6" stroke="#ffffff" strokeWidth="0.9" opacity="0.45" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* Signature role headwear & accessories */}
+        {npc.id === 'chef-dante' && (
+          <g>
+            {/* Pleated white chef's toque peeking at top of head */}
+            <path
+              d="M21 15.5 C17.5 12.2, 19.2 6.8, 24.2 7.2 C25.8 4.2, 30.2 3.4, 32 5.4 C33.8 3.4, 38.2 4.2, 39.8 7.2 C44.8 6.8, 46.5 12.2, 43 15.5 Z"
+              fill="#ffffff"
+              stroke="#1a110b"
+              strokeWidth="1.15"
+              strokeLinejoin="round"
+            />
+            <path d="M26.5 9.2 L27.4 14.4 M32 8.4 L32 14.4 M37.5 9.2 L36.6 14.4" stroke="#cbd5e1" strokeWidth="1" strokeLinecap="round" />
+            <rect x="20.6" y="13.8" width="22.8" height="4.4" rx="1.4" fill="#f8fafc" stroke="#1a110b" strokeWidth="1.1" />
+          </g>
+        )}
+
+        {(npc.id === 'inst-reyes' || npc.id === 'inst-ray') && (
+          <g>
+            {/* Safety-yellow construction hard hat */}
+            <path
+              d="M17.8 20.4 C18.2 10.4, 24.4 7.4, 32 7.4 C39.6 7.4, 45.8 10.4, 46.2 20.4 Z"
+              fill="#facc15"
+              stroke="#1a110b"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M29.4 7.6 L29.8 17.6 L34.2 17.6 L34.6 7.6 Z"
+              fill="#eab308"
+              stroke="#1a110b"
+              strokeWidth="0.9"
+            />
+            <path
+              d="M15.8 20.2 Q32 17.6 48.2 20.2 Q32 22.8 15.8 20.2 Z"
+              fill="#fde047"
+              stroke="#1a110b"
+              strokeWidth="1.15"
+            />
+          </g>
+        )}
+
+        {npc.id === 'capt-hannah' && (
+          <g>
+            {/* Navy & white marine captain's cap with gold band */}
+            <path
+              d="M17.2 13.8 C19.5 8.2, 44.5 8.2, 46.8 13.8 L43.4 18.2 L20.6 18.2 Z"
+              fill="#f8fafc"
+              stroke="#1a110b"
+              strokeWidth="1.15"
+              strokeLinejoin="round"
+            />
+            <rect x="20.2" y="16.4" width="23.6" height="3.8" rx="0.9" fill="#1e3a5f" stroke="#1a110b" strokeWidth="1.05" />
+            <rect x="20.4" y="19.1" width="23.2" height="1.5" fill="#f59e0b" />
+            <path d="M18.6 20.5 Q32 18.8 45.4 20.5 Q32 23.4 18.6 20.5 Z" fill="#0f172a" stroke="#1a110b" strokeWidth="1" />
+            <circle cx="32" cy="14.2" r="2.1" fill="#fbbf24" stroke="#1a110b" strokeWidth="0.8" />
+          </g>
+        )}
+
+        {npc.id === 'inst-tanya' && (
+          <g>
+            {/* Sleek tech over-ear headset with glowing cyan accents */}
+            <path
+              d="M17.8 28.5 C17.4 11.2, 46.6 11.2, 46.2 28.5"
+              fill="none"
+              stroke="#111827"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            <rect x="15.2" y="25.2" width="4.4" height="8.6" rx="2.1" fill="#111827" stroke="#1a110b" strokeWidth="0.9" />
+            <rect x="44.4" y="25.2" width="4.4" height="8.6" rx="2.1" fill="#111827" stroke="#1a110b" strokeWidth="0.9" />
+            <rect x="16.2" y="27.2" width="1.6" height="4.6" rx="0.8" fill="#38bdf8" />
+            <rect x="46.2" y="27.2" width="1.6" height="4.6" rx="0.8" fill="#38bdf8" />
+            <path
+              d="M18.2 32.8 Q21.5 36.2 27.6 35.4"
+              fill="none"
+              stroke="#1f2937"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+            <circle cx="28.1" cy="35.3" r="1.2" fill="#38bdf8" stroke="#111827" strokeWidth="0.5" />
           </g>
         )}
       </g>
